@@ -15,7 +15,7 @@ This introduction covers the base URL, authentication families, response format,
 - **[Choose an auth method](/docs/authentication-with-api-key)** — Use API keys for server-side integrations, or OAuth when you need a merchant authorization flow.
 - **[Authorize with OAuth](/docs/authorization-with-o-auth)** — Connect a Scalev business account to your application with the OAuth authorization flow.
 - **[Connect AI assistants](/docs/scalev-mcp-connector)** — Use the Scalev MCP connector to give supported AI assistants OAuth-approved access to Scalev.
-- [Deploy and manage an app](/docs/deploy-a-hosted-app) from the AI editor or CLI.
+- [Learn about Apps](/docs/about-apps) and see what your business can build on Scalev.
 
 ## Build your integration
 
