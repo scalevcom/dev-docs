@@ -1,0 +1,6 @@
+- listhostedappsecrets
+- createhostedappsecret
+- deletehostedappsecret
+- replacehostedappsecretpair
+- replacehostedapppreviewsecret
+- replacehostedappproductionsecret
