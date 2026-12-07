@@ -1,12 +1,12 @@
 ---
-title: "Apps Webhooks"
-excerpt: "Receive webhooks on behalf of businesses that authorize your Scalev app."
+title: "OAuth app webhooks"
+excerpt: "Receive webhooks on behalf of businesses that authorize your OAuth app."
 deprecated: false
 hidden: false
 metadata:
   robots: index
 ---
-Apps can also receive webhooks on behalf of their users. When a user authorizes your app, Scalev will send webhook events to the URL you specified in your business Webhooks settings. This allows your app to respond to events related to the user's business activities, such as order creation or updates. To use this feature, you must:
+OAuth apps can receive webhooks on behalf of their users. When a user authorizes your app, Scalev will send webhook events to the URL you specified in your business Webhooks settings. This allows your app to respond to events related to the user's business activities, such as order creation or updates. To use this feature, you must:
 
 * Enable the Webhooks feature on your business and specify the webhook URL and events you want to receive
 * Enable the Webhooks feature in your app settings and specify the events you want to receive
@@ -21,4 +21,4 @@ Events sent to you on behalf of your users will have the signature calculated us
 
 ## Checkout intent events
 
-Apps can request `checkout_intent.abandoned` and `checkout_intent.completed` through the same webhook-event authorization flow. Add the events to the app request and obtain the merchant's event grant; existing grants are not expanded automatically. Each event is delivered only to eligible configured business endpoints and authorized app recipients. See [webhook events](/docs/webhook-events) for the contactable-only payload and recovery URL contract.
+OAuth apps can request `checkout_intent.abandoned` and `checkout_intent.completed` through the same webhook-event authorization flow. Add the events to the app request and obtain the merchant's event grant; existing grants are not expanded automatically. Each event is delivered only to eligible configured business endpoints and authorized app recipients. See [webhook events](/docs/webhook-events) for the contactable-only payload and recovery URL contract.
