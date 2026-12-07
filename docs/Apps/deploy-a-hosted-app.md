@@ -1,5 +1,5 @@
 ---
-title: "Deploy and manage a hosted app"
+title: "Deploy and manage an app"
 excerpt: "Create a project, share a Preview, publish a specific version, and manage Production addresses and logs."
 deprecated: false
 hidden: false
@@ -84,4 +84,4 @@ scalev logs --env production --follow
 
 **Server logs** retains redacted 5xx responses, exceptions and explicit console errors, including errors on requests that returned HTTP 200. **Live** streams new requests across all statuses and console levels while connected. Sampling or disconnects can leave gaps. To read request details or console output, use `scalev login --with-logs --business BUSINESS_ID` or a restricted key with `hosted_app:logs:read`. For a failed deployment, use `scalev logs --deployment DEPLOYMENT_ID`.
 
-For write-only credentials and an authenticated server-side CMS example, see [Use server-side secrets in a hosted app](/docs/hosted-app-secrets). To integrate directly with Scalev, start with [List Apps projects](/reference/listhostedapps).
+For write-only credentials and an authenticated server-side CMS example, see [Use server-side secrets in an app](/docs/hosted-app-secrets). To integrate directly with Scalev, start with [List Apps projects](/reference/listhostedapps).

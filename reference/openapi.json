@@ -149,10 +149,10 @@
       "description": "Authenticated WhatsApp integration management endpoints."
     },
     {
-      "name": "Hosted Apps",
+      "name": "Apps",
       "description": "Projects, deployments, releases, monitoring and server-side secrets for hosted Preview and Production.",
       "externalDocs": {
-        "description": "Deploy and manage a hosted app",
+        "description": "Deploy and manage an app",
         "url": "https://docs.scalev.dev/docs/deploy-a-hosted-app"
       }
     }
@@ -19034,7 +19034,7 @@
     "/v3/hosted-apps": {
       "get": {
         "tags": [
-          "Hosted Apps"
+          "Apps"
         ],
         "operationId": "listHostedApps",
         "summary": "List Apps projects",
@@ -19088,7 +19088,7 @@
       },
       "post": {
         "tags": [
-          "Hosted Apps"
+          "Apps"
         ],
         "operationId": "createHostedApp",
         "summary": "Create a CLI project",
@@ -19154,7 +19154,7 @@
     "/v3/hosted-apps/{id}": {
       "patch": {
         "tags": [
-          "Hosted Apps"
+          "Apps"
         ],
         "operationId": "renameHostedApp",
         "summary": "Rename an Apps project",
@@ -19225,7 +19225,7 @@
       },
       "delete": {
         "tags": [
-          "Hosted Apps"
+          "Apps"
         ],
         "operationId": "archiveHostedApp",
         "summary": "Archive an unpublished Apps project",
@@ -19278,10 +19278,10 @@
       },
       "get": {
         "tags": [
-          "Hosted Apps"
+          "Apps"
         ],
         "operationId": "getHostedApp",
-        "summary": "Read a hosted Apps project",
+        "summary": "Read an Apps project",
         "description": "Returns the project and recent deployment history for either source.\n\nShow the linked project and its deployment history with\n\n```sh\nscalev logs --json\n```\n",
         "security": [
           {
@@ -19356,7 +19356,7 @@
       "get": {
         "operationId": "listHostedAppSecrets",
         "tags": [
-          "Hosted Apps"
+          "Apps"
         ],
         "summary": "List secret names and configuration status",
         "description": "Returns names and configuration status only. Owners can manage values in the project Settings → Secrets.\n\nWith Scalev CLI 0.4.0 or later, run\n\n```sh\nscalev secrets list --json\n```\n",
@@ -19464,7 +19464,7 @@
       "post": {
         "operationId": "createHostedAppSecret",
         "tags": [
-          "Hosted Apps"
+          "Apps"
         ],
         "summary": "Add a key to Preview and Production",
         "description": "Owner access and the stated machine scopes are required. Values are write-only. Reserved platform binding names are rejected.\n\nWith Scalev CLI 0.4.0 or later, create the pair with two hidden prompts. Use `--same` instead to enter one value for both.\n\n```sh\nscalev secrets set OPENAI_API_KEY --separate\n```\n",
@@ -19557,7 +19557,7 @@
       "delete": {
         "operationId": "deleteHostedAppSecret",
         "tags": [
-          "Hosted Apps"
+          "Apps"
         ],
         "summary": "Delete a key from Preview and Production",
         "description": "Owner access and the stated machine scopes are required. Values are write-only. Reserved platform binding names are rejected.\n\nWith Scalev CLI 0.4.0 or later, confirm the name when prompted to delete it from both environments.\n\n```sh\nscalev secrets delete OPENAI_API_KEY\n```\n",
@@ -19621,7 +19621,7 @@
       "put": {
         "operationId": "replaceHostedAppSecretPair",
         "tags": [
-          "Hosted Apps"
+          "Apps"
         ],
         "summary": "Replace both environment values",
         "description": "Owner access and the stated machine scopes are required. Values are write-only. Reserved platform binding names are rejected.\n\nWith Scalev CLI 0.4.0 or later, run\n\n```sh\nscalev secrets set OPENAI_API_KEY --env both --separate\n```\n",
@@ -19736,7 +19736,7 @@
       "put": {
         "operationId": "replaceHostedAppPreviewSecret",
         "tags": [
-          "Hosted Apps"
+          "Apps"
         ],
         "summary": "Replace the Preview value",
         "description": "Owner access and the stated machine scopes are required. Values are write-only. Reserved platform binding names are rejected.\n\nWith Scalev CLI 0.4.0 or later, run\n\n```sh\nscalev secrets set OPENAI_API_KEY --env preview\n```\n",
@@ -19822,7 +19822,7 @@
       "put": {
         "operationId": "replaceHostedAppProductionSecret",
         "tags": [
-          "Hosted Apps"
+          "Apps"
         ],
         "summary": "Replace the Production value",
         "description": "Owner access and the stated machine scopes are required. Values are write-only. Reserved platform binding names are rejected.\n\nWith Scalev CLI 0.4.0 or later, run\n\n```sh\nscalev secrets set OPENAI_API_KEY --env production\n```\n",
@@ -19887,7 +19887,7 @@
     "/v3/hosted-apps/{id}/deployments/{deployment_id}/diagnostics": {
       "get": {
         "tags": [
-          "Hosted Apps"
+          "Apps"
         ],
         "operationId": "getHostedDeploymentDiagnostics",
         "summary": "Read deployment diagnostics",
@@ -19989,7 +19989,7 @@
     "/v3/hosted-apps/{id}/artifacts": {
       "post": {
         "tags": [
-          "Hosted Apps"
+          "Apps"
         ],
         "operationId": "uploadHostedAppArtifact",
         "summary": "Upload a CLI artifact",
@@ -20093,7 +20093,7 @@
     "/v3/hosted-apps/{id}/artifact-uploads": {
       "post": {
         "tags": [
-          "Hosted Apps"
+          "Apps"
         ],
         "operationId": "createHostedAppArtifactUpload",
         "summary": "Authorize a private artifact upload",
@@ -20234,7 +20234,7 @@
     "/v3/hosted-apps/{id}/artifact-uploads/complete": {
       "post": {
         "tags": [
-          "Hosted Apps"
+          "Apps"
         ],
         "operationId": "completeHostedAppArtifactUpload",
         "summary": "Verify and register an uploaded CLI artifact",
@@ -20337,7 +20337,7 @@
     "/v3/hosted-apps/{id}/preview": {
       "get": {
         "tags": [
-          "Hosted Apps"
+          "Apps"
         ],
         "operationId": "getHostedPreview",
         "summary": "Read hosted Preview",
@@ -20443,7 +20443,7 @@
     "/v3/hosted-apps/{id}/deployments": {
       "post": {
         "tags": [
-          "Hosted Apps"
+          "Apps"
         ],
         "operationId": "deployHostedPreview",
         "summary": "Update Preview",
@@ -20532,7 +20532,7 @@
     "/v3/hosted-apps/{id}/releases": {
       "post": {
         "tags": [
-          "Hosted Apps"
+          "Apps"
         ],
         "operationId": "releaseHostedDeployment",
         "summary": "Change Production release",
@@ -20627,7 +20627,7 @@
     "/v3/hosted-apps/{id}/deployments/{deployment_id}": {
       "get": {
         "tags": [
-          "Hosted Apps"
+          "Apps"
         ],
         "operationId": "getHostedDeployment",
         "summary": "Read a deployment",
@@ -20691,7 +20691,7 @@
     "/v3/hosted-apps/{id}/deployments/{deployment_id}/retry": {
       "post": {
         "tags": [
-          "Hosted Apps"
+          "Apps"
         ],
         "operationId": "retryHostedDeployment",
         "summary": "Retry a failed deployment",
@@ -20769,7 +20769,7 @@
     "/v3/hosted-apps/{id}/environments/{env}/health": {
       "get": {
         "tags": [
-          "Hosted Apps"
+          "Apps"
         ],
         "operationId": "getHostedEnvironmentHealth",
         "summary": "Read public URL health",
@@ -20836,7 +20836,7 @@
     "/v3/hosted-apps/{id}/environments/{env}/metrics": {
       "get": {
         "tags": [
-          "Hosted Apps"
+          "Apps"
         ],
         "operationId": "getHostedEnvironmentMetrics",
         "summary": "Read traffic and Worker CPU",
@@ -20933,7 +20933,7 @@
     "/v3/hosted-apps/{id}/environments/{env}/logs": {
       "get": {
         "tags": [
-          "Hosted Apps"
+          "Apps"
         ],
         "operationId": "getHostedEnvironmentLogs",
         "summary": "Read retained server errors",
@@ -21062,7 +21062,7 @@
     "/v3/hosted-apps/{id}/environments/{env}/logs/live": {
       "post": {
         "tags": [
-          "Hosted Apps"
+          "Apps"
         ],
         "operationId": "createHostedEnvironmentLiveLogSession",
         "summary": "Open a temporary live server log stream",
@@ -21241,16 +21241,16 @@
               "whats_app_integration:create": "Create WhatsApp Integrations.",
               "whats_app_integration:update": "Update WhatsApp Integrations.",
               "whats_app_integration:delete": "Delete WhatsApp Integrations.",
-              "hosted_app:secrets:read": "List hosted secret names.",
-              "hosted_app:secrets:preview:write": "Manage hosted Preview secrets.",
-              "hosted_app:secrets:production:write": "Manage hosted Production secrets.",
+              "hosted_app:secrets:read": "List Apps secret names.",
+              "hosted_app:secrets:preview:write": "Manage Apps secrets in Preview.",
+              "hosted_app:secrets:production:write": "Manage Apps secrets in Production.",
               "hosted_app:list": "List projects.",
               "hosted_app:create": "Create CLI projects.",
               "hosted_app:update": "Rename projects.",
               "hosted_app:delete": "Archive projects.",
-              "hosted_app:read": "View hosted projects, deployments, metrics and health.",
-              "hosted_app:deploy": "Deploy and publish hosted apps.",
-              "hosted_app:logs:read": "View hosted request details and console output."
+              "hosted_app:read": "View Apps projects, deployments, metrics and health.",
+              "hosted_app:deploy": "Deploy and publish Apps.",
+              "hosted_app:logs:read": "View Apps request details and console output."
             }
           }
         }

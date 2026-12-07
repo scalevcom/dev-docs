@@ -1,5 +1,5 @@
 ---
-title: "Use server-side secrets in a hosted app"
+title: "Use server-side secrets in an app"
 excerpt: "Configure Preview and Production credentials and call an external API from an authenticated CMS."
 deprecated: false
 hidden: false

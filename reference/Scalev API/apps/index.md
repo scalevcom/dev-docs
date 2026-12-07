@@ -1,4 +1,4 @@
 ---
-title: "Hosted Apps"
+title: "Apps"
 hidden: false
 ---
