@@ -328,7 +328,7 @@ If access to one business is revoked or disabled, requests for that business fai
 You can revoke the connection at any time:
 
 1. Open Scalev.
-2. Go to **Settings > Apps**.
+2. Go to **Settings > OAuth Apps**.
 3. Find **Scalev MCP**.
 4. Click **Revoke Access**.
 
