@@ -11,20 +11,29 @@ Open **Apps** in a business that has Apps enabled. Your role needs permission to
 
 To give a teammate access, grant the relevant Apps permissions in the business’s role settings. For example, grant **List** and **Read** to someone who reviews projects. Add **Update** for someone who edits drafts, or **Deploy** for someone who publishes releases. Creating projects, archiving them, reading server logs and managing secrets each have their own permissions.
 
-## Choose a stack
+## Supported languages and frameworks
 
-For a new interactive app, start with **React, TypeScript, and Vite**. Vite builds the frontend into files that Scalev can serve directly. For a single page with a form or calculator, plain HTML, CSS, and a little JavaScript are enough. Choose the CLI starter that fits what the app needs.
+Scalev Apps hosts static websites, browser apps, and web apps with a server-side API. The frontend build produces files served to the browser. Server code runs in a Cloudflare Worker. Node.js 22 or later runs the CLI and build tools locally or in CI.
 
-| What you’re building | Starter | How it runs |
+| Stack | Hosting support | Requirements |
 | --- | --- | --- |
-| A quote calculator, public catalog, or dashboard that reads public data | `scalev init --template static` | The browser runs the frontend. The starter includes Vite. Add React and TypeScript if you need components and shared UI state. |
-| A booking tool that saves reservations, a blog with an editorial CMS, or an app that calls an API with a private key | `scalev init --template sqlite` | Use the same frontend and handle requests in a JavaScript or TypeScript Cloudflare Worker. Store shared records in SQLite and keep credentials in Apps Secrets. |
+| HTML, CSS, and JavaScript | Supported | Serve the files directly. TypeScript is supported when your build compiles it to browser JavaScript. |
+| React, Vue, Svelte, Angular | Supported for client-side builds | Build the frontend into static files. Set `assets` in `scalev.json` to the output directory. Vite is one compatible build tool. |
+| Next.js, Nuxt, Astro | Supported for static exports | Export or prerender the site at build time. Features that need a server on each request, such as SSR or server actions, require a Worker implementation or a separate backend. |
+| JavaScript or TypeScript backend | Supported on Cloudflare Workers | Set `worker` in `scalev.json` to an entry file that exports a Durable Object class named `App`. Its `fetch(request)` method handles API requests. Server dependencies must run in the Workers runtime. |
+| Conventional Node.js servers such as Express, Python/Django, PHP/Laravel, and Ruby on Rails | Unsupported as server deployments on Scalev Apps | Host the existing backend separately and call it from the frontend, or port its request handlers to a Scalev Worker. |
 
-The SQLite starter exports a class named `App` that extends `DurableObject`. Implement its `fetch(request)` method for your API routes, such as `/api/reservations`. Inside that class, use `this.ctx.storage.sql` for queries and `this.env.KEY_NAME` for a configured secret. For example, a CMS can call an external editorial service from an authenticated handler without sending the key to the browser.
+For example, a calculator can run entirely in the browser. A booking tool or editorial CMS can store shared records in SQLite through `this.ctx.storage.sql` inside `App`. The same handler can call an external HTTPS API using an Apps Secret such as `this.env.KEY_NAME`.
 
-**Bringing an existing framework?** Keep it if its build produces browser-ready HTML, CSS, and JavaScript. React, Vue, Svelte, and Angular frontend builds fit this model, as do static exports from Next.js, Nuxt, and Astro. Point `assets` in `scalev.json` at the actual output directory, such as `dist` or `out`.
+The CLI includes two starters. Initialize one in a new folder.
 
-Features that run on every request, such as server-side rendering or a server action, need a compatible Worker handler or a separately hosted backend. The same applies to a conventional Express server, Django, Laravel, or Rails. Node.js runs the CLI and your build on your computer or CI runner. Scalev runs your deployed server code in a Worker.
+```sh
+# Static site or browser app
+scalev init --template static
+
+# Frontend and Worker API with persistent SQLite
+scalev init --template sqlite
+```
 
 ## Start in the editor or CLI
 
