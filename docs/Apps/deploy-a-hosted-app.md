@@ -11,6 +11,21 @@ Open **Apps** in a business that has Apps enabled. Your role needs permission to
 
 To give a teammate access, grant the relevant Apps permissions in the business’s role settings. For example, grant **List** and **Read** to someone who reviews projects. Add **Update** for someone who edits drafts, or **Deploy** for someone who publishes releases. Creating projects, archiving them, reading server logs and managing secrets each have their own permissions.
 
+## Choose a stack
+
+For a new interactive app, start with **React, TypeScript, and Vite**. Vite builds the frontend into files that Scalev can serve directly. For a single page with a form or calculator, plain HTML, CSS, and a little JavaScript are enough. Choose the CLI starter that fits what the app needs.
+
+| What you’re building | Starter | How it runs |
+| --- | --- | --- |
+| A quote calculator, public catalog, or dashboard that reads public data | `scalev init --template static` | The browser runs the frontend. The starter includes Vite. Add React and TypeScript if you need components and shared UI state. |
+| A booking tool that saves reservations, a blog with an editorial CMS, or an app that calls an API with a private key | `scalev init --template sqlite` | Use the same frontend and handle requests in a JavaScript or TypeScript Cloudflare Worker. Store shared records in SQLite and keep credentials in Apps Secrets. |
+
+The SQLite starter exports a class named `App` that extends `DurableObject`. Implement its `fetch(request)` method for your API routes, such as `/api/reservations`. Inside that class, use `this.ctx.storage.sql` for queries and `this.env.KEY_NAME` for a configured secret. For example, a CMS can call an external editorial service from an authenticated handler without sending the key to the browser.
+
+**Bringing an existing framework?** Keep it if its build produces browser-ready HTML, CSS, and JavaScript. React, Vue, Svelte, and Angular frontend builds fit this model, as do static exports from Next.js, Nuxt, and Astro. Point `assets` in `scalev.json` at the actual output directory, such as `dist` or `out`.
+
+Features that run on every request, such as server-side rendering or a server action, need a compatible Worker handler or a separately hosted backend. The same applies to a conventional Express server, Django, Laravel, or Rails. Node.js runs the CLI and your build on your computer or CI runner. Scalev runs your deployed server code in a Worker.
+
 ## Start in the editor or CLI
 
 In the AI editor, describe the app and test the private draft. Saving a change or finishing an AI generation keeps it in the editor. Choose **Create Preview** or **Update Preview** when you want to share it. AI generation uses Volt. Hosting requests use the business's hosting allowance.
@@ -28,7 +43,7 @@ scalev link --project PROJECT_ID
 scalev dev
 ```
 
-Use the `sqlite` template for an app with server-side code and persistent SQLite. To create a project from an initialized directory, run `scalev link --name "Editorial CMS"` in place of the link command above. For an existing codebase, define your build command and asset directory in `scalev.json`. The CLI builds on your computer and uploads a verified archive of up to 20 MiB.
+To create a project from an initialized directory, run `scalev link --name "Editorial CMS"` in place of the link command above. For an existing codebase, define your build command and asset directory in `scalev.json`. The CLI builds on your computer and uploads a verified archive of up to 20 MiB.
 
 ## Share a Preview and publish a release
 

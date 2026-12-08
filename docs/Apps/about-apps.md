@@ -25,4 +25,4 @@ You can describe your idea to Scalev’s AI editor or bring an app your develope
 
 **OAuth Apps** in Settings are integrations you authorize to access your Scalev business. For example, you might give an accounting tool permission to read your orders. Your print shop’s quote calculator belongs under **Apps**. The accounting connection belongs under **OAuth Apps**.
 
-When you’re ready to build, see [Deploy and manage an app](/docs/deploy-a-hosted-app).
+When you’re ready to build, [choose a stack for your app](/docs/deploy-a-hosted-app#choose-a-stack) or follow the [deployment guide](/docs/deploy-a-hosted-app).
