@@ -7,7 +7,9 @@ metadata:
   robots: index
 ---
 
-Open **Apps** as the owner of a business with Apps enabled. Choose the AI editor to build in the dashboard, or **Bring your own code** to deploy from your computer. Both project types have a hosted Preview and a separate Production environment. The pilot allows three active projects per business.
+Open **Apps** in a business that has Apps enabled. Your role needs permission to list projects to see the menu and permission to read a project to open its details. Choose the AI editor to build in the dashboard, or **Bring your own code** to deploy from your computer. Both project types have a hosted Preview and a separate Production environment. The pilot allows three active projects per business.
+
+To give a teammate access, grant the relevant Apps permissions in the business’s role settings. For example, grant **List** and **Read** to someone who reviews projects. Add **Update** for someone who edits drafts, or **Deploy** for someone who publishes releases. Creating projects, archiving them, reading server logs and managing secrets each have their own permissions.
 
 ## Start in the editor or CLI
 
