@@ -1,0 +1,432 @@
+---
+title: "Sell subscription software with Scalev"
+excerpt: "Use Scalev to sell and renew plans for your app, and keep access in your app in step with signed subscription events."
+deprecated: false
+hidden: false
+metadata:
+  robots: index
+---
+Use this cookbook when your web app is already running and you want Scalev to sell recurring access to it, such as a monthly or yearly plan. Scalev hosts the checkout, collects the first payment and every renewal, and tells your app when a subscription starts, renews, and ends. Your app remains responsible for accounts, entitlements, login, and access control.
+
+Read [How subscriptions work](/docs/subscriptions-overview) first. It defines the statuses, the renewal timeline, and the limits this cookbook relies on. For permanent access paid once, use [Sell one-time software with Scalev](/docs/sell-one-time-software-with-scalev) instead.
+
+One fact shapes the whole integration: Scalev does not charge the buyer automatically. Before each period ends, Scalev creates a renewal order and the buyer pays it. A subscription whose renewal is not paid by the end of the period expires.
+
+## What you will build
+
+The buyer journey is:
+
+1. The buyer opens a Scalev Sales Page or Checkout Page for one of your plans.
+2. The buyer submits the checkout form and pays on the PayLink page.
+3. Scalev starts the subscription and sends `subscription.activated` to your app.
+4. Your app creates the account, grants access until the end of the paid period, and emails a one-time set-password link.
+5. Seven days before the period ends, Scalev creates a renewal order. Your app reminds the buyer and links to the payment page.
+6. The buyer pays. When the period ends, Scalev starts the next one and sends `subscription.renewed`. Your app extends access.
+7. If the buyer does not pay, Scalev sends `subscription.expired` and your app removes access.
+
+Subscription webhook events are the source of truth for access. A browser redirect is only navigation and must never grant access.
+
+## Before you start
+
+You need:
+
+- A Scalev account and business.
+- A Scalev plan supporting webhooks, currently Basic or above. See [Enable webhooks](/docs/enabling-webhooks).
+- A payment gateway that has completed its required verification, with at least one method that is eligible for PayLink. Renewal orders are always paid through PayLink.
+- An HTTPS webhook endpoint in your app.
+- A business API key, or an OAuth access token, with the `order:list`, `order:read`, and `order:update` scopes. See [Choose an auth method](/docs/authentication-with-api-key).
+- Durable storage for webhook events, subscriptions, entitlements, and email jobs.
+- A public HTTPS success page in your app, for example `https://app.example.com/payment/success`.
+
+## 1. Create the plans
+
+In Scalev, create one product for your app and one variant for each plan you sell.
+
+- Set the product type to **Digital**.
+- Set **Tipe Akses** to **Recurring**.
+- Set **Periode Tagihan** to the length of one period: a number and **Day**, **Week**, **Month**, or **Year**. A period in days must be at least 7.
+- Set the price charged for each period.
+- Disable Scalev file, link, and LMS delivery when access lives entirely in your external app.
+- Add the product to the store used by the checkout.
+
+Put plans that a buyer can switch between, such as Basic and Pro, in the same product as separate variants. A buyer can hold one subscription per product at a time, and plan changes move between variants of one product.
+
+Record each variant's `unique_id` (`variant_...`). Your app maps this value to an internal plan. Do not map by display name because you can rename a variant. [Sell one-time software with Scalev](/docs/sell-one-time-software-with-scalev) shows where to find the value in the dashboard and through the API.
+
+The price of a subscription is fixed when it starts. If you change a variant's price later, existing subscriptions keep renewing at their original `unit_price` and only new subscriptions use the new price.
+
+## 2. Configure the store and PayLink
+
+Open the store and confirm that the product is included. In the store's **Payment Methods** settings, add **PayLink** (`payment_link`) and select the concrete methods buyers may use, as described in step 2 of [Sell one-time software with Scalev](/docs/sell-one-time-software-with-scalev).
+
+PayLink matters twice here:
+
+- It is the recommended method for the first order, because the buyer chooses a concrete method on a hosted payment page.
+- It is the only method for renewal orders. If your business has no PayLink-eligible method when a renewal is due, Scalev cannot create the renewal order and the subscription expires.
+
+## 3. Build the checkout
+
+Create a Sales Page and a Checkout Page for the store and the recurring variant, following steps 3 and 4 of [Sell one-time software with Scalev](/docs/sell-one-time-software-with-scalev). The same settings apply:
+
+- Show the email field and make it required. Scalev sends subscription emails to this address, and your app uses it to find or create the account.
+- Keep the quantity at `1` unless you sell seats.
+- Turn on **Aktifkan PayLink**.
+- Enable **Redirect to a custom URL after payment** and point it to your app's success page.
+
+To offer several plans, let the buyer choose the variant on the Checkout Page, or create one Checkout Page per plan.
+
+You can also create the first order from your own backend with `POST /v3/orders`. An order that contains a recurring variant creates a subscription in the same way. See [Create orders](/docs/creating-orders).
+
+A buyer who already holds an `unactivated` or `active` subscription to the product cannot place a second order for it. Send existing subscribers to renewal or plan change instead of the checkout.
+
+## 4. Enable the webhook events
+
+Go to **Settings > Developers > Webhooks** and register your app's HTTPS endpoint.
+
+Select these events:
+
+| Event | Why you need it |
+| --- | --- |
+| `subscription.created` | Record the subscription and its buyer before payment. Grants access only when `status` is already `active`. |
+| `subscription.activated` | Grant access for the first period. |
+| `subscription.renewed` | Extend access to the new `current_period_end`. |
+| `subscription.expired` | Remove access: the renewal was not paid. |
+| `subscription.canceled` | Remove access: a cancellation took effect. |
+| `subscription.activation_failed` | Close the pending record: the first order was canceled before payment. |
+| `subscription.item_upgraded` | Switch the buyer to the new plan. |
+| `subscription.item_revoked`, `subscription.item_reactivated` | Follow access changes you make to one item in the Scalev dashboard. |
+
+You do not need `order.created` or `payment.received` to run subscriptions. Subscription events already carry the buyer and the plan, and order events do not say which subscription an order belongs to. Do not grant or extend subscription access from order events.
+
+In every subscription event, `data.id` is the subscription ID and `data.customer.email` is the buyer's email. `subscription.created`, `subscription.activated`, and `subscription.renewed` also carry `data.current_period_end` and `data.subscription_items`, where each item has `variant.unique_id`. See [Payload example](/docs/payload-example) for each payload.
+
+## 5. Verify and store webhook requests
+
+Scalev signs the exact request body with HMAC-SHA256 and sends the Base64 signature in `X-Scalev-Hmac-Sha256`. Verify the raw bytes before parsing JSON.
+
+The following Express example verifies the signature, writes the event to a durable inbox, and only then acknowledges it. Implement `webhookInbox.insert` with your database and add a unique constraint on `event_unique_id`.
+
+```js
+import crypto from "node:crypto";
+import express from "express";
+
+const app = express();
+const signingSecret = process.env.SCALEV_WEBHOOK_SIGNING_SECRET;
+
+function validScalevSignature(rawBody, receivedSignature) {
+  if (!signingSecret || !receivedSignature) return false;
+
+  const expected = crypto
+    .createHmac("sha256", signingSecret)
+    .update(rawBody)
+    .digest();
+
+  let received;
+  try {
+    received = Buffer.from(receivedSignature, "base64");
+  } catch {
+    return false;
+  }
+
+  return (
+    received.length === expected.length &&
+    crypto.timingSafeEqual(received, expected)
+  );
+}
+
+app.post(
+  "/webhooks/scalev",
+  express.raw({ type: "application/json", limit: "1mb" }),
+  async (req, res) => {
+    const rawBody = req.body;
+    const signature = req.get("X-Scalev-Hmac-Sha256");
+
+    if (!Buffer.isBuffer(rawBody) || !validScalevSignature(rawBody, signature)) {
+      return res.sendStatus(401);
+    }
+
+    let event;
+    try {
+      event = JSON.parse(rawBody.toString("utf8"));
+    } catch {
+      return res.sendStatus(400);
+    }
+
+    if (!event.unique_id || !event.event || !event.data?.id) {
+      return res.sendStatus(400);
+    }
+
+    try {
+      await webhookInbox.insert({
+        event_unique_id: event.unique_id,
+        event_name: event.event,
+        scalev_subscription_id: event.event.startsWith("subscription.")
+          ? event.data.id
+          : null,
+        payload: event,
+        received_at: new Date()
+      });
+    } catch (error) {
+      if (isDuplicateKey(error, "event_unique_id")) {
+        return res.sendStatus(204);
+      }
+
+      return res.sendStatus(503);
+    }
+
+    return res.sendStatus(204);
+  }
+);
+
+// Register normal JSON middleware after the raw-body webhook route.
+app.use(express.json());
+```
+
+Any `2xx` response acknowledges delivery. Scalev retries failed deliveries, so returning success before durable storage can lose provisioning work.
+
+See [Verifying a webhook request](/docs/verifying-a-webhook-request) for the complete signature contract.
+
+## 6. Turn events into access
+
+Use a background worker to process inbox records. Keep the HTTP handler fast.
+
+Store these records:
+
+| Record | Required uniqueness | Purpose |
+| --- | --- | --- |
+| Webhook inbox | `event_unique_id` | Deduplicate delivery and keep the original event. |
+| Scalev subscription | `scalev_subscription_id` | The buyer's email, status, `current_period_end`, `is_cancel_at_period_end`, and the `timestamp` of the newest event applied. |
+| Entitlement | `(scalev_subscription_id, variant_unique_id)` | The plan the buyer holds and the time it is paid through. |
+| Email outbox | Your idempotency key | Send access and reminder emails reliably after the database commit. |
+
+Apply each event inside one database transaction:
+
+| Event | What your worker does |
+| --- | --- |
+| `subscription.created` with `status` `unactivated` | Upsert the subscription record. Grant nothing. |
+| `subscription.created` with `status` `active` | Handle it as `subscription.activated`. |
+| `subscription.activated` | Upsert the subscription record. For each item in `data.subscription_items`, map `variant.unique_id` to your plan and upsert an entitlement paid through `data.current_period_end`. Create the user if needed and queue the access email. |
+| `subscription.renewed` | Set each entitlement's paid-through time to the new `data.current_period_end`. Replace the plan with the current `variant.unique_id` of each item, because a scheduled plan change is applied at renewal. |
+| `subscription.item_upgraded` | Replace the plan on the entitlement that held `data.previous_variant.unique_id` with `data.subscription_item.variant.unique_id`. |
+| `subscription.item_revoked` | Suspend the entitlement for `data.subscription_item.variant.unique_id`. |
+| `subscription.item_reactivated` | Restore that entitlement. |
+| `subscription.canceled` | Remove the entitlements for the variants in `data.canceled_items`. When `data.status` is `canceled`, close the subscription record. |
+| `subscription.expired` | Remove every entitlement of the subscription and close the record. |
+| `subscription.activation_failed` | Close the pending record. No access was granted. |
+
+`subscription.expired` and `subscription.activation_failed` carry no items. Find the entitlements by `data.id`.
+
+Follow these rules in the worker:
+
+- **Idempotency.** Delivery is at least once. Skip an event whose `unique_id` is already processed, and make each step an upsert.
+- **Order.** Events can arrive late or out of order. Each event's `timestamp` is the time of the change, and its `data` is the subscription as it was at that time. When an event arrives with a `timestamp` older than the newest one you applied to that subscription, do not apply its payload. Read `GET /v3/subscriptions/{id}` and apply the current state instead.
+- **Unknown plan.** If `variant.unique_id` has no mapping, quarantine the subscription for manual review instead of guessing.
+- **Missing email.** If `data.customer.email` is empty, quarantine it. Make the email field required in the checkout to avoid this.
+- **Existing users.** Find the user by normalized email. Do not replace an existing user's password. Grant the entitlement and send a confirmation email instead.
+- **New users.** Create a pending account and email a single-use set-password link. Store only a hash of the token and expire it after a short period such as 60 minutes.
+
+Scalev also emails the buyer when the subscription becomes active and after each renewal, with a link to the subscription in the store's member area. Your access email is separate. Make clear in it which link opens your app.
+
+## 7. Decide when access ends
+
+Remove access when Scalev tells you the subscription ended, not when a clock reaches `current_period_end`.
+
+A renewal that the buyer paid on time still produces `subscription.renewed` only when the period ends, and Scalev processes period ends every few minutes. For a short time around `current_period_end`, a paid subscription can look unpaid in your records.
+
+Use this rule:
+
+1. While you hold an entitlement whose paid-through time is in the future, allow access.
+2. When the paid-through time passes without a `subscription.renewed`, `subscription.expired`, or `subscription.canceled` event, keep access for a short buffer, such as one hour, and read `GET /v3/subscriptions/{id}`.
+3. Apply what the API returns. `status` `active` with a later `current_period_end` means the renewal went through. `expired` or `canceled` means access ends.
+
+This keeps a paying buyer signed in through the changeover and still closes access when an event is lost.
+
+## 8. Handle renewals
+
+Scalev creates the renewal order seven days before `current_period_end`, or three days before when the period is shorter than 30 days. The buyer can pay it until `current_period_end`.
+
+No subscription event announces the renewal order. Find it by reading the subscription:
+
+```bash
+curl "https://api.scalev.com/v3/subscriptions/{id}" \
+  -H "Authorization: Bearer $SCALEV_API_KEY"
+```
+
+Inside the renewal window, the response includes the open renewal:
+
+```json
+{
+  "id": "0199b2f4-6c1e-7a52-9d3b-5e8f1c2a7b40",
+  "subscription_id": "SUB-261209KQZRTWA",
+  "status": "active",
+  "current_period_end": "2027-01-09T03:00:02.000000Z",
+  "is_cancel_at_period_end": false,
+  "latest_renewal_invoice": {
+    "id": "0199d7a1-2b3c-7d4e-8f50-6a7b8c9d0e1f",
+    "order_id": "0199d7a1-2f10-7c33-a1b2-c3d4e5f60718",
+    "status": "pending",
+    "amount": "99000.00",
+    "currency": "IDR",
+    "created_at": "2027-01-02T03:05:11.482000Z",
+    "due_date": "2027-01-09T03:00:02Z",
+    "paid_at": null
+  }
+}
+```
+
+The example shows only the fields used here. A `status` of `pending` means the order waits for payment, and `confirmed` means it is paid. A `status` of `scheduled` with `order_id` `null` means Scalev has not created the order yet; read again a few minutes later. Outside the renewal window `latest_renewal_invoice` is `null`.
+
+Read the order to get the buyer's payment page:
+
+```bash
+curl "https://api.scalev.com/v3/orders/{order_id}" \
+  -H "Authorization: Bearer $SCALEV_API_KEY"
+```
+
+`payment_url` in the response is the PayLink page for that renewal order.
+
+A dependable renewal flow in your app looks like this:
+
+1. Run a daily job over entitlements that end within the next seven days.
+2. For each one, read the subscription. Skip it when `is_cancel_at_period_end` is `true` or when the renewal `status` is `confirmed`.
+3. When the renewal `status` is `pending`, read the order and store its `payment_url`.
+4. Show a renewal banner in your app with the due date and a button that opens `payment_url`, and email the buyer a reminder. Repeat the reminder closer to the due date.
+5. After the buyer pays, show the renewal as paid. Keep the current paid-through time until `subscription.renewed` arrives with the new period.
+
+Scalev treats the renewal order like any other order of the store, and the buyer can also pay it from the store's member area. Do not rely on that alone. A buyer who uses your app every day sees your banner first.
+
+If a subscription inside its renewal window has no renewal, and it is not set to cancel, check that your business still has a PayLink-eligible payment method. Without one, Scalev cannot create the renewal order.
+
+Do not cancel a renewal order to reissue it. Scalev does not create another one, and the subscription then expires at the end of the period.
+
+## 9. Let buyers cancel and resume
+
+Add a cancel control to your app's account page and call the API from your server:
+
+```bash
+curl -X POST "https://api.scalev.com/v3/subscriptions/{id}/cancel" \
+  -H "Authorization: Bearer $SCALEV_API_KEY"
+```
+
+The response is the updated subscription. `status` is still `active`, `is_cancel_at_period_end` is `true`, and `canceled_at` is the time access ends. Store these values from the response, because Scalev sends no event for the request. Tell the buyer that access continues until `canceled_at`.
+
+Keep the entitlement until `subscription.canceled` arrives.
+
+To undo the cancellation before it takes effect:
+
+```bash
+curl -X POST "https://api.scalev.com/v3/subscriptions/{id}/resume" \
+  -H "Authorization: Bearer $SCALEV_API_KEY"
+```
+
+Handle these responses:
+
+| Response | Meaning | What to show |
+| --- | --- | --- |
+| `200` | The request succeeded. | The new state from the response body. |
+| `404` | The subscription is not in your business. | A generic error. Check the stored ID. |
+| `422` `subscription_not_cancelable` | The subscription is not `active` or is already set to cancel. | Refresh your record from `GET /v3/subscriptions/{id}`. |
+| `422` `subscription_not_resumable` | The subscription is not `active` or is not set to cancel. | Refresh your record. If it has ended, offer a new purchase. |
+| `400` on resume | Scalev could not resume the subscription, for example because your business no longer sells its product. The reason is in `error`. | Offer a new purchase. |
+
+Verify in your app that the signed-in user owns the subscription before you call either endpoint. The business credential can act on every subscription of the business.
+
+A subscription that is `canceled` or `expired` cannot be resumed. Send the buyer to the checkout to subscribe again, which creates a new subscription with a new `id`.
+
+## 10. Reconcile with the API
+
+Webhooks are the fast path. Run a scheduled reconciliation as the safety net, for example once a day:
+
+```bash
+curl "https://api.scalev.com/v3/subscriptions?status=active&page_size=25" \
+  -H "Authorization: Bearer $SCALEV_API_KEY"
+```
+
+The response is a page of subscriptions, newest first:
+
+```json
+{
+  "data": [
+    {
+      "id": "0199b2f4-6c1e-7a52-9d3b-5e8f1c2a7b40",
+      "subscription_id": "SUB-261209KQZRTWA",
+      "interval": "month",
+      "interval_count": 1,
+      "status": "active",
+      "current_period_start": "2026-12-09T03:00:02.000000Z",
+      "current_period_end": "2027-01-09T03:00:02.000000Z",
+      "is_cancel_at_period_end": false,
+      "canceled_at": null,
+      "customer": {
+        "id": 4821,
+        "name": "Budi Santoso",
+        "email": "budi@example.com"
+      },
+      "subscription_items": [
+        {
+          "id": "0199b2f4-6c40-7e11-b2a3-9c8d7e6f5a41",
+          "quantity": 1,
+          "unit_price": "99000.00",
+          "status": "active",
+          "variant": {
+            "id": 456,
+            "unique_id": "variant_Qm3xT7pLk2ZsW9aBcD4eFgHj",
+            "name": "Pro Monthly"
+          }
+        }
+      ]
+    }
+  ],
+  "is_paginated": true,
+  "has_next": true,
+  "has_previous": false,
+  "next_cursor": "opaque-token",
+  "previous_cursor": null,
+  "page_size": 25
+}
+```
+
+The example omits some fields. Request the next page with the returned cursor until `has_next` is `false`:
+
+```bash
+curl "https://api.scalev.com/v3/subscriptions?status=active&page_size=25&next_cursor=opaque-token" \
+  -H "Authorization: Bearer $SCALEV_API_KEY"
+```
+
+For each subscription, compare the status, `current_period_end`, `is_cancel_at_period_end`, and each item's `variant.unique_id` with your records and repair any difference through the same code path your webhook worker uses. Then check the other direction: for each entitlement you hold that was not in the active list, read `GET /v3/subscriptions/{id}` and remove access when the subscription has ended.
+
+## 11. Test the complete journey
+
+Test with a non-production business and gateway before launching a campaign. A variant with a 7-day period reaches its renewal window after four days, which keeps the test short.
+
+Verify all of the following:
+
+- The checkout requires an email and creates an order for the expected recurring variant.
+- `subscription.created` arrives with `status` `unactivated` and grants nothing.
+- Paying the order produces `subscription.activated`, one user, one entitlement, and one access email.
+- Replaying any event does not create another user, entitlement, or email.
+- An event that arrives out of order does not move your record backwards.
+- An unknown variant or a missing email enters manual review without granting access.
+- Inside the renewal window, `GET /v3/subscriptions/{id}` returns `latest_renewal_invoice` with `status` `pending`, and the order's `payment_url` opens the PayLink page.
+- Paying the renewal keeps access through the end of the period, and `subscription.renewed` extends the entitlement to the new `current_period_end`.
+- Leaving a renewal unpaid produces `subscription.expired` and removes access.
+- Canceling from your app keeps access until `canceled_at`, and `subscription.canceled` then removes it.
+- Resuming before `canceled_at` restores normal renewal.
+- A second cancel request returns `422` with `subscription_not_cancelable`, and your app handles it.
+- An upgrade paid by the buyer switches the plan in your app after `subscription.item_upgraded`.
+- Your reconciliation job repairs a subscription whose event you deliberately dropped.
+- Opening the success page directly does not provision access.
+
+## Responsibility boundary
+
+| Scalev | Your app |
+| --- | --- |
+| Sales Page and Checkout Page | User accounts and authentication |
+| Recurring variants and their price | Variant-to-plan mapping |
+| First payment and renewal orders through PayLink | Entitlements and the paid-through time |
+| Period tracking, expiry, and cancellation at period end | Renewal reminders that link to the payment page |
+| Signed subscription webhooks | Idempotent webhook inbox and worker |
+| Subscription emails and the member area | Access emails, cancel and resume controls |
+| Subscription API for reads, cancel, and resume | Scheduled reconciliation |
+
+This boundary keeps payment verification server-to-server. The buyer can close the browser after paying and still receive access when your webhook worker completes.

@@ -355,6 +355,8 @@ See [Checkout and Payments](/docs/storefront-api-checkout-payments) for method-s
 
 ## Customer subscriptions and courses
 
+See [How subscriptions work](/docs/subscriptions-overview) for statuses, renewal, and cancellation. These customer endpoints act for the signed-in buyer. To read or manage subscriptions from your server, use the business endpoints under `/v3/subscriptions`.
+
 For customer account pages, use:
 
 - `GET /customers/me/subscriptions`
