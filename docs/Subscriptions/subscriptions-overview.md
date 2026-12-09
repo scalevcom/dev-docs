@@ -69,9 +69,9 @@ If the first order is canceled before it is paid, the subscription becomes `fail
 - You switch it to another payment method. Scalev cancels the order and creates a replacement order, which creates a new subscription.
 - The store's automatic cancellation of unpaid orders cancels it.
 
-A PayLink order cannot be switched, and automatic cancellation skips it. An unpaid PayLink order stays open, and its subscription stays `unactivated`, until the buyer pays it or you cancel it. For as long as the subscription stays `unactivated`, the same customer cannot place another order for that product.
+A PayLink order cannot be switched, and automatic cancellation skips it. An unpaid PayLink order stays open, and its subscription stays `unactivated`, until you cancel it. The buyer can still pay it until its PayLink page expires: three days after the order by default, or after the store's automatic expiry period when that is turned on. After that the buyer cannot pay it, and only your cancellation ends it. For as long as the subscription stays `unactivated`, the same customer cannot place another order for that product.
 
-While a subscription is `unactivated`, `order_id` in `GET /v3/subscriptions/{id}` is the ID of the unpaid first order. Use it to read the order's `payment_url` and send the buyer back to pay, or to cancel an order the buyer abandoned.
+While a subscription is `unactivated`, `order_id` in `GET /v3/subscriptions/{id}` is the ID of the unpaid first order. Use it to read the order's `payment_url` and send the buyer back to pay while the page is still valid, or to cancel an order the buyer abandoned.
 
 ## Renewal
 
@@ -84,7 +84,7 @@ Scalev prepares each renewal ahead of time:
 
 Scalev checks for due renewals and ended periods every few minutes. Expect `subscription.renewed` and `subscription.expired` within several minutes of `current_period_end`, not at the exact second.
 
-Scalev counts the lead time in calendar days in UTC. It creates the renewal order shortly after 00:00 UTC on the day that is seven days before the date of `current_period_end`, which is between seven and eight days ahead. With the three-day lead, that is between three and four days ahead. The 30-day test uses the real length of the current period, so a monthly period that starts in February, or a four-week period, gets the three-day lead.
+Scalev counts the lead time in whole calendar days, not hours, so the renewal order appears roughly seven to eight days before `current_period_end`, or three to four days with the short lead. The 30-day test uses the real length of the current period, so a four-week period, or a monthly period that is shorter than 30 days because it includes the end of February, gets the three-day lead.
 
 A renewal order is a normal order. It also produces `order.created` when Scalev creates it and `payment.received` when the buyer pays it. Those order events do not name the subscription. To find the renewal order of a subscription, read `latest_renewal_invoice` from `GET /v3/subscriptions/{id}`:
 
@@ -100,9 +100,9 @@ A renewal order is a normal order. It also produces `order.created` when Scalev 
 
 Each renewal charges the `unit_price` stored on the subscription item when the subscription was created. Changing the variant's price later affects new subscriptions only.
 
-Renewal orders need PayLink. Scalev can create a renewal order only when the store has a payment method that is eligible for PayLink: one of the methods you selected for PayLink in the store, or any eligible method of the business when the store selects none. If there is none when the renewal is due, Scalev does not create the order and does not try again during the period. `latest_renewal_invoice` then stays at `status` `scheduled` with `order_id` `null`, and the subscription expires at the end of the period. Keep at least one PayLink-eligible method enabled for as long as you have active subscriptions.
+Renewal orders need PayLink. Scalev can create a renewal order only when the store has a payment method that is eligible for PayLink: one of the methods you selected for PayLink in the store, or any eligible method of the business when the store selects none. If there is none when the renewal is due, Scalev does not create the order. It retries a few times within minutes and then stops for the rest of the period. `latest_renewal_invoice` then stays at `status` `scheduled` with `order_id` `null`, and the subscription expires at the end of the period. Keep at least one PayLink-eligible method enabled for as long as you have active subscriptions.
 
-To create the order after you restore a payment method, cancel the subscription and then resume it. A resume inside the renewal window creates the renewal order right away.
+To create the order after you restore a payment method, cancel the subscription and then resume it. A resume inside the renewal window creates the renewal order right away. The cancel also drops any plan change that is waiting for the renewal, so the buyer has to request it again.
 
 Canceling a renewal order does not create another one. The subscription then expires at the end of the period.
 
@@ -116,6 +116,7 @@ When you or the buyer cancel an `active` subscription:
 - `is_cancel_at_period_end` becomes `true`.
 - `canceled_at` is set to the time the subscription will stop. This is `current_period_end`, or the end of the next period when the buyer has already paid the renewal.
 - Scalev cancels an unpaid renewal order and creates no new one.
+- Scalev drops any upgrade or downgrade that is waiting for the renewal. Resuming does not restore it.
 - No webhook event is sent at this point.
 
 When `canceled_at` is reached, Scalev sets the status to `canceled` and sends `subscription.canceled`. The event lists the items that stopped in `canceled_items`.
@@ -128,8 +129,10 @@ Because cancel and resume requests send no event, read the subscription after yo
 
 A buyer can move a subscription item to another recurring variant of the same product from the member area, and you can do the same from the dashboard. An upgrade moves to a variant with a higher price and a downgrade to one with a lower price. A variant with the same price is not offered.
 
-- **Upgrade to a variant with the same billing period.** Scalev creates an order for the price difference, prorated over the time left in the period. The buyer can pay it for three hours, or until `current_period_end` when that comes first. When it is paid, the item switches to the new variant and Scalev sends `subscription.item_upgraded` with the new item in `subscription_item` and the old variant in `previous_variant`. Scalev refuses this upgrade while a renewal order waits for payment, so the buyer pays the renewal first.
-- **Downgrade, or any change to a variant with a different billing period.** The change waits for the end of the period and is applied with the next renewal. The renewal order charges the new variant, and `subscription.renewed` carries the new variant. An upgrade of a product you resell for another business also waits for the renewal.
+- **Upgrade to a variant with the same billing period.** Scalev creates an order for the price difference, prorated over the time left in the period. The buyer can pay it for three hours, or until `current_period_end` when that comes first. When it is paid, the item switches to the new variant and Scalev sends `subscription.item_upgraded` with the new item in `subscription_item` and the old variant in `previous_variant`. Scalev refuses this upgrade while the subscription has a renewal that is not paid yet, including one whose order Scalev has not created, so the buyer pays the renewal first. If the buyer has already paid the renewal, the upgrade order also contains the new variant's full price for the next period.
+- **Downgrade, or any change to a variant with a different billing period.** The change waits for the end of the period and is applied with the next renewal. The renewal order charges the new variant, and `subscription.renewed` carries the new variant. If the buyer asks for the change after paying the renewal order, it waits one more period: the coming renewal keeps the current variant. An upgrade of a product you resell for another business also waits for the renewal.
+
+While a change waits, the item keeps its current variant and its access, and its `status` is `pending_downgrade` or `pending_upgrade`. An immediate upgrade shows `pending_upgrade` until its order is paid.
 
 When the new variant has a different billing period, the item leaves the old subscription at that renewal and a new subscription starts for the new period length. You receive `subscription.created` and then `subscription.activated` for the new subscription, both with `status` set to `active`. For the old subscription:
 
@@ -190,7 +193,7 @@ curl -X POST "https://api.scalev.com/v3/subscriptions/{id}/cancel" \
 | `422` with `error_code` `subscription_not_cancelable` | The subscription is not `active`, or it is already set to cancel. |
 | `422` with `error_code` `subscription_not_resumable` | The subscription is not `active`, or it is not set to cancel. |
 | `422` on the list | A filter value could not be read, such as an unknown `status`. |
-| `400` on resume | Scalev could not resume the subscription, for example because your business no longer sells its product or because the renewal order could not be created. The subscription is unchanged and the reason is in `error`. |
+| `400` on resume | Scalev could not resume the subscription, for example because your business no longer sells its product or because the renewal order could not be created. The subscription is unchanged. The reason is in `error`, or in `errors` by field when the renewal order could not be created. |
 
 See the [Subscriptions API reference](/reference/listsubscriptions) for every field.
 
@@ -208,7 +211,9 @@ See the [Subscriptions API reference](/reference/listsubscriptions) for every fi
 | `subscription.item_revoked` | You withdrew access to one item. | `status` and `subscription_item`. |
 | `subscription.item_reactivated` | You restored access to one item. | `status` and `subscription_item`. |
 
-`subscription_items` in the first three events lists every item of the subscription, including items that have stopped. Before you grant access for an item, check that its `status` is `active` and that its `entitlement_status` is not `revoked`.
+`subscription_items` in the first three events lists every item of the subscription, including items that have stopped. In these events, an item gives access when its `status` is `active`, `pending_upgrade`, or `pending_downgrade` and its `entitlement_status` is not `revoked`. An item with a plan change waiting is `pending_upgrade` or `pending_downgrade` and still gives access.
+
+The API shows the same thing differently. In `GET /v3/subscriptions/{id}`, a revoked item has `status` `revoked` and there is no `entitlement_status`. `GET /v3/subscriptions` shows each item's `status` without revocation, so read the single subscription when you need to know whether an item was revoked.
 
 No event is sent when a cancellation is requested or resumed, when a renewal order is created, or when a downgrade is scheduled.
 

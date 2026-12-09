@@ -34,7 +34,7 @@ You need:
 - A Scalev plan supporting webhooks, currently Basic or above. See [Enable webhooks](/docs/enabling-webhooks).
 - A payment gateway that has completed its required verification, with at least one method that is eligible for PayLink. Renewal orders are always paid through PayLink.
 - An HTTPS webhook endpoint in your app.
-- A business API key, or an OAuth access token, with the `order:list`, `order:read`, and `order:update` scopes. See [Choose an auth method](/docs/authentication-with-api-key).
+- A business API key, or an OAuth access token, with the `order:list`, `order:read`, and `order:update` scopes, plus `order:change_status` if your app cancels abandoned first orders through the API. See [Choose an auth method](/docs/authentication-with-api-key).
 - Durable storage for webhook events, subscriptions, entitlements, and email jobs.
 - A public HTTPS success page in your app, for example `https://app.example.com/payment/success`.
 
@@ -81,11 +81,11 @@ A buyer who already holds an `unactivated` or `active` subscription to the produ
 
 ### Handle a checkout the buyer did not finish
 
-That rule also covers a buyer who submitted the checkout and did not pay. Scalev does not cancel an unpaid PayLink order automatically, so its subscription stays `unactivated` and the buyer's next checkout for the product fails. Handle this in your app:
+That rule also covers a buyer who submitted the checkout and did not pay. Scalev does not cancel an unpaid PayLink order automatically, so its subscription stays `unactivated` and the buyer's next checkout for the product fails. The order stays open even after its PayLink page expires, three days after the order by default, and from then on only your cancellation frees the buyer. Handle this in your app:
 
 1. When `subscription.created` arrives with `status` `unactivated`, store `data.id` with the buyer's email.
-2. When that buyer comes back, read `GET /v3/subscriptions/{id}`. While the subscription is `unactivated`, `order_id` is the unpaid first order. Read `GET /v3/orders/{order_id}` and send the buyer to its `payment_url` instead of a new checkout.
-3. Cancel first orders that stay unpaid longer than you allow, for example 24 hours, in the dashboard or with [`POST /v3/orders/change-status`](/reference/changeorderstatus). Scalev then sends `subscription.activation_failed` and the buyer can order again.
+2. When that buyer comes back, read `GET /v3/subscriptions/{id}`. While the subscription is `unactivated`, `order_id` is the unpaid first order. Read `GET /v3/orders/{order_id}` and, while the PayLink page is still valid, send the buyer to its `payment_url` instead of a new checkout.
+3. Cancel first orders that stay unpaid longer than you allow, for example 24 hours, and always before the PayLink page expires. Use the dashboard or [`POST /v3/orders/change-status`](/reference/changeorderstatus) with the order ID in `ids` and `status` set to `canceled`. Scalev then sends `subscription.activation_failed` and the buyer can order again.
 
 ## 4. Enable the webhook events
 
@@ -222,7 +222,9 @@ Apply each event inside one database transaction:
 | `subscription.expired` | Remove every entitlement of the subscription and close the record. |
 | `subscription.activation_failed` | Close the pending record. No access was granted. |
 
-A live item has `status` `active` and an `entitlement_status` other than `revoked`. `data.subscription_items` lists every item of the subscription, including items that were canceled or moved to another subscription, so never grant access for an item without this check.
+A live item has `status` `active`, `pending_upgrade`, or `pending_downgrade`, and an `entitlement_status` other than `revoked`. The two pending statuses mean a plan change is waiting: the buyer keeps the current variant and its access until the change applies. `data.subscription_items` lists every item of the subscription, including items that were canceled or moved to another subscription, so never grant access for an item without this check.
+
+`entitlement_status` exists only in webhook payloads. When you read `GET /v3/subscriptions/{id}`, a live item has `status` `active`, `pending_upgrade`, or `pending_downgrade`, and a revoked item has `status` `revoked`.
 
 `subscription.expired` and `subscription.activation_failed` carry no items. Find the entitlements by `data.id`.
 
@@ -307,7 +309,7 @@ A dependable renewal flow in your app looks like this:
 
 Scalev treats the renewal order like any other order of the store, and the buyer can also pay it from the store's member area. Do not rely on that alone. A buyer who uses your app every day sees your banner first.
 
-If the renewal stays at `scheduled` with `order_id` `null`, Scalev could not create the renewal order. The usual cause is that the store has no PayLink-eligible payment method. Scalev does not try again during the period, and the subscription expires when the period ends. Alert yourself when your daily job sees this state. After you restore a payment method, cancel the subscription and resume it: a resume inside the renewal window creates the renewal order right away.
+If the renewal stays at `scheduled` with `order_id` `null`, Scalev could not create the renewal order. The usual cause is that the store has no PayLink-eligible payment method. Scalev retries a few times within minutes and then stops for the rest of the period, and the subscription expires when the period ends. Alert yourself when your daily job sees this state. After you restore a payment method, cancel the subscription and resume it: a resume inside the renewal window creates the renewal order right away. The cancel drops any plan change that was waiting for the renewal.
 
 Do not cancel a renewal order to reissue it. Scalev does not create another one, and the subscription then expires at the end of the period.
 
@@ -339,7 +341,7 @@ Handle these responses:
 | `404` | The subscription is not in your business. | A generic error. Check the stored ID. |
 | `422` `subscription_not_cancelable` | The subscription is not `active` or is already set to cancel. | Refresh your record from `GET /v3/subscriptions/{id}`. |
 | `422` `subscription_not_resumable` | The subscription is not `active` or is not set to cancel. | Refresh your record. If it has ended, offer a new purchase. |
-| `400` on resume | Scalev could not resume the subscription, for example because your business no longer sells its product or because the renewal order could not be created. The subscription is unchanged and the reason is in `error`. | A generic error. Review the reason yourself. The subscription is still `active` and set to cancel, so the buyer cannot buy the product again until it ends. |
+| `400` on resume | Scalev could not resume the subscription, for example because your business no longer sells its product or because the renewal order could not be created. The subscription is unchanged. The reason is in `error`, or in `errors` by field when the renewal order could not be created. | A generic error. Review the reason yourself. The subscription is still `active` and set to cancel, so the buyer cannot buy the product again until it ends. |
 
 Verify in your app that the signed-in user owns the subscription before you call either endpoint. The business credential can act on every subscription of the business.
 
@@ -405,7 +407,7 @@ curl "https://api.scalev.com/v3/subscriptions?status=active&page_size=25&next_cu
   -H "Authorization: Bearer $SCALEV_API_KEY"
 ```
 
-For each subscription, compare the status, `current_period_end`, `is_cancel_at_period_end`, and each item's `variant.unique_id` with your records and repair any difference through the same code path your webhook worker uses. Then check the other direction: for each entitlement you hold that was not in the active list, read `GET /v3/subscriptions/{id}` and remove access when the subscription has ended.
+For each subscription, compare the status, `current_period_end`, `is_cancel_at_period_end`, and each item's `variant.unique_id` with your records and repair any difference through the same code path your webhook worker uses. The list does not show whether an item was revoked. Read `GET /v3/subscriptions/{id}` for a subscription whose items you need to check in full. Then check the other direction: for each entitlement you hold that was not in the active list, read `GET /v3/subscriptions/{id}` and remove access when the subscription has ended.
 
 ## 11. Test the complete journey
 
@@ -419,7 +421,7 @@ Verify all of the following:
 - Replaying any event does not create another user, entitlement, or email.
 - An event that arrives out of order does not move your record backwards.
 - An unknown variant or a missing email enters manual review without granting access.
-- A checkout left unpaid blocks a second checkout for the same buyer, your app sends the buyer back to the open order's `payment_url`, and canceling that order produces `subscription.activation_failed`.
+- A checkout left unpaid blocks a second checkout for the same buyer, your app sends the buyer back to the open order's `payment_url` while it is valid, and canceling that order produces `subscription.activation_failed`.
 - Inside the renewal window, `GET /v3/subscriptions/{id}` returns `latest_renewal_invoice` with `status` `pending`, and the order's `payment_url` opens the PayLink page.
 - Paying the renewal keeps access through the end of the period, and `subscription.renewed` extends the entitlement to the new `current_period_end`.
 - Leaving a renewal unpaid produces `subscription.expired` and removes access.
@@ -427,6 +429,7 @@ Verify all of the following:
 - Resuming before `canceled_at` restores normal renewal.
 - A second cancel request returns `422` with `subscription_not_cancelable`, and your app handles it.
 - An upgrade paid by the buyer switches the plan in your app after `subscription.item_upgraded`.
+- A scheduled downgrade keeps access on the current plan while the item is `pending_downgrade`, including through a renewal that happens before the change applies.
 - A change to a plan with a different billing period keeps access through the renewal and ends with one entitlement under the new subscription ID.
 - An item you revoke in the dashboard loses access and does not regain it at the next renewal.
 - Your reconciliation job repairs a subscription whose event you deliberately dropped.

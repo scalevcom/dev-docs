@@ -240,7 +240,7 @@ successful payment to purchased `variant_unique_id` values.
 
 ## `subscription.created`, `subscription.activated`, `subscription.renewed`
 
-These events carry the subscription with its period and items. `id` is the subscription ID used by `GET /v3/subscriptions/{id}`. Map `subscription_items[].variant.unique_id` to a plan in your own system. The list holds every item of the subscription, including items that have stopped, so grant access only for an item whose `status` is `active` and whose `entitlement_status` is not `revoked`.
+These events carry the subscription with its period and items. `id` is the subscription ID used by `GET /v3/subscriptions/{id}`. Map `subscription_items[].variant.unique_id` to a plan in your own system. The list holds every item of the subscription, including items that have stopped, so grant access only for an item whose `status` is `active`, `pending_upgrade`, or `pending_downgrade` and whose `entitlement_status` is not `revoked`. The two pending statuses mean a plan change is waiting and the item still gives access.
 
 In `subscription.created`, `status` is `unactivated` and the period fields are `null` until the first order is paid. In `subscription.renewed`, the period fields describe the new period.
 

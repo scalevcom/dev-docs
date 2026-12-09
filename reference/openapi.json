@@ -19273,7 +19273,7 @@
             }
           },
           "400": {
-            "description": "Malformed request, such as an ID that is not a UUID, or a subscription that can no longer be resumed because the business no longer sells any of its products. The reason is in error.",
+            "description": "Malformed request, such as an ID that is not a UUID, or a subscription that cannot be resumed now. The reason is in error, for example when the business no longer sells any of its products, or in errors by field when the renewal order could not be created. The subscription is unchanged.",
             "content": {
               "application/json": {
                 "schema": {
@@ -49053,7 +49053,8 @@
               "canceled",
               "expired",
               "failed"
-            ]
+            ],
+            "description": "pending_upgrade and pending_downgrade mean a plan change is waiting; the item keeps its current variant and its access until the change applies. This list does not show whether the merchant revoked an item; read the single subscription for that."
           },
           "variant": {
             "type": "object",
@@ -49109,7 +49110,7 @@
           },
           "status": {
             "type": "string",
-            "description": "revoked means the merchant withdrew the customer's access to this item while the subscription itself continues.",
+            "description": "revoked means the merchant withdrew the customer's access to this item while the subscription itself continues. pending_upgrade and pending_downgrade mean a plan change is waiting; the item keeps its current variant and its access until the change applies.",
             "enum": [
               "unactivated",
               "active",
