@@ -303,7 +303,7 @@ A dependable renewal flow in your app looks like this:
 
 1. Run a daily job over entitlements that end within the next eight days.
 2. For each one, read the subscription. Skip it when `is_cancel_at_period_end` is `true` or when the renewal `status` is `confirmed`.
-3. When the renewal `status` is `pending`, read the order and store its `payment_url`.
+3. When the renewal `status` is `pending`, read the order to get its `payment_url`. Read it again each time you show it: when the buyer changes plan before paying, Scalev cancels the renewal order and creates a new one, and the old `payment_url` stops working.
 4. Show a renewal banner in your app with the due date and a button that opens `payment_url`, and email the buyer a reminder. Repeat the reminder closer to the due date.
 5. After the buyer pays, show the renewal as paid. Keep the current paid-through time until `subscription.renewed` arrives with the new period.
 
