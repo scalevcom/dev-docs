@@ -240,7 +240,7 @@ successful payment to purchased `variant_unique_id` values.
 
 ## `subscription.created`, `subscription.activated`, `subscription.renewed`
 
-These events carry the subscription with its period and items. `id` is the subscription ID used by `GET /v3/subscriptions/{id}`. Map `subscription_items[].variant.unique_id` to a plan in your own system.
+These events carry the subscription with its period and items. `id` is the subscription ID used by `GET /v3/subscriptions/{id}`. Map `subscription_items[].variant.unique_id` to a plan in your own system. The list holds every item of the subscription, including items that have stopped, so grant access only for an item whose `status` is `active` and whose `entitlement_status` is not `revoked`.
 
 In `subscription.created`, `status` is `unactivated` and the period fields are `null` until the first order is paid. In `subscription.renewed`, the period fields describe the new period.
 
@@ -316,7 +316,7 @@ In `subscription.created`, `status` is `unactivated` and the period fields are `
 
 ## `subscription.canceled`
 
-Sent when a cancellation takes effect. `canceled_items` lists the items that stopped, in the same shape as `subscription_items` above. `status` is `canceled` when the whole subscription ended.
+Sent when a cancellation takes effect. `canceled_items` lists the items that stopped, in the same shape as `subscription_items` above. `status` is `canceled` when the whole subscription ended. `canceled_items` is empty when a plan change moved the last item to a new subscription.
 
 ```json
 {
@@ -418,7 +418,7 @@ In `subscription.activation_failed`, `status` is `failed` and `activated_at` is 
 
 ## `subscription.item_upgraded`, `subscription.item_revoked`, `subscription.item_reactivated`
 
-These events carry status fields and the changed item in `subscription_item`. `subscription.item_upgraded` also carries `previous_variant`, the variant the item had before the upgrade. The other two events omit it.
+These events carry `status` and the changed item in `subscription_item`. `subscription.item_upgraded` also carries `previous_variant`, the variant the item had before the upgrade. The other two events omit it.
 
 ```json
 {

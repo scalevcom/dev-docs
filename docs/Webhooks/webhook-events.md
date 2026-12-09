@@ -52,17 +52,18 @@ In every subscription event, `data.id` is the subscription ID, the same value yo
 
 | Event | `data` contains |
 | --- | --- |
-| `subscription.created`, `subscription.activated`, `subscription.renewed` | The subscription with its period, `store`, and `subscription_items`. Each item carries its `variant`, including `variant.unique_id`. |
-| `subscription.canceled` | Status fields and `canceled_items`, the items that stopped. `status` is `canceled` when the whole subscription ended. |
+| `subscription.created`, `subscription.activated`, `subscription.renewed` | The subscription with its period, `store`, and `subscription_items`. Each item carries its `status`, its `entitlement_status`, and its `variant`, including `variant.unique_id`. The list includes items that have stopped. |
+| `subscription.canceled` | Status fields and `canceled_items`, the items that stopped. `status` is `canceled` when the whole subscription ended. `canceled_items` is empty when a plan change moved the last item to a new subscription. |
 | `subscription.expired`, `subscription.activation_failed` | Status fields only. No items. |
-| `subscription.item_upgraded` | Status fields, the changed `subscription_item`, and `previous_variant`. |
-| `subscription.item_revoked`, `subscription.item_reactivated` | Status fields and the changed `subscription_item`. |
+| `subscription.item_upgraded` | `status`, the changed `subscription_item`, and `previous_variant`. |
+| `subscription.item_revoked`, `subscription.item_reactivated` | `status` and the changed `subscription_item`. |
 
 Use subscription events, not order or payment events, to grant and remove subscription access. A renewal order produces `order.created` and `payment.received` like any other order, but those payloads do not name the subscription.
 
 Keep these timing rules in mind:
 
-- `subscription.created` is sent before payment, with `status` set to `unactivated`. When the order is already paid at creation, `status` is `active` and no separate `subscription.activated` follows.
+- `subscription.created` is sent before payment, with `status` set to `unactivated`. When the order is already paid at creation, `status` is `active` and no separate `subscription.activated` follows. For an order flagged as probable spam, the event waits until you mark the order as not spam.
+- A change to a plan with a different billing period creates a new subscription at renewal. That subscription produces `subscription.created` and then `subscription.activated`, both with `status` set to `active`.
 - `subscription.renewed` is sent when the new period starts, not when the buyer pays the renewal order. Its `current_period_start` and `current_period_end` describe the new period.
 - `subscription.canceled` is sent when the subscription stops, not when the cancellation is requested. No event is sent for a cancel or resume request, for the creation of a renewal order, or for a scheduled downgrade.
 - `subscription.renewed`, `subscription.expired`, and `subscription.canceled` are sent within several minutes of the end of the period, not at the exact second.
