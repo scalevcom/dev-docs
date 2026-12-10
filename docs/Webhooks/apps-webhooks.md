@@ -22,3 +22,7 @@ Events sent to you on behalf of your users will have the signature calculated us
 ## Checkout intent events
 
 OAuth apps can request `checkout_intent.abandoned` and `checkout_intent.completed` through the same webhook-event authorization flow. Add the events to the app request and obtain the merchant's event grant; existing grants are not expanded automatically. Each event is delivered only to eligible configured business endpoints and authorized app recipients. See [webhook events](/docs/webhook-events) for the contactable-only payload and recovery URL contract.
+
+## Subscription events
+
+OAuth apps can request the `subscription.*` events through the same webhook-event authorization flow. Add the events to the app request and obtain the merchant's event grant; existing grants are not expanded automatically. Read and manage the merchant's subscriptions with the `order:list`, `order:read`, and `order:update` scopes. See [How subscriptions work](/docs/subscriptions-overview) for the lifecycle and [webhook events](/docs/webhook-events) for the payloads.

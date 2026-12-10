@@ -8,7 +8,7 @@ metadata:
 ---
 Use this cookbook when your web app is already running and you want Scalev to sell permanent, one-time access to it. Scalev hosts the sales and checkout flow, collects the payment, and notifies your app. Your app remains responsible for accounts, entitlements, login, and access control.
 
-This flow is for a one-time purchase. It does not create a recurring SaaS subscription.
+This flow is for a one-time purchase. It does not create a recurring SaaS subscription. To sell plans that renew, follow [Sell subscription software with Scalev](/docs/sell-subscription-software-with-scalev).
 
 ## What you will build
 

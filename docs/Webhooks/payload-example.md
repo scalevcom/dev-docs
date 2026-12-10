@@ -237,3 +237,261 @@ successful payment to purchased `variant_unique_id` values.
   "last_updated_at": "2025-01-28T16:27:54Z"
 }
 ```
+
+## `subscription.created`, `subscription.activated`, `subscription.renewed`
+
+These events carry the subscription with its period and items. `id` is the subscription ID used by `GET /v3/subscriptions/{id}`. Map `subscription_items[].variant.unique_id` to a plan in your own system. The list holds every item of the subscription, including items that have stopped, so grant access only for an item whose `status` is `active`, `pending_upgrade`, or `pending_downgrade` and whose `entitlement_status` is not `revoked`. The two pending statuses mean a plan change is waiting and the item still gives access.
+
+In `subscription.created`, `status` is `unactivated` and the period fields are `null` until the first order is paid. In `subscription.renewed`, the period fields describe the new period.
+
+```json
+{
+  "id": "0199b2f4-6c1e-7a52-9d3b-5e8f1c2a7b40",
+  "subscription_id": "SUB-261209KQZRTWA",
+  "interval": "month",
+  "interval_count": 1,
+  "current_period_start": "2026-12-09T03:00:02.000000Z",
+  "current_period_end": "2027-01-09T03:00:02.000000Z",
+  "status": "active",
+  "activated_at": "2026-12-09T03:00:02.000000Z",
+  "canceled_at": null,
+  "expired_at": null,
+  "is_cancel_at_period_end": false,
+  "business": {
+    "username": "username",
+    "unique_id": "K3M8Q2ZT7XW4N9PA",
+    "client_id": "41750fd8-e7e2-4887-b348-04c01a547ae0"
+  },
+  "customer": {
+    "id": 4821,
+    "email": "budi@example.com",
+    "phone": "+6281234567890",
+    "name": "Budi Santoso",
+    "confirmed_at": null,
+    "created_at": "2026-12-09T02:55:10Z",
+    "last_updated_at": "2026-12-09T02:55:10Z",
+    "status": "active"
+  },
+  "store": {
+    "name": "Example Store"
+  },
+  "subscription_items": [
+    {
+      "id": "0199b2f4-6c40-7e11-b2a3-9c8d7e6f5a41",
+      "quantity": 1,
+      "unit_price": "99000.00",
+      "currency": "IDR",
+      "status": "active",
+      "variant_id": 456,
+      "product_id": 731,
+      "orderline_id": "0199b2f4-5d02-7b8a-9c1d-2e3f4a5b6c7d",
+      "license_id": null,
+      "entitlement_id": "0199b2f4-6c55-7f20-8a9b-0c1d2e3f4a5b",
+      "entitlement_status": "active",
+      "variant": {
+        "id": 456,
+        "unique_id": "variant_Qm3xT7pLk2ZsW9aBcD4eFgHj",
+        "name": "Pro Monthly",
+        "sku": null,
+        "product_name": "Example App",
+        "price": "99000.00",
+        "currency": "IDR",
+        "images": [],
+        "item_type": "digital",
+        "is_file_enabled": false,
+        "is_lms_enabled": false,
+        "is_license_enabled": false,
+        "pricing_type": "recurring",
+        "interval": "month",
+        "interval_count": 1,
+        "validity_period_unit": null,
+        "validity_period": null
+      }
+    }
+  ],
+  "inserted_at": "2026-12-09T02:55:10.214000Z",
+  "updated_at": "2026-12-09T03:00:02.000000Z"
+}
+```
+
+## `subscription.canceled`
+
+Sent when a cancellation takes effect. `canceled_items` lists the items that stopped, in the same shape as `subscription_items` above. `status` is `canceled` when the whole subscription ended. `canceled_items` is empty when a plan change moved the last item to a new subscription.
+
+```json
+{
+  "id": "0199b2f4-6c1e-7a52-9d3b-5e8f1c2a7b40",
+  "subscription_id": "SUB-261209KQZRTWA",
+  "status": "canceled",
+  "business": {
+    "username": "username",
+    "unique_id": "K3M8Q2ZT7XW4N9PA",
+    "client_id": "41750fd8-e7e2-4887-b348-04c01a547ae0"
+  },
+  "customer": {
+    "id": 4821,
+    "email": "budi@example.com",
+    "phone": "+6281234567890",
+    "name": "Budi Santoso",
+    "confirmed_at": null,
+    "created_at": "2026-12-09T02:55:10Z",
+    "last_updated_at": "2026-12-09T02:55:10Z",
+    "status": "active"
+  },
+  "activated_at": "2026-12-09T03:00:02.000000Z",
+  "canceled_at": "2027-01-09T03:00:02.000000Z",
+  "expired_at": null,
+  "is_cancel_at_period_end": true,
+  "canceled_items": [
+    {
+      "id": "0199b2f4-6c40-7e11-b2a3-9c8d7e6f5a41",
+      "quantity": 1,
+      "unit_price": "99000.00",
+      "currency": "IDR",
+      "status": "canceled",
+      "variant_id": 456,
+      "product_id": 731,
+      "orderline_id": "0199b2f4-5d02-7b8a-9c1d-2e3f4a5b6c7d",
+      "license_id": null,
+      "entitlement_id": "0199b2f4-6c55-7f20-8a9b-0c1d2e3f4a5b",
+      "entitlement_status": "canceled",
+      "variant": {
+        "id": 456,
+        "unique_id": "variant_Qm3xT7pLk2ZsW9aBcD4eFgHj",
+        "name": "Pro Monthly",
+        "sku": null,
+        "product_name": "Example App",
+        "price": "99000.00",
+        "currency": "IDR",
+        "images": [],
+        "item_type": "digital",
+        "is_file_enabled": false,
+        "is_lms_enabled": false,
+        "is_license_enabled": false,
+        "pricing_type": "recurring",
+        "interval": "month",
+        "interval_count": 1,
+        "validity_period_unit": null,
+        "validity_period": null
+      }
+    }
+  ],
+  "inserted_at": "2026-12-09T02:55:10.214000Z",
+  "updated_at": "2027-01-09T03:02:41.000000Z"
+}
+```
+
+## `subscription.expired`, `subscription.activation_failed`
+
+These events carry status fields only. Find the affected access in your system by `id`.
+
+```json
+{
+  "id": "0199b2f4-6c1e-7a52-9d3b-5e8f1c2a7b40",
+  "subscription_id": "SUB-261209KQZRTWA",
+  "status": "expired",
+  "business": {
+    "username": "username",
+    "unique_id": "K3M8Q2ZT7XW4N9PA",
+    "client_id": "41750fd8-e7e2-4887-b348-04c01a547ae0"
+  },
+  "customer": {
+    "id": 4821,
+    "email": "budi@example.com",
+    "phone": "+6281234567890",
+    "name": "Budi Santoso",
+    "confirmed_at": null,
+    "created_at": "2026-12-09T02:55:10Z",
+    "last_updated_at": "2026-12-09T02:55:10Z",
+    "status": "active"
+  },
+  "activated_at": "2026-12-09T03:00:02.000000Z",
+  "canceled_at": null,
+  "expired_at": "2027-01-09T03:02:41.000000Z",
+  "is_cancel_at_period_end": false,
+  "inserted_at": "2026-12-09T02:55:10.214000Z",
+  "updated_at": "2027-01-09T03:02:41.000000Z"
+}
+```
+
+In `subscription.activation_failed`, `status` is `failed` and `activated_at` is `null`.
+
+## `subscription.item_upgraded`, `subscription.item_revoked`, `subscription.item_reactivated`
+
+These events carry `status` and the changed item in `subscription_item`. `subscription.item_upgraded` also carries `previous_variant`, the variant the item had before the upgrade. The other two events omit it.
+
+```json
+{
+  "id": "0199b2f4-6c1e-7a52-9d3b-5e8f1c2a7b40",
+  "subscription_id": "SUB-261209KQZRTWA",
+  "status": "active",
+  "business": {
+    "username": "username",
+    "unique_id": "K3M8Q2ZT7XW4N9PA",
+    "client_id": "41750fd8-e7e2-4887-b348-04c01a547ae0"
+  },
+  "customer": {
+    "id": 4821,
+    "email": "budi@example.com",
+    "phone": "+6281234567890",
+    "name": "Budi Santoso",
+    "confirmed_at": null,
+    "created_at": "2026-12-09T02:55:10Z",
+    "last_updated_at": "2026-12-09T02:55:10Z",
+    "status": "active"
+  },
+  "subscription_item": {
+    "id": "0199b2f4-6c40-7e11-b2a3-9c8d7e6f5a41",
+    "quantity": 1,
+    "unit_price": "199000.00",
+    "currency": "IDR",
+    "status": "active",
+    "variant_id": 457,
+    "product_id": 731,
+    "orderline_id": "0199b2f4-5d02-7b8a-9c1d-2e3f4a5b6c7d",
+    "license_id": null,
+    "entitlement_id": "0199b2f4-6c55-7f20-8a9b-0c1d2e3f4a5b",
+    "entitlement_status": "active",
+    "variant": {
+      "id": 457,
+      "unique_id": "variant_Hs8dR2vNc6YtB1mKq4JzLx0P",
+      "name": "Business Monthly",
+      "sku": null,
+      "product_name": "Example App",
+      "price": "199000.00",
+      "currency": "IDR",
+      "images": [],
+      "item_type": "digital",
+      "is_file_enabled": false,
+      "is_lms_enabled": false,
+      "is_license_enabled": false,
+      "pricing_type": "recurring",
+      "interval": "month",
+      "interval_count": 1,
+      "validity_period_unit": null,
+      "validity_period": null
+    }
+  },
+  "previous_variant": {
+    "id": 456,
+    "unique_id": "variant_Qm3xT7pLk2ZsW9aBcD4eFgHj",
+    "name": "Pro Monthly",
+    "sku": null,
+    "product_name": "Example App",
+    "price": "99000.00",
+    "currency": "IDR",
+    "images": [],
+    "item_type": "digital",
+    "is_file_enabled": false,
+    "is_lms_enabled": false,
+    "is_license_enabled": false,
+    "pricing_type": "recurring",
+    "interval": "month",
+    "interval_count": 1,
+    "validity_period_unit": null,
+    "validity_period": null
+  },
+  "inserted_at": "2026-12-09T02:55:10.214000Z",
+  "updated_at": "2026-12-20T07:14:09.000000Z"
+}
+```
