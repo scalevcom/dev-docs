@@ -17,15 +17,32 @@ A logo can live in two different places. If you ship it with your app, put it in
 
 ## Access file storage
 
-Scalev provisions a private Cloudflare R2 bucket when you first deploy each hosted environment. In a Worker fetch handler the binding is `env.FILES`. Inside the named `App` Durable Object it is `this.env.FILES`. You get the same binding whether you edit with Apps AI or a local coding agent. Existing apps receive it on the next explicit deployment to each environment. You don't need a Cloudflare account, a bucket name, or an R2 API key.
+Scalev manages a private Cloudflare R2 bucket for each project and hosted environment. In a Worker fetch handler the binding is `env.FILES`. Inside the named `App` Durable Object it is `this.env.FILES`. You get the same binding whether you edit with Apps AI or a local coding agent. Existing apps receive it on the next explicit deployment to each environment. You don't need a Cloudflare account, a bucket name, or an R2 API key.
 
-A browser or CLI-based coding agent uploads to an HTTPS route you implement. The Scalev CLI deploys your code. To read or write hosted files from a terminal, call your app’s route with its own authorization. There is no direct bucket command in the CLI. Your server decides who can upload or download, then calls `FILES.put(key, bytes)`, `FILES.get(key)`, or `FILES.delete(key)`. Scalev selects the bucket for that project and environment. App code receives a binding to that single bucket and cannot select another project’s bucket by name. The same key can contain different bytes in hosted Preview and Production. Publish and rollback change the code serving requests. Each environment keeps its current uploads. [R2 Workers API](https://developers.cloudflare.com/r2/api/workers/workers-api-reference/)
+Your app decides who can upload or download. Its server can call `FILES.put(key, bytes)`, `FILES.get(key)`, and `FILES.delete(key)`. The binding selects one bucket for the running project and environment. The same key can hold different bytes in hosted Preview and Production. Each environment keeps its files across deployments and code rollbacks. [R2 Workers API](https://developers.cloudflare.com/r2/api/workers/workers-api-reference/)
 
-## Upload from Apps AI or a local coding agent
+## Use an image from Apps AI
 
-In Apps AI, ask the agent to add an authenticated upload field to your app. Open the **hosted Preview**, sign in to the app, and use the field. Dropping an image into the Apps AI chat creates a chat attachment. Saving that image to hosted storage requires a separate upload through the app. To add a file to the published app, use its Production URL and sign in there.
+1. Drop the image into the **Apps AI message box**. When its thumbnail appears, type “Use this as my homepage cover” and send the message.
+2. Apps AI uploads the file to hosted Preview and receives its object key. You can find the key under **Preview files**. Ask the agent to serve the image from an app route such as `/cover` and use that route as the homepage image.
+3. Choose **Update Preview** and open the hosted **Preview** link. This is where you can see the image served from `FILES`. The private draft can show a fallback while you edit because it runs without the hosted binding.
+4. When you want the same file in Production, open **Preview files** and choose **Copy to Production** beside that file. This copies the bytes under the same key. Publish the code separately when you want the Production app to use the new route.
 
-A local coding agent can use the same app endpoint from the terminal. The example below accepts a file with an authenticated HTTP `PUT` and returns it with an authenticated `GET`.
+## Upload from a local coding agent
+
+From a linked project, run the following with a Scalev CLI that includes the `files` command. The upload accepts nonempty files up to 10 MiB, including images, PDFs, and CSVs.
+
+```sh
+scalev files upload ./cover.png --json
+```
+
+Use the returned `key` to read the file in your app, for example with `await this.env.FILES.get(key)` inside `App`. An object key identifies a private file. Your app exposes it to readers through an HTTP route. To copy just this file to Production, supply the exact key from the upload result.
+
+```sh
+scalev files copy-to-production "$FILE_KEY" --json
+```
+
+For uploads from your own app’s visitors or CMS editors, implement an authenticated route. The example below accepts a file with an HTTP `PUT` and returns it with a `GET`.
 
 ## Build an article attachment endpoint
 
