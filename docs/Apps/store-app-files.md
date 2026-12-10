@@ -28,6 +28,8 @@ Your app decides who can upload or download. Its server can call `FILES.put(key,
 3. Choose **Update Preview** when you want the shareable **Preview** URL to show the draft.
 4. When you want the same file in Production, open **Preview files** and choose **Copy to Production** beside that file. This copies the bytes under the same key. Publish the code separately when you want the Production app to use the new route.
 
+You can also ask a visual question about a Preview upload. For example, drop a screenshot and ask “What text is on the button?” For an image you uploaded earlier from Apps AI or the CLI, include its exact key from **Preview files**. Apps AI reads the image from this project’s Preview storage when it needs to see the pixels. It can inspect PNG, JPEG, WebP and GIF files. A visual question by itself requires no code change or deployment.
+
 ## Upload from a local coding agent
 
 From a linked project, run the following with a Scalev CLI that includes the `files` command. The upload accepts nonempty files up to 10 MiB, including images, PDFs, and CSVs.
