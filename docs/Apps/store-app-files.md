@@ -24,8 +24,8 @@ Your app decides who can upload or download. Its server can call `FILES.put(key,
 ## Use an image from Apps AI
 
 1. Drop the image into the **Apps AI message box**. When its thumbnail appears, type “Use this as my homepage cover” and send the message.
-2. Apps AI uploads the file to hosted Preview and receives its object key. You can find the key under **Preview files**. Ask the agent to serve the image from an app route such as `/cover` and use that route as the homepage image.
-3. Choose **Update Preview** and open the hosted **Preview** link. This is where you can see the image served from `FILES`. The private draft can show a fallback while you edit because it runs without the hosted binding.
+2. Apps AI uploads the file to this project's Preview storage and receives its object key. Once the agent uses the key in your draft, the editor pane shows the cover. For example, the app can serve the image at `/cover` and use `<img src="/cover">` on the homepage. You can find the key under **Preview files**.
+3. Choose **Update Preview** when you want the shareable **Preview** URL to show the draft.
 4. When you want the same file in Production, open **Preview files** and choose **Copy to Production** beside that file. This copies the bytes under the same key. Publish the code separately when you want the Production app to use the new route.
 
 ## Upload from a local coding agent
@@ -42,7 +42,7 @@ Use the returned `key` to read the file in your app, for example with `await thi
 scalev files copy-to-production "$FILE_KEY" --json
 ```
 
-For uploads from your own app’s visitors or CMS editors, implement an authenticated route. The example below accepts a file with an HTTP `PUT` and returns it with a `GET`.
+The private editor supports read-only `FILES.get(key)` and `FILES.head(key)` for uploads made through Apps AI or the CLI. Use the exact key returned for this project. To test writes from your app, deploy to hosted Preview. The example below lets an authenticated CMS editor upload a file with an HTTP `PUT` and retrieve it with a `GET`.
 
 ## Build an article attachment endpoint
 
