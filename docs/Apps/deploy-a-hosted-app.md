@@ -40,7 +40,7 @@ Use the `sqlite` template for an app with server-side code and persistent SQLite
 | `scalev rollback --deployment PREVIOUS_DEPLOYMENT_ID` | Production serves the selected earlier build. Its stored data and current secrets stay in place. |
 | `scalev unpublish` | Production stops serving the app. The hosted Preview remains available. |
 
-Each hosted environment has its own SQLite data and secret values. Publishing promotes code. It does not copy Preview data into Production. The business shares a monthly pilot allowance of 100,000 hosting requests across its apps. Public URL health checks are exempt.
+Each hosted environment has its own SQLite data, uploaded files, and secret values. Use the server-side `FILES` binding for uploads. Publishing promotes code and leaves each environment’s data in place. The business shares a monthly pilot allowance of 100,000 hosting requests across its apps. Public URL health checks are exempt. [Store files uploaded to your app](/docs/store-app-files)
 
 For example, this shell workflow uses `jq` to capture the exact deployment you reviewed. Open the URL printed by the second command before running the publish command.
 
