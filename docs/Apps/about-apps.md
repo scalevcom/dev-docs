@@ -17,7 +17,7 @@ An app can also be a place to publish. For example, a cooking school could have 
 
 ## Who builds it, and what do visitors see?
 
-You can describe your idea to Scalev’s AI editor or bring an app your developer has built. The AI editor uses Volt when it generates changes.
+You can start in Apps AI, bring code from your developer, or use both on the same project. Your developer can pull a change made in Apps AI, edit it locally, and push it back. The AI editor uses Volt when it generates changes.
 
 **Preview** gives you a link to share with someone who can try the app and give feedback. When you publish, customers can visit the live version at a Scalev address or on a dedicated domain you own. You can try your next change in Preview while customers keep using the published version.
 

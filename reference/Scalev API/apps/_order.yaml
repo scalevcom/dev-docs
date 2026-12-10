@@ -3,6 +3,8 @@
 - renamehostedapp
 - archivehostedapp
 - gethostedapp
+- gethostedappgitsource
+- createhostedappgitcredential
 - listhostedappsecrets
 - createhostedappsecret
 - deletehostedappsecret

@@ -7,15 +7,38 @@ metadata:
   robots: index
 ---
 
-Open **Apps** in a business that has Apps enabled. Your role needs permission to list projects to see the menu and permission to read a project to open its details. Choose the AI editor to build in the dashboard, or **Bring your own code** to deploy from your computer. Both project types have a hosted Preview and a separate Production environment. The pilot allows three active projects per business.
+Open **Apps** in a business that has Apps enabled. Your role needs permission to list projects to see the menu and permission to read a project to open its details. Create a project by entering its name. On the project page you can open Apps AI, clone the source with Git, or connect a private GitHub repository. Each project has a hosted Preview and a separate Production environment. The pilot allows three active projects per business.
 
 To give a teammate access, grant the relevant Apps permissions in the business’s role settings. For example, grant **List** and **Read** to someone who reviews projects. Add **Update** for someone who edits drafts, or **Deploy** for someone who publishes releases. Creating projects, archiving them, reading server logs and managing secrets each have their own permissions.
 
+## Work from the same source
+
+Open Apps AI to edit the private draft. A completed AI request that changes source creates one Git commit. You can continue editing those same files from your computer.
+
+```sh
+scalev git clone --project PROJECT_ID
+cd PROJECT_ID
+git log -1
+```
+
+If the source is already on your computer, run these commands inside its Git repository. Use this when an older project has only an uploaded build on Scalev.
+
+```sh
+scalev git remote add --project PROJECT_ID
+git push -u scalev HEAD:main
+```
+
+To work through GitHub, enter the private repository name on the project page and choose **Hubungkan GitHub**. Grant the Scalev GitHub App access to that repository. The app must live at its root. Scalev can seed an empty repository from the project or import an existing repository. Review divergent histories before connecting. If the repository uses the old Scalev workflow that publishes on push, change the trigger to `workflow_dispatch` first.
+
+While connected, use GitHub as the upstream for local changes. Apps AI reads its current branch before editing. If the branch advances during a turn or requires reviews, review the AI change in a pull request. Disconnecting makes the Scalev remote writable at the last synchronized commit.
+
+Pushing a commit changes the draft. Choose **Update Preview** when you want a shareable build. **Publish** promotes the exact selected Preview artifact.
+
 ## Start in the editor or CLI
 
-In the AI editor, describe the app and test the private draft. Saving a change or finishing an AI generation keeps it in the editor. Choose **Create Preview** or **Update Preview** when you want to share it. AI generation uses Volt. Hosting requests use the business's hosting allowance.
+In the AI editor, describe the app and test the private draft. A completed AI request that edits source saves one commit. You can pull that commit locally. Choose **Create Preview** or **Update Preview** when you want to share it. AI generation uses Volt. Hosting requests use the business's hosting allowance.
 
-For a CLI project, install Node.js 22 or later and get the business ID and project ID from the project's setup panel. To start a static app in a new directory, run the following commands with your own IDs.
+To work locally, install Node.js 22 or later and get the business ID and project ID from the project page. To start a static app in a new directory, run the following commands with your own IDs.
 
 ```sh
 npm install -g @scalev/cli
