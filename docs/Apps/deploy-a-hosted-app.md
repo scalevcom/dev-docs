@@ -13,7 +13,7 @@ To give a teammate access, grant the relevant Apps permissions in the businessâ€
 
 ## Work from the same source
 
-Open Apps AI to edit the private draft. A completed AI request that changes source creates one Git commit. You can continue editing those same files from your computer.
+Open Apps AI to edit the private draft. A completed AI request that changes source creates one Git commit. You can continue editing those same files from your computer. The private Scalev Git remote uses `https://repo.scalev.app/git/PROJECT_ID.git`. The CLI configures Git authentication for that project when you clone it.
 
 ```sh
 scalev git clone --project PROJECT_ID
