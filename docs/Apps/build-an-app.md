@@ -212,6 +212,24 @@ Scalev sets `Cache-Control` on every response and replaces your app's own value.
 
 Publishing, rolling back, or unpublishing starts a fresh shared cache. A file you delete or replace can still load from the shared cache for up to an hour, and from a browser that already has it until its `max-age` runs out. To change a file, serve the new version under a new key or URL instead of overwriting it. Send `private, max-age=N` for a file that only the visitor's browser may keep.
 
+Two things often stop a file from being cached:
+
+- **The wrong content type.** Return the file's real `Content-Type`, such as `image/webp` or `font/woff2`. A file sent as `application/octet-stream`, or with no type, gets `private, no-store`. For a file from `FILES`, use the type stored with it: `object.httpMetadata.contentType`.
+- **Your app's cookies on file requests.** A request that carries any cookie your app set is never cached, in the browser or in the shared cache. Give sign-in and session cookies a `Path` that leaves out your file URLs, such as `Path=/admin`.
+
+#### Check that a file is cached
+
+On Production, request the file twice with GET and read the `Server-Timing` response header, in your browser's developer tools or with `curl -s -o /dev/null -D - URL`. Its `scalev-cache` entry says what the shared cache did:
+
+| `Server-Timing` entry | Meaning |
+| --- | --- |
+| `scalev-cache;desc=store` | Your code ran, and Scalev kept the file. |
+| `scalev-cache;desc=hit` | Scalev served the file from the shared cache without running your code. |
+| `scalev-cache;desc=miss` | Your code ran, and the response didn't qualify. Check the rules above. |
+| `scalev-cache;desc=bypass` | The request can't use the shared cache: it carried your app's cookies or an `Authorization` or `Range` header, or it wasn't a GET or HEAD request. |
+
+Each Cloudflare location keeps its own copy, so the first request through a location shows `store`. `curl -I` sends HEAD, which can be answered from the cache but never stores a file.
+
 ### Response headers Scalev removes
 
 Scalev removes these headers from your app's responses: `Clear-Site-Data`, `Strict-Transport-Security`, `Alt-Svc`, `Report-To`, `Reporting-Endpoints`, `NEL`, `Service-Worker-Allowed`, and the CDN cache headers `CDN-Cache-Control`, `Cloudflare-CDN-Cache-Control`, `Surrogate-Control`, and `Cache-Tag`. It adds `Server-Timing` entries whose names start with `scalev-`.
