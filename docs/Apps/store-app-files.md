@@ -125,6 +125,25 @@ export class App extends DurableObject {
 
 To show covers on a public blog, add a read route without the token check that looks up a **published** article and serves only its cover. Drafts and private attachments stay behind the editor check.
 
+Every visitor sees the same cover, so let browsers keep it. On Production, Scalev keeps a file like this in the visitor's browser for up to a day. Only the browser stores it; no shared cache does. See [Caching](/docs/build-an-app#caching).
+
+```js
+const cover = await this.env.FILES.get(article.cover_key);
+if (!cover) return new Response(null, { status: 404 });
+const headers = {
+  "Content-Type": "image/png",
+  "Cache-Control": "public, max-age=86400",
+  ETag: cover.httpEtag,
+  "X-Content-Type-Options": "nosniff",
+};
+if (request.headers.get("If-None-Match") === cover.httpEtag) {
+  return new Response(null, { status: 304, headers });
+}
+return new Response(cover.body, { headers });
+```
+
+Never send `Cache-Control: public` for drafts, attachments, or anything that depends on who is signed in.
+
 ### Try it in Preview
 
 1. Log in and link the project:
