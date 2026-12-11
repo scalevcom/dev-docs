@@ -16,12 +16,22 @@ The Apps dashboard is in Indonesian. This page shows each label as it appears, w
 | | Preview | Production |
 | --- | --- | --- |
 | Address | `https://preview-PROJECT_ID.scalev.app` | `https://NAME.scalev.app`, your own domain, or both |
-| Who can open it | Anyone with the link, unless your app adds its own sign-in | Your customers |
+| Who can open it | Anyone with the link and the Preview password. Your app can also require sign-in. | Your customers |
 | When it changes | When you deploy a version to Preview, or on every commit with automatic Preview | Only when you publish a Preview build |
 
 Each environment has its own SQLite data, uploaded files, and secret values. Publishing copies code, not data: Production keeps its own data when you publish a new build.
 
 While a deployment is in progress, that environment answers HTTP 503 with "Application update in progress" until the new build is ready. Publishing briefly interrupts Production in the same way.
+
+## Share a Preview
+
+After you deploy, open the project in **Apps**. In the **Preview** card, choose **Password Preview** and copy **Link dengan password** (Link with password) to share a link that opens directly. You can also copy the plain Preview URL and send the password separately. You need **Apps Deploy** permission to view or reset the password.
+
+A share link carries the password in the `preview_password` query parameter, for example `https://preview-PROJECT_ID.scalev.app/catalog?preview_password=PASSWORD`. Scalev removes the parameter before loading the app. Treat the original link like the password itself. Anyone who has it can start a new one-hour session until you reset the password.
+
+Each browser gets one hour of access from the moment the reviewer enters the password. Refreshing the page or opening another tab keeps the original expiry. After the hour, the next request asks for the password again. The same rule covers direct links to files and API responses.
+
+Choose **Ganti password** (Reset password) to generate a new password and end existing Preview sessions. Reviewers then need the new password. Deploying another build keeps the current password. The CLI prints the Preview URL, and you get the password from the dashboard.
 
 ## Deploy to Preview
 
