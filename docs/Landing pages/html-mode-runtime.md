@@ -606,6 +606,118 @@ try {
 }
 ```
 
+## Checkout Flow offer pages
+
+A Checkout Flow can show up to two upsells and two downsells after checkout. Offers start only after the original order is paid or settled through an electronic payment method. Bank transfer, COD, marketplace, and no-payment orders skip offers, even when the checkout page also offers E-Payment. Offer pages show only accept and decline actions. Buyer details, payment method, and delivery details come from the original order and from successful orders earlier in the same journey.
+
+The default routes are:
+
+| Offer | Accepted and paid | Declined |
+| --- | --- | --- |
+| Upsell 1 | Upsell 2 | Downsell 1 |
+| Upsell 2 | Thank You | Downsell 2 |
+| Downsell 1 | Upsell 2 | Downsell 2 |
+| Downsell 2 | Thank You | Thank You |
+
+Each journey follows the routes published at the original checkout. A missing next offer leads to Thank You. Offers that are disabled, out of stock, or already shown to this customer are skipped. An accepted offer moves on only after its payment is confirmed; until then the buyer sees payment instructions. Thank You lists every successful order from the journey.
+
+### `Scalev.funnel`
+
+An HTML Mode offer page runs in a sandboxed frame. There, `window.Scalev` exposes only `Scalev.funnel`. `Scalev.checkout`, `Scalev.analytics`, `Scalev.prefill`, and the other methods on this page aren't available, and `Scalev.data.get()` returns an empty object. Scalev also shows its own offer component below your HTML, with accept and decline buttons, the countdown, and the details step.
+
+| Method | Result |
+| --- | --- |
+| `await Scalev.funnel.get()` | `id`, `status`, `offer` (`id`, `name`, `kind`, `slot`, `timerSeconds`), `expiresAt`, `products`, `customer`, and `destination`. |
+| `await Scalev.funnel.summary()` | The current quote: product price, shipping, fees, and total, or `requiredFields` when details are missing. |
+| `await Scalev.funnel.accept()` | Accepts the offer and resolves to `{ status }`. When payment is needed, the page navigates to the payment page. |
+| `await Scalev.funnel.skip()` | Declines the offer and resolves to `{ status }`. |
+
+These methods take no arguments. Scalev resolves prices, eligibility, stock, payment method, and shipping. Digital-only offers skip shipping. Physical offers ship to the original address with a current eligible shipping option. You don't build a checkout form or pass buyer details.
+
+When required details are missing, `summary()` returns `requiredFields` and `offerProducts` without totals. Otherwise it returns an empty `requiredFields` array, `offerProducts`, `productPrice`, `shippingCost`, `otherIncome`, `otherIncomeName`, `serviceFee`, and `grossRevenue`. Amounts are IDR numeric strings. Each item in `offerProducts.items`, and in `products.items` from `get()`, has `price`, the resolved line total. Variants also have `originalPrice`, the current catalogue line total. A variant with an offer price costs the lower of that price and the current catalogue price. Treat the summary as a quote: accepting checks price and stock again, and prices from your HTML or the buyer can't change it. An invoice that already exists keeps its amount.
+
+Wait for `summary()` before you enable accept; the offer can't be accepted until its quote has loaded. If required contact or delivery details are missing, `accept()` opens a details step in the offer component. It asks only for the missing fields and shows the recalculated total before creating the order. The promise stays pending during this step. If the buyer goes back, no order is created and the promise resolves to the current status. If the offer changed in the meantime, for example because it expired, the page loads the current state and the promise resolves to its status.
+
+Failed calls reject with an `Error`; use `error.message` for UI copy. A call times out after 60 seconds, except while the buyer fills in the details step.
+
+```html
+<p id="offer-total"></p>
+<button type="button" id="accept-offer">Add this offer</button>
+<button type="button" id="skip-offer">Skip this offer</button>
+<p id="offer-error" role="alert"></p>
+<script>
+document.addEventListener("DOMContentLoaded", async () => {
+  const accept = document.getElementById("accept-offer");
+  const skip = document.getElementById("skip-offer");
+  const error = document.getElementById("offer-error");
+  accept.disabled = true;
+  try {
+    const summary = await Scalev.funnel.summary();
+    document.getElementById("offer-total").textContent = summary.requiredFields?.length
+      ? "Complete delivery details after accepting to see the final total."
+      : new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR" })
+        .format(Number(summary.grossRevenue));
+    accept.disabled = false;
+  } catch (failure) {
+    error.textContent = failure.message;
+  }
+  for (const [button, action] of [[accept, "accept"], [skip, "skip"]]) {
+    button.addEventListener("click", async () => {
+      accept.disabled = skip.disabled = true;
+      try {
+        await Scalev.funnel[action]();
+      } catch (failure) {
+        error.textContent = failure.message;
+      } finally {
+        accept.disabled = skip.disabled = false;
+      }
+    });
+  }
+});
+</script>
+```
+
+The containing page keeps the private journey credential; your HTML never receives it. Each offer's countdown starts when the offer becomes available, which can be before the buyer opens it. Opening or reloading the page doesn't restart it. Scalev stores the deadline, so it's the same on every device and in email invitations. When an offer runs out, the journey ends at the normal Thank You page. An invoice created before the deadline stays payable until its own payment deadline.
+
+Thank You lists the successful orders from this purchase, including offer orders paid later. Each order's access links appear for one hour after that order is confirmed. Product access is delivered per order and doesn't wait for the journey to finish.
+
+### Custom HTML for the offer component
+
+On a Builder offer page, you can replace only the **Penawaran** component with your own HTML: set **Tampilan komponen** to **HTML kustom**. Write the copy directly in your HTML; the text settings apply only to the built-in layout. The component supports HTML and inline CSS. Scripts and `<style>` blocks are removed.
+
+The page fills these placeholders:
+
+| Placeholder | Value |
+| --- | --- |
+| `{{offer.name}}`, `{{offer.kind}}` | Offer page name, and `upsell` or `downsell`. |
+| `{{offer.product_names}}` | Names of all offer items. |
+| `{{offer.subtotal}}`, `{{offer.quantity}}` | Product subtotal and total quantity. |
+| `{{offer.original_subtotal}}`, `{{offer.discount}}`, `{{offer.discount_percent}}` | Current catalogue subtotal, total offer discount, and discount percentage. |
+| `{{offer.countdown}}` | Time left on the offer. |
+| `{{journey.purchased_names}}`, `{{journey.latest_purchase}}` | Products from all paid orders in this journey, and from the latest one. |
+| `{{journey.offer_label}}`, `{{journey.offer_step_title}}`, `{{journey.offer_title}}`, `{{journey.offer_description}}` | Default label, step title, title, and description for this offer stage. |
+| `{{item.name}}`, `{{item.quantity}}` | Item name and quantity. |
+| `{{item.description}}`, `{{item.rich_description}}` | Item description, and its rich description with safe formatting only. The rich description falls back to the plain one. |
+| `{{item.unit_price}}`, `{{item.line_total}}` | Unit price and line total. |
+| `{{item.original_unit_price}}`, `{{item.original_line_total}}`, `{{item.discount}}` | Current catalogue unit price, catalogue line total, and discount for the item quantity. |
+| `{{quote.total}}`, `{{quote.shipping}}`, `{{quote.fees}}` | Quoted total, shipping, and other fees. |
+
+Amounts are formatted in IDR, such as `Rp 150.000`. Repeat item markup inside `{{#items}}...{{/items}}`; these blocks can't be nested. Outside a block, `item` is the first item. Values are escaped before insertion, except `{{item.rich_description}}`.
+
+```html
+<section>
+  <h2>Complete your purchase</h2>
+  {{#items}}
+  <p>{{item.name}} × {{item.quantity}}: {{item.line_total}}</p>
+  {{/items}}
+  <strong>{{quote.total}}</strong>
+  <button type="button" data-offer-action="accept">Add this offer</button>
+  <button type="button" data-offer-action="skip">Skip this offer</button>
+</section>
+```
+
+Include one `<button>` with `data-offer-action="accept"` and one with `data-offer-action="skip"`. If your HTML is missing either button, contains form controls, uses an unknown placeholder, or has an unclosed or nested `{{#items}}` block, the page shows the default offer HTML instead. The retired `{{checkout_fields}}` placeholder is removed.
+
 ## `Scalev.analytics.track(provider, payload)`
 
 Forwards configured advertising-provider events through Scalev. These events are separate from [Web Analytics reports](/docs/web-analytics); this method does not create a first-party page view. Use the Web Analytics reporting API from your backend to read hosted-page traffic.
@@ -624,7 +736,20 @@ await Scalev.analytics.track("facebook", {
 });
 ```
 
-For Meta events, the runtime sends the configured browser pixel and server event with the same event ID. Visitor consent applies to both; unrelated pixels initialized by your own code are not targeted. A missing browser SDK does not prevent an allowed server event. Requests use keepalive when the final encoded body fits its 64 KiB limit; larger events use ordinary delivery and are not guaranteed to finish during navigation.
+For Meta events, one call sends the configured browser pixel event and the server event with the same event ID, so you don't need to call `fbq` yourself. Pass `eventId` on an event to reuse your own ID, or omit it and the runtime generates a new ID for each event. Unrelated pixels initialized by your own code are not targeted. Visitor permissions are checked separately for the browser and server events. The browser event starts before the server request, so a missing or failing browser SDK does not prevent an allowed server event, and a server failure does not stop the browser event. For `tiktok` and `kwai`, the method sends only the server event.
+
+Server requests use keepalive when the final encoded body fits its 64 KiB limit; larger events use ordinary delivery and are not guaranteed to finish during navigation. When a button navigates away, start tracking without waiting for the result, and keep the payload small:
+
+```js
+checkoutButton.addEventListener("click", () => {
+  void Scalev.analytics.track("facebook", {
+    events: [{ eventName: "AddToCart", parameters: { content_type: "product" } }]
+  });
+  window.location.assign(checkoutUrl);
+});
+```
+
+Where the visitor's country requires marketing consent, browser pixels and server events run only for partners the visitor allowed, either through the marketing category or individually. Elsewhere they run even if the visitor refused earlier. The runtime attaches the visitor's current choice to each request, so don't build or override it yourself. An order keeps the choice saved when it was created; later changes don't affect events for existing orders. See [Customer privacy settings](/docs/customer-privacy-settings).
 
 Supported provider names:
 
@@ -668,6 +793,8 @@ Response example:
 null
 ```
 
+For `facebook`, `tiktok`, and `kwai`, this result means Scalev accepted the server event. It is not a delivery receipt from the advertising provider.
+
 If no provider is passed, the runtime skips the call without contacting Scalev:
 
 ```json
@@ -677,7 +804,16 @@ If no provider is passed, the runtime skips the call without contacting Scalev:
 }
 ```
 
-If the analytics request fails, the checkout flow should continue and the runtime returns:
+For Meta, TikTok, and SnackVideo, if the visitor's choice blocks server events, the runtime skips the server request and returns the following. A permitted Meta browser event may still have been sent:
+
+```json
+{
+  "skipped": true,
+  "reason": "privacy"
+}
+```
+
+If the analytics request fails, the checkout flow should continue and the runtime returns the following. The Meta browser event may already have been sent:
 
 ```json
 {

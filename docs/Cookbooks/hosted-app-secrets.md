@@ -1,46 +1,108 @@
 ---
 title: "Use server-side secrets in an app"
-excerpt: "Configure Preview and Production credentials and call an external API from an authenticated CMS."
+excerpt: "Store API keys for Preview and Production, read them in server code, rotate them, and call an external API from an authenticated CMS."
 deprecated: false
 hidden: false
 metadata:
   robots: index
 ---
-Open **Apps → your project → Settings → Secrets**. Add a name and enter either one value for both environments or a separate value for each. You can do this before your first deployment. After saving, you can see only the name and configuration status. The dashboard, API and CLI cannot return either stored value. Choose **Replace** to rotate Preview, Production, or both. Delete removes the name from both environments.
 
-Hosted Worker handlers read `env.KEY_NAME`. Inside an `App` Durable Object, use `this.env.KEY_NAME`. These bindings are available at runtime in hosted Preview and Production. Publishing and rolling back preserve the current environment's keys. Unpublishing keeps them, and archiving removes them. Private editor drafts and browser code have no access. Anyone who can deploy server-side code can use that environment’s credentials. Read the binding inside the request handler each time you use it. An active app can briefly continue using the previous value after you save a replacement. For a planned rotation, keep the old credential valid at its issuer until a request to the target environment succeeds with the new credential. If a key has been disclosed, revoke it with its issuer immediately. [Cloudflare binding updates](https://developers.cloudflare.com/workers/runtime-apis/bindings/#making-changes-to-bindings)
+Use a secret for any credential your app's server code needs, such as an OpenAI API key or a payment provider token. Secrets stay out of your source code, your builds, and the browser. Each secret has a value for Preview and a value for Production, so you can test with a sandbox key while customers use the live one.
 
-## Use the CLI or API
+## Add a secret
 
-The `secrets` commands require Scalev CLI 0.4.0 or later. Check your version with `scalev --version`. If you use an earlier release, manage secrets through the dashboard or API.
+The Apps dashboard is in Indonesian. This page shows each label as it appears, with its meaning in parentheses.
 
-Authenticate with `scalev login --with-secrets --business BUSINESS_ID` or a restricted key with the required scopes. Interactive prompts hide the values you enter. For automation, `--stdin` reads one value from standard input. With `--separate --stdin`, supply a JSON object with `preview` and `production` strings.
+1. Open **Apps** and choose your project. On the **Project** tab, find the **Secrets** section and choose **Tambah secret** (Add secret).
+2. Enter a name, such as `OPENAI_API_KEY`. A name starts with a capital letter and uses only capital letters, digits, and underscores, up to 64 characters. `AI`, `ASSETS`, `FILES`, `VIBE_APP`, and names that start with `SCALEV_` are reserved.
+3. Choose **Gunakan nilai yang sama** (Use the same value) for one value in both environments, or **Gunakan nilai berbeda** (Use different values) to enter a Preview value and a Production value.
+4. Save.
 
-In a linked project, choose the command that matches the change you want to make.
+A value can be up to 5 KiB. You can add secrets before your first deployment. After you save, the dashboard shows only the name and whether each environment has a value. Nobody can read a stored value back, through the dashboard, the API, or the CLI.
 
-| Action | CLI example |
-|---|---|
-| Create a key with one value copied to both environments | `scalev secrets set OPENAI_API_KEY --same` |
-| Create a key with separate values | `scalev secrets set OPENAI_API_KEY --separate` |
-| Rotate only Preview | `scalev secrets set OPENAI_API_KEY --env preview` |
-| Rotate only Production | `scalev secrets set OPENAI_API_KEY --env production` |
-| Rotate both, entering different values | `scalev secrets set OPENAI_API_KEY --env both --separate` |
-| List configured names and status | `scalev secrets list --json` |
-| Delete from both environments | `scalev secrets delete OPENAI_API_KEY` |
+## Read a secret in your code
 
-For CI with an existing key, inject the new credential into the process environment as `NEW_PREVIEW_KEY`. Pipe it to the CLI so the value stays out of command arguments and shell history.
+Your server code reads each secret as a binding with the same name:
+
+- In a Worker fetch handler, use `env.OPENAI_API_KEY`.
+- Inside the `App` Durable Object, use `this.env.OPENAI_API_KEY`.
+
+Read the binding inside the request handler each time you use it, not once at startup, so your app picks up a replaced value.
+
+| Where the code runs | Can it read secrets? |
+| --- | --- |
+| Hosted Preview | Yes, the Preview value |
+| Hosted Production | Yes, the Production value |
+| The private draft in Apps AI | No |
+| Browser code | No |
+
+Anyone who can deploy server-side code to an environment can use that environment's secrets. Give the **Apps Deploy** permission only to people you trust with those credentials.
+
+## How secrets behave across releases
+
+Secrets belong to the environment, not to a build:
+
+- Publishing and rolling back keep the environment's current values.
+- Unpublishing keeps them.
+- Archiving the project deletes them.
+
+## Rotate a secret
+
+Choose the pencil icon, **Ganti nilai** (Replace value), next to the secret. Pick **Preview**, **Production**, or **Keduanya** (Both), and enter the new value. A running app can keep using the previous value for a short time after you save.
+
+- **Planned rotation.** Keep the old credential valid at its issuer until a request to the target environment succeeds with the new one, then revoke the old one.
+- **Leaked key.** Revoke it with its issuer immediately, then replace it here.
+
+To remove a secret, choose the trash icon, **Hapus secret** (Delete secret). Deleting removes the name from both environments. [How Cloudflare applies binding changes](https://developers.cloudflare.com/workers/runtime-apis/bindings/#making-changes-to-bindings)
+
+## Manage secrets with the CLI
+
+The `secrets` commands and `--with-secrets` need Scalev CLI 0.5.0 or later. Check your version with `scalev --version`.
+
+Log in with secrets access, or use a restricted API key with the scopes listed in the next section:
+
+```sh
+scalev login --with-secrets --business BUSINESS_ID
+```
+
+Then, in a linked project directory:
+
+| Task | Command |
+| --- | --- |
+| Create a secret with one value for both environments | `scalev secrets set OPENAI_API_KEY --same` |
+| Create a secret with separate values | `scalev secrets set OPENAI_API_KEY --separate` |
+| Replace only the Preview value | `scalev secrets set OPENAI_API_KEY --env preview` |
+| Replace only the Production value | `scalev secrets set OPENAI_API_KEY --env production` |
+| Replace both with different values | `scalev secrets set OPENAI_API_KEY --env both --separate` |
+| List names and status | `scalev secrets list --json` |
+| Delete from both environments | `scalev secrets delete OPENAI_API_KEY` (add `--yes` in scripts) |
+
+The CLI hides the values you type. In automation, `--stdin` reads one value from standard input. With `--separate --stdin`, send a JSON object with `preview` and `production` strings. Pipe the value in, so it stays out of command arguments and shell history:
 
 ```sh
 node -e 'process.stdout.write(process.env.NEW_PREVIEW_KEY)' | scalev secrets set OPENAI_API_KEY --env preview --stdin
 ```
 
-The public API lists names at `GET /v3/hosted-apps/{id}/secrets`. Use `POST …/secrets/{name}` to create a pair, `PUT …/secrets/{name}/preview`, `/production`, or `/both` to replace values, and `DELETE …/secrets/{name}` to delete. Send JSON containing `shared` for one value applied to both, or the target environment names as fields. Use `hosted_app:secrets:read` to list names. A rotation requires the write scope for each affected environment, `hosted_app:secrets:preview:write` or `hosted_app:secrets:production:write`. Creating or deleting the pair requires both. MCP supports discovery of names and status only. Enter values directly through Settings, the API, or the CLI.
+## Manage secrets with the API
 
-If the API returns `secret_retry_preview`, `secret_retry_production`, or `secret_retry_both`, re-enter the value for the indicated environment or environments. [List secret names and status](/reference/listhostedappsecrets)
+| Task | Request | Scope |
+| --- | --- | --- |
+| List names and status | `GET /v3/hosted-apps/{id}/secrets` | `hosted_app:secrets:read` |
+| Create a secret | `POST /v3/hosted-apps/{id}/secrets/{name}` | Both write scopes |
+| Replace the Preview value | `PUT /v3/hosted-apps/{id}/secrets/{name}/preview` | `hosted_app:secrets:preview:write` |
+| Replace the Production value | `PUT /v3/hosted-apps/{id}/secrets/{name}/production` | `hosted_app:secrets:production:write` |
+| Replace both values | `PUT /v3/hosted-apps/{id}/secrets/{name}/both` | Both write scopes |
+| Delete a secret | `DELETE /v3/hosted-apps/{id}/secrets/{name}` | Both write scopes |
 
-## Call OpenAI from a CMS
+Send the value as JSON: `shared` for one value applied to both environments, or `preview` and `production` fields. Creating a name that already exists returns `409 secret_exists`. If a response returns `503` with `secret_retry_preview`, `secret_retry_production`, or `secret_retry_both`, send the value again for the environments it names.
 
-Set `CMS_EDITOR_TOKEN` and `OPENAI_API_KEY`. The example authenticates a server-side editorial client before calling OpenAI. Keep the editor token in that client’s secure storage. A browser-based CMS should use its existing authenticated editor session. The HTTPS request has a 30-second application timeout. The dispatcher allows 50 ms of CPU and 50 subrequests per invocation. Network wait time is separate from CPU time.
+Apps accepts API keys and OAuth tokens only when the business owner issued them.
+
+The Scalev MCP server can list secret names and status, but it can't set values. Enter values in the dashboard, the CLI, or the API. [List secret names and status](/reference/listhostedappsecrets)
+
+## Example: call OpenAI from a CMS
+
+This example adds an editor-only endpoint that summarizes an article with OpenAI. Set two secrets first: `CMS_EDITOR_TOKEN`, a token your editorial client sends, and `OPENAI_API_KEY`. In a browser-based CMS, use your existing editor session and CSRF checks instead of a bearer token.
 
 ```js
 import { DurableObject } from "cloudflare:workers";
@@ -84,4 +146,6 @@ export class App extends DurableObject {
 }
 ```
 
-Send an authenticated `POST /api/editor/summary` with a JSON `article` string. The response contains only the summary. The app owner's OpenAI account pays for requests.
+Send an authenticated `POST /api/editor/summary` with a JSON body such as `{"article": "..."}`. The response contains only the summary. OpenAI bills the account that owns the API key.
+
+The example gives the OpenAI request its own 30-second timeout. Waiting on the network doesn't count toward your app's CPU limit; see [Limits](/docs/deploy-a-hosted-app#limits).

@@ -1,4 +1,6 @@
+- apps
 - checkout-intents
+- checkout-journeys
 - subscriptions
 - orders
 - storefront
@@ -10,6 +12,7 @@
 - web-analytics
 - customer-privacy
 - analytics-setup
+- analytics-ingest
 - oauth-billing
 - customer-auth
 - customer-account
@@ -28,4 +31,3 @@
 - business-customers
 - waba
 - whatsapp-integrations
-- apps

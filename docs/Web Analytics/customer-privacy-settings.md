@@ -37,7 +37,7 @@ The response includes the current integer `revision`, both consent-country lists
 
 The initial selections contain the United Kingdom and EEA countries. Indonesia and Australia are not initially selected. Always read the saved values; a merchant can change them. Unknown location is not a selectable country and currently follows the no-consent-required default.
 
-Other response fields include `business_id`, `notice_version`, `marketing_generation`, and compatibility legal-acceptance information. Treat these as read-only. They are not fields you can use to grant a visitor's consent, and the compatibility owner-acceptance fields are not a new prerequisite for collection.
+Other response fields include `business_id`, `notice_version`, `marketing_generation`, `analytics_enabled`, and `analytics_legal_acceptance`. Treat these as read-only; none of them grants a visitor's consent. `analytics_enabled` is `true` only when the business owner has accepted the required Terms and Privacy Policy versions. While it's `false`, hosted pages don't collect Web Analytics page views. Marketing tracking, checkout, and payments aren't affected.
 
 ## Replace the country selections
 

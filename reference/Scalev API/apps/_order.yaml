@@ -3,6 +3,8 @@
 - renamehostedapp
 - archivehostedapp
 - gethostedapp
+- gethostedappgitsource
+- createhostedappgitcredential
 - listhostedappsecrets
 - createhostedappsecret
 - deletehostedappsecret
@@ -11,9 +13,12 @@
 - replacehostedappproductionsecret
 - gethosteddeploymentdiagnostics
 - uploadhostedappartifact
+- createhostedappfileupload
+- copyhostedappfiletoproduction
 - createhostedappartifactupload
 - completehostedappartifactupload
 - gethostedpreview
+- listhostedappversions
 - deployhostedpreview
 - releasehosteddeployment
 - gethosteddeployment
