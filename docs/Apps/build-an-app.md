@@ -149,11 +149,60 @@ Inside the `App` Durable Object, your code has:
 - **File storage** through `this.env.FILES`. See [Store files uploaded to your app](/docs/store-app-files).
 - **Secrets** through `this.env.SECRET_NAME`. See [Use server-side secrets in an app](/docs/hosted-app-secrets).
 
-Each request can use up to 50 ms of CPU time and make up to 50 subrequests, such as `fetch` calls. Time spent waiting on the network doesn't count as CPU time.
+Each request can use up to 50 ms of CPU time and make up to 50 subrequests, such as `fetch` calls. Time spent waiting on the network doesn't count as CPU time. See [Limits](/docs/deploy-a-hosted-app#limits) for the other limits.
 
-Scalev serves your app on its own hostname and keeps it isolated from other sites:
+## How Scalev serves requests
 
-- **Visitor details.** Requests reach your app without the visitor's IP address or country. Scalev removes `cf-*`, `x-forwarded-*`, `forwarded`, and `true-client-ip` headers.
-- **Cookies.** Cookies your app sets work as usual, but only on your app's own hostname: Scalev drops any `Domain` attribute. Your app receives only the cookies it set.
-- **Service workers** aren't allowed.
+Scalev serves each app on its own hostname. Before a request reaches your code, and before a response reaches the browser, Scalev changes a few things. The same rules apply on Preview and Production, and on every hostname the app uses.
+
+### Visitor IP and location
+
+| What you need | Where to read it |
+| --- | --- |
+| The visitor's IP address | The `cf-connecting-ip` request header. Cloudflare sets it and replaces any value the visitor sends. |
+| The visitor's location | [`request.cf`](https://developers.cloudflare.com/workers/runtime-apis/request/#incomingrequestcfproperties), for example `country`, `city`, `region`, `postalCode`, `timezone`, `latitude`, and `longitude`. A field Cloudflare can't determine is missing. |
+| The hostname and path | The request URL: `new URL(request.url)`. |
+
+Scalev removes `x-forwarded-*`, `forwarded`, `true-client-ip`, and the other `cf-*` request headers, so don't rely on them.
+
+```js
+import { DurableObject } from "cloudflare:workers";
+
+export class App extends DurableObject {
+  async fetch(request) {
+    const ip = request.headers.get("cf-connecting-ip");
+    const country = request.cf?.country ?? null; // for example "ID"
+    // Use ip for rate limits and abuse checks, and country to pick a language or currency.
+    return Response.json({ country });
+  }
+}
+```
+
+### Cookies
+
+Each app's cookies stay on its own hostname, apart from other apps and sites:
+
+- Scalev drops any `Domain` attribute from cookies your app sets.
+- In the browser, Scalev adds a prefix to the name of each cookie your app sets. Your server code still uses the original name: a cookie set as `cart=abc` comes back to your code as `cart=abc`.
+- Your server code receives only the cookies it set. Cookies set by browser JavaScript, such as Meta's `_fbp` and `_fbc`, don't reach it. If your server needs one of those values, send it in the request body.
+- Browser JavaScript sees your server's cookies only under their prefixed names. Set and read cookies in server code, and mark session cookies `HttpOnly`.
+
+To delete a cookie, for example on sign-out, set it again with `Max-Age=0`. Scalev removes `Clear-Site-Data` headers.
+
+### Caching
+
+Scalev sets `Cache-Control` on every response and replaces your app's own value:
+
+| Response | `Cache-Control` |
+| --- | --- |
+| A static file from your build, such as a script, stylesheet, font, image, audio, video, or PDF file outside `/api/` and `/cms/`, requested without your app's cookies or an `Authorization` header | `public, max-age=0, must-revalidate`. Browsers keep a copy and check that it's current on each visit. |
+| Everything else, including HTML pages, API responses, and any response that sets a cookie | `private, no-store` |
+
+### Response headers Scalev removes
+
+Scalev removes these headers from your app's responses: `Clear-Site-Data`, `Strict-Transport-Security`, `Alt-Svc`, `Report-To`, `Reporting-Endpoints`, `NEL`, `Service-Worker-Allowed`, and the CDN cache headers `CDN-Cache-Control`, `Cloudflare-CDN-Cache-Control`, `Surrogate-Control`, and `Cache-Tag`. It adds `Server-Timing` entries whose names start with `scalev-`.
+
+### Other rules
+
+- **Service workers** are blocked. Registering one fails, so offline-capable PWAs don't work.
 - **Reserved path.** Scalev uses `/.scalev/ready` to check that a deployment is ready. Don't use that path in your app.
