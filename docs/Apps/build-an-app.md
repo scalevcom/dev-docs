@@ -207,7 +207,8 @@ Scalev sets `Cache-Control` on every response and replaces your app's own value.
 | Response | `Cache-Control` |
 | --- | --- |
 | A static file from your build, such as a script, stylesheet, font, image, audio, video, or PDF file outside `/api/` and `/cms/`, requested without your app's cookies or an `Authorization` header | `public, max-age=0, must-revalidate`. Browsers keep a copy and check that it's current on each visit. |
-| Everything else, including HTML pages, API responses, and any response that sets a cookie | `private, no-store` |
+| An image, audio, video, font, stylesheet, script, or PDF file that your server code returns with `Cache-Control: public, max-age=N` or `private, max-age=N`, such as an upload from `FILES`. The request must have no app cookies or `Authorization` header, and the response must set no cookie and vary only by `Accept-Encoding`. | `private, max-age=N`, at most one day (86,400 seconds). Only the visitor's browser keeps a copy, never a shared cache. Send an `ETag` too, so the browser can check the file once the copy expires. |
+| Everything else, including HTML pages, JSON and other API responses, and any response that sets a cookie | `private, no-store` |
 
 ### Response headers Scalev removes
 
