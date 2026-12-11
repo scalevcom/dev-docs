@@ -125,7 +125,7 @@ export class App extends DurableObject {
 
 To show covers on a public blog, add a read route without the token check that looks up a **published** article and serves only its cover. Drafts and private attachments stay behind the editor check.
 
-Every visitor sees the same cover, so let browsers keep it. On Production, Scalev keeps a file like this in the visitor's browser for up to a day. Only the browser stores it; no shared cache does. See [Caching](/docs/build-an-app#caching).
+Every visitor sees the same cover, so let browsers keep it. On Production, Scalev keeps a file like this in the visitor's browser for up to a day, and may serve it from a shared cache for up to an hour. To replace a cover, upload the new image under a new key instead of overwriting the old one. See [Caching](/docs/build-an-app#caching).
 
 ```js
 const cover = await this.env.FILES.get(article.cover_key);
