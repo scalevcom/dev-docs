@@ -153,7 +153,7 @@ Each request can use up to 50 ms of CPU time and make up to 50 subrequests, such
 
 Scalev serves your app on its own hostname and keeps it isolated from other sites:
 
-- **Visitor details.** Requests reach your app without the visitor's IP address or country. Scalev removes `cf-*`, `x-forwarded-*`, `forwarded`, and `true-client-ip` headers.
+- **Visitor details.** Your app receives the visitor's IP address in the `cf-connecting-ip` header, which Cloudflare sets. Their location is in `request.cf`, for example `request.cf.country` and `request.cf.city`; a field Cloudflare can't determine is missing. Scalev removes the other forwarding headers, `x-forwarded-*`, `forwarded`, and `true-client-ip`, and the other `cf-*` headers.
 - **Cookies.** Cookies your app sets work as usual, but only on your app's own hostname: Scalev drops any `Domain` attribute. Your app receives only the cookies it set.
 - **Service workers** aren't allowed.
 - **Reserved path.** Scalev uses `/.scalev/ready` to check that a deployment is ready. Don't use that path in your app.
