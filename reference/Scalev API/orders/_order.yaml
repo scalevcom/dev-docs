@@ -1,5 +1,6 @@
 - listorders
 - createorder
+- getorderstatisticsbyproduct
 - getorderstatistics
 - changeorderstatus
 - deleteorders

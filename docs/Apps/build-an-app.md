@@ -1,0 +1,159 @@
+---
+title: "Build an app"
+excerpt: "Create a project, build it with Apps AI or on your computer, work on the same source from both, and check what the hosting runtime supports."
+deprecated: false
+hidden: false
+metadata:
+  robots: index
+---
+
+Every Apps project keeps its source code in a Git repository that Scalev hosts for the project. Apps AI and your own tools work on that same repository, so you can start in Apps AI and continue on your computer, or the other way around.
+
+The Apps dashboard is in Indonesian. This page shows each label as it appears, with its meaning in parentheses.
+
+## Create a project
+
+1. Open **Apps** and choose **Buat project** (Create project).
+2. Enter a **Nama project** (Project name) and create the project.
+
+Each business can have up to three projects that aren't archived. Archive one to free a slot.
+
+The project's Production address comes from its name when you create it. For example, "Print Quote" becomes `print-quote.scalev.app`. Renaming the project later doesn't change the address.
+
+## Build with Apps AI
+
+On the project page, choose **Buka Apps AI** (Open Apps AI). Describe what you want in the message box. Apps AI edits the code and shows the result in a private draft that only members of your business can open.
+
+- Each request that changes files saves one Git commit to the project's default branch, so you can pull Apps AI's work onto your computer later.
+- Apps AI uses Volt. The project page lists each request's usage under **Penggunaan AI dan Volt** (AI and Volt usage). Hosting doesn't use Volt.
+- The draft runs apart from Preview and Production. It can't read secrets, and it can read uploaded files but not write them.
+
+When you want someone else to try the draft, deploy it to Preview. See [Deploy and manage an app](/docs/deploy-a-hosted-app).
+
+## Build on your computer
+
+You need Node.js 22 or later, and the Scalev CLI:
+
+```sh
+npm install -g @scalev/cli
+```
+
+You also need two IDs from the project page. **ID project** (Project ID) is in the **Informasi project** (Project information) card. Your business ID is part of the login command under **Pengaturan coding agent dan CLI** (Coding agent and CLI setup).
+
+### Start a new app
+
+Run these commands in an empty folder, with your own IDs:
+
+```sh
+scalev login --business BUSINESS_ID
+scalev init --template static
+npm install
+scalev link --project PROJECT_ID
+scalev dev
+```
+
+- `scalev login` opens your browser to sign in.
+- `scalev init` creates a starter app. Use `--template static` for a website or browser app, or `--template sqlite` for an app with a server-side API and a SQLite database.
+- `scalev link` connects the folder to your project. To create a new project from the folder instead, run `scalev link --name "Editorial CMS"`.
+- `scalev dev` runs the app on your computer, by default at `http://localhost:8792`.
+
+### Use an existing codebase
+
+Add a `scalev.json` file at the root of your project:
+
+```json
+{
+  "version": 1,
+  "build": "npm run build",
+  "assets": "dist",
+  "worker": "src/worker.js"
+}
+```
+
+| Field | What it does |
+| --- | --- |
+| `version` | The file format. Use `1`. |
+| `build` | The command that builds your app. |
+| `assets` | The folder your build writes static files to. Defaults to `dist`. |
+| `worker` | Optional. The entry file for server-side code. It must export a Durable Object class named `App`. Leave it out for a static app. |
+| `compatibilityDate` | Optional. The Cloudflare Workers compatibility date. Defaults to `2026-05-23`. |
+
+`scalev link` adds the project and business to the file. Commit `scalev.json` so your team and CI deploy the same project.
+
+When you deploy, the CLI builds on your computer and uploads the result: at most 20 MiB and 5,000 files. It skips dotfiles, `node_modules`, `AGENTS.md`, and `CLAUDE.md`. It refuses symbolic links and database or key files (`.sqlite`, `.db`, `.pem`, `.key`).
+
+### Use a coding agent
+
+The project page's **Coding agent & CLI** card has a prompt to copy into Claude Code, Codex, Cursor, or another coding agent. The prompt tells the agent how to set up, test, and deploy this project with the CLI.
+
+## Work on the same source with Git
+
+The `scalev git` commands need Scalev CLI 0.5.0 or later. Check your version with `scalev --version`.
+
+To get the project's source, including Apps AI's commits, log in and clone it:
+
+```sh
+scalev login --business BUSINESS_ID
+scalev git clone --project PROJECT_ID
+cd PROJECT_ID
+```
+
+If the source is already on your computer, for example from an older project that only has CLI uploads on Scalev, add the project as a remote inside that Git repository and push:
+
+```sh
+scalev git remote add --project PROJECT_ID
+git push -u scalev HEAD:main
+```
+
+The remote is `https://repo.scalev.app/git/PROJECT_ID.git`. The CLI sets up Git sign-in for that project, and pushing needs the **Apps Update** permission.
+
+Pushing a commit changes the draft only. Preview changes when you deploy, or on every commit if you turn on [automatic Preview](/docs/deploy-a-hosted-app#deploy-to-preview-automatically). Production changes only when you publish.
+
+### Connect a GitHub repository
+
+If your team works in GitHub, you can make a GitHub repository the project's source instead.
+
+1. On the project page, in the **Source code** card, find **Connect GitHub (opsional)** (optional) and choose **Connect GitHub**.
+2. Sign in to GitHub. If the **Scalev Apps Source** GitHub App isn't installed on the account or organization that owns the repository yet, choose **Install di GitHub** (Install on GitHub) and give it access to the repository.
+3. In **Pilih repository GitHub** (Choose a GitHub repository), choose **Connect** next to the repository. The list shows only private repositories you administer.
+
+Before you connect:
+
+- `scalev.json` must be at the root of the repository.
+- An empty repository is filled with the project's current source. A repository with existing history is imported, but its history must not have diverged from the project's.
+- If a GitHub Actions workflow runs `scalev deploy` or `scalev publish` on every push, change its trigger to `workflow_dispatch`, or remove it. Scalev doesn't connect a repository that deploys on push. To keep Preview current on every push, use [automatic Preview](/docs/deploy-a-hosted-app#deploy-to-preview-automatically) instead.
+
+While GitHub is connected, push to GitHub. The Scalev remote stops accepting pushes. Apps AI reads the GitHub branch before each request. If the branch moves during a request, or branch protection blocks the commit, Apps AI commits to a `scalev/ai-...` branch and opens a pull request for you to review.
+
+To go back to the Scalev remote, choose **Disconnect GitHub**. Scalev's copy must be up to date with GitHub first. After you disconnect, the Scalev remote accepts pushes again, starting from the last synced commit.
+
+## Supported languages and frameworks
+
+Apps hosts static websites, browser apps, and web apps with a server-side API. Your build's static files are served to the browser. Server code runs on Cloudflare Workers. Node.js 22 or later runs the CLI and your build, on your computer or in CI.
+
+| Stack | Supported? | What to do |
+| --- | --- | --- |
+| HTML, CSS, and JavaScript | Yes | Serve the files directly. TypeScript works when your build compiles it to browser JavaScript. |
+| React, Vue, Svelte, Angular | Yes, as client-side builds | Build the frontend into static files, and set `assets` in `scalev.json` to the output folder. Vite works well. |
+| Next.js, Nuxt, Astro | Yes, as static exports | Export or prerender the site at build time. Features that need a server on every request, such as SSR or server actions, need a Worker implementation or a separate backend. |
+| JavaScript or TypeScript backend | Yes, on Cloudflare Workers | Set `worker` in `scalev.json` to an entry file that exports a Durable Object class named `App`. Its `fetch(request)` method handles API requests. Dependencies must run in the Workers runtime. |
+| Node.js servers such as Express, and Python/Django, PHP/Laravel, or Ruby on Rails | No | Host the backend elsewhere and call it from your frontend, or port its request handlers to a Worker. |
+
+For example, a calculator can run entirely in the browser. A booking tool or editorial CMS can keep shared records in SQLite through `this.ctx.storage.sql` inside `App`, and call an external API with a [secret](/docs/hosted-app-secrets) such as `this.env.OPENAI_API_KEY`.
+
+## What your server code can use
+
+Inside the `App` Durable Object, your code has:
+
+- **SQLite** through `this.ctx.storage.sql`. Preview and Production each have their own database.
+- **File storage** through `this.env.FILES`. See [Store files uploaded to your app](/docs/store-app-files).
+- **Secrets** through `this.env.SECRET_NAME`. See [Use server-side secrets in an app](/docs/hosted-app-secrets).
+
+Each request can use up to 50 ms of CPU time and make up to 50 subrequests, such as `fetch` calls. Time spent waiting on the network doesn't count as CPU time.
+
+Scalev serves your app on its own hostname and keeps it isolated from other sites:
+
+- **Visitor details.** Requests reach your app without the visitor's IP address or country. Scalev removes `cf-*`, `x-forwarded-*`, `forwarded`, and `true-client-ip` headers.
+- **Cookies.** Cookies your app sets work as usual, but only on your app's own hostname: Scalev drops any `Domain` attribute. Your app receives only the cookies it set.
+- **Service workers** aren't allowed.
+- **Reserved path.** Scalev uses `/.scalev/ready` to check that a deployment is ready. Don't use that path in your app.
