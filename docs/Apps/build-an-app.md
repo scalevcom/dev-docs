@@ -84,7 +84,18 @@ When you deploy, the CLI builds on your computer and uploads the result: at most
 
 ### Use a coding agent
 
-The project page's **Coding agent & CLI** card has a prompt to copy into Claude Code, Codex, Cursor, or another coding agent. The prompt tells the agent how to set up, test, and deploy this project with the CLI.
+The project page's **Coding agent & CLI** card has a prompt to copy into Claude Code, Codex, Cursor, or another coding agent. It has this project's CLI commands and tells the agent to install the `scalev-apps` skill.
+
+The skill teaches a coding agent how to build, test, and deploy a Scalev app: choosing a stack, the rules in [How Scalev serves requests](#how-scalev-serves-requests), the CLI, Preview, and GitHub Actions. Scalev CLI 0.6.0 or later installs it when you run `scalev init`, `scalev link`, or `scalev git clone`. It goes in `.claude/skills/scalev-apps` for Claude Code and `.agents/skills/scalev-apps` for Codex, Cursor, and other agents, with a `.gitignore` that keeps it out of your repository. `scalev deploy` refreshes it after you update the CLI.
+
+| Task | Command |
+| --- | --- |
+| Add or refresh the skill in a project | `scalev skill install` |
+| Install it for every project on your computer | `scalev skill install --global` |
+| Install it as a Claude Code plugin, with the Scalev MCP server | `/plugin marketplace add scalevcom/skills`, then `/plugin install scalev-apps@scalev` |
+| Install it with the `skills` CLI | `npx skills add scalevcom/skills` |
+
+The skill's source is public at [scalevcom/skills](https://github.com/scalevcom/skills).
 
 ## Work on the same source with Git
 
