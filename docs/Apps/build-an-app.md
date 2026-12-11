@@ -28,7 +28,7 @@ On the project page, choose **Buka Apps AI** (Open Apps AI). Describe what you w
 - Apps AI uses Volt. The project page lists each request's usage under **Penggunaan AI dan Volt** (AI and Volt usage). Hosting doesn't use Volt.
 - The draft runs apart from Preview and Production. It can't read secrets, and it can read uploaded files but not write them.
 
-When you want someone else to try the draft, deploy it to Preview. See [Deploy and manage an app](/docs/deploy-a-hosted-app).
+When you want someone else to try the draft, deploy it to Preview and share its link and password. See [Share a Preview](/docs/deploy-a-hosted-app#share-a-preview).
 
 ## Build on your computer
 
@@ -153,7 +153,7 @@ Each request can use up to 50 ms of CPU time and make up to 50 subrequests, such
 
 ## How Scalev serves requests
 
-Scalev serves each app on its own hostname. Before a request reaches your code, and before a response reaches the browser, Scalev changes a few things. The same rules apply on Preview and Production, and on every hostname the app uses.
+Scalev serves each app on its own hostname. Before a request reaches your code, and before a response reaches the browser, Scalev changes a few things. These rules apply on Preview and Production, and on every hostname the app uses. Preview also asks for a password, which adds a few rules of its own. See [Preview only](#preview-only).
 
 ### Visitor IP and location
 
@@ -191,7 +191,7 @@ To delete a cookie, for example on sign-out, set it again with `Max-Age=0`. Scal
 
 ### Caching
 
-Scalev sets `Cache-Control` on every response and replaces your app's own value:
+Scalev sets `Cache-Control` on every response and replaces your app's own value. On Preview, every response gets `private, no-store`. On Production:
 
 | Response | `Cache-Control` |
 | --- | --- |
@@ -202,7 +202,17 @@ Scalev sets `Cache-Control` on every response and replaces your app's own value:
 
 Scalev removes these headers from your app's responses: `Clear-Site-Data`, `Strict-Transport-Security`, `Alt-Svc`, `Report-To`, `Reporting-Endpoints`, `NEL`, `Service-Worker-Allowed`, and the CDN cache headers `CDN-Cache-Control`, `Cloudflare-CDN-Cache-Control`, `Surrogate-Control`, and `Cache-Tag`. It adds `Server-Timing` entries whose names start with `scalev-`.
 
+### Preview only
+
+Preview asks for the project's password before a request reaches your code. This covers every request, including files and API calls.
+
+- **Requests without a session never reach your code.** They get the password page with HTTP 401. Webhooks and other requests from outside servers can't reach Preview, so point them at Production.
+- **A session lasts one hour.** After that, `fetch` calls from a page that's already open get HTTP 401 and the password page instead of your response. Reloading the page shows the password prompt.
+- **Scalev's session cookie stays out of your code.** Your code receives only the cookies it set.
+- **`preview_password` is reserved.** Scalev removes this query parameter before your code runs, so don't use a parameter with that name.
+- **No caching.** Every Preview response gets `Cache-Control: private, no-store`.
+
 ### Other rules
 
 - **Service workers** are blocked. Registering one fails, so offline-capable PWAs don't work.
-- **Reserved path.** Scalev uses `/.scalev/ready` to check that a deployment is ready. Don't use that path in your app.
+- **Reserved paths.** Scalev uses `/.scalev/ready` to check that a deployment is ready, and `/.scalev/preview-unlock` for the Preview password form. Don't use these paths in your app.

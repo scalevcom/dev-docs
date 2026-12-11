@@ -25,13 +25,18 @@ While a deployment is in progress, that environment answers HTTP 503 with "Appli
 
 ## Share a Preview
 
-After you deploy, open the project in **Apps**. In the **Preview** card, choose **Password Preview** and copy **Link dengan password** (Link with password) to share a link that opens directly. You can also copy the plain Preview URL and send the password separately. You need **Apps Deploy** permission to view or reset the password.
+Preview asks for a password before it loads. To share it, open the project in **Apps** and choose **Bagikan Preview** (Share Preview) in the **Preview** card. Then send one of these:
 
-A share link carries the password in the `preview_password` query parameter, for example `https://preview-PROJECT_ID.scalev.app/catalog?preview_password=PASSWORD`. Scalev removes the parameter before loading the app. Treat the original link like the password itself. Anyone who has it can start a new one-hour session until you reset the password.
+- **Link dengan password** (Link with password), which opens Preview without the prompt.
+- The Preview URL, with the **Password** sent separately.
 
-Each browser gets one hour of access from the moment the reviewer enters the password. Refreshing the page or opening another tab keeps the original expiry. After the hour, the next request asks for the password again. The same rule covers direct links to files and API responses.
+Viewing or resetting the password needs the **Apps Deploy** permission. Members who have it skip the prompt when they choose **Buka Preview** (Open Preview) on the project page or the Preview link in Apps AI. The CLI prints the Preview URL. Get the password from the dashboard.
 
-Choose **Ganti password** (Reset password) to generate a new password and end existing Preview sessions. Reviewers then need the new password. Deploying another build keeps the current password. The CLI prints the Preview URL, and you get the password from the dashboard.
+A share link carries the password in the `preview_password` query parameter, for example `https://preview-PROJECT_ID.scalev.app/catalog?preview_password=PASSWORD`. Scalev removes the parameter before loading the app. Treat the link like the password itself: anyone who has it can open Preview until you reset the password.
+
+Each browser gets one hour of access from the moment the password is entered. Refreshing the page or opening another tab keeps the original expiry. After the hour, the next page load asks for the password again, and requests from a page that's already open, such as `fetch` calls, get HTTP 401. Webhooks and other requests from outside servers can't reach Preview. See [Preview only](/docs/build-an-app#preview-only).
+
+To revoke access, choose **Ganti password** (Reset password) in the same dialog. Old links and passwords stop working at once, and anyone using Preview has to enter the new password. Deploying another build keeps the current password.
 
 ## Deploy to Preview
 
@@ -157,7 +162,7 @@ Grant Apps permissions in your business's role settings. For example, someone wh
 | **Apps Read** | Open a project: details, Preview status, versions, history, health, metrics, and Git details | `hosted_app:read` |
 | **Apps Create** | Create projects | `hosted_app:create` |
 | **Apps Update** | Rename a project, edit with Apps AI, clone and push with Git, and upload files to Preview | `hosted_app:update` |
-| **Apps Deploy** | Deploy, publish, roll back, take Production offline, retry, copy files to Production, turn on automatic Preview, and manage domains | `hosted_app:deploy` |
+| **Apps Deploy** | Deploy, publish, roll back, take Production offline, retry, copy files to Production, turn on automatic Preview, view and reset the Preview password, and manage domains | `hosted_app:deploy` |
 | **Apps Delete** | Archive projects | `hosted_app:delete` |
 | **Apps Logs Read** | Read server logs and use **Live** | `hosted_app:logs:read` |
 | **Apps Secrets Read** | See secret names and status | `hosted_app:secrets:read` |
@@ -187,7 +192,7 @@ When a business uses up its hosting requests, its apps answer HTTP 429 until the
 
 Apps needs a Basic, Pro, or Ultimate plan. If your business moves to Free or Lite, Apps becomes read-only:
 
-- Every published app is taken out of Production. Preview keeps serving its last build.
+- Every published app is taken out of Production. Preview keeps serving its last build, and members with **Apps Deploy** can still view and reset its password.
 - Builds that were waiting fail, and automatic Preview stops.
 - You can still open projects and read logs, metrics, and secret names. You can also take Production offline, archive projects, delete secrets, remove domains, and disconnect GitHub.
 
