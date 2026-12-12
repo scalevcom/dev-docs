@@ -49,6 +49,7 @@ While customers use Production, you can keep working on your next change in Prev
 ## Next steps
 
 - [Build an app](/docs/build-an-app) with Apps AI or your own code.
+- [Build a CRUD app](/docs/build-a-crud-app) with a shared task list and SQLite.
 - [Deploy and manage an app](/docs/deploy-a-hosted-app): Preview, publishing, domains, and monitoring.
 - [Store files uploaded to your app](/docs/store-app-files).
 - [Use server-side secrets in an app](/docs/hosted-app-secrets).
