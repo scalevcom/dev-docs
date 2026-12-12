@@ -14,7 +14,7 @@ Use a secret for any credential your app's server code needs, such as an OpenAI 
 The Apps dashboard is in Indonesian. This page shows each label as it appears, with its meaning in parentheses.
 
 1. Open **Apps** and choose your project. On the **Project** tab, find the **Secrets** section and choose **Tambah secret** (Add secret).
-2. Enter a name, such as `OPENAI_API_KEY`. A name starts with a capital letter and uses only capital letters, digits, and underscores, up to 64 characters. `AI`, `ASSETS`, `FILES`, `VIBE_APP`, and names that start with `SCALEV_` are reserved.
+2. Enter a name, such as `OPENAI_API_KEY`. A name starts with a capital letter and uses only capital letters, digits, and underscores, up to 64 characters. `AI`, `APP`, `ASSETS`, `FILES`, `VIBE_APP`, and names that start with `SCALEV_` are reserved. Don't reuse the name of one of your app's [Durable Object bindings](/docs/build-an-app#scale-with-your-own-durable-objects), such as `ROOMS`: deploys fail until you delete the secret.
 3. Choose **Gunakan nilai yang sama** (Use the same value) for one value in both environments, or **Gunakan nilai berbeda** (Use different values) to enter a Preview value and a Production value.
 4. Save.
 
