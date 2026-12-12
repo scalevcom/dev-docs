@@ -301,7 +301,7 @@
         ],
         "operationId": "renameHostedApp",
         "summary": "Rename an Apps project or change auto-deploy Preview",
-        "description": "Updates the visible project name, auto-deploy Preview, or both. Send only the fields to change.\n\nWith `auto_preview` on, every new commit on the project's default branch deploys Preview automatically: a push to Scalev Git, a push to the connected GitHub repository, or a commit saved by Apps AI. Production never changes automatically; publish it with a release. Changing `auto_preview` also needs the `hosted_app:deploy` scope; renaming needs only `hosted_app:update`.\n\nUsing a restricted API key supplied through the SCALEV_API_KEY environment variable, run\n\n```sh\ncurl --fail-with-body -X PATCH -H \"Authorization: Bearer $SCALEV_API_KEY\" -H 'Content-Type: application/json' --data '{\"name\":\"Editorial CMS\"}' \"https://api.scalev.com/v3/hosted-apps/$PROJECT_ID\"\n```\n",
+        "description": "Updates the visible project name, auto-deploy Preview, or both. Send only the fields to change.\n\nWith `auto_preview` on, every new commit on the project's default branch deploys Preview automatically: a push to Scalev Git, a push to the connected GitHub repository, or a commit saved by Apps AI. Production never changes automatically; publish it with a release. Changing `auto_preview` requires both `hosted_app:update` and `hosted_app:deploy`. Renaming needs only `hosted_app:update`.\n\nUsing a restricted API key supplied through the SCALEV_API_KEY environment variable, run\n\n```sh\ncurl --fail-with-body -X PATCH -H \"Authorization: Bearer $SCALEV_API_KEY\" -H 'Content-Type: application/json' --data '{\"name\":\"Editorial CMS\"}' \"https://api.scalev.com/v3/hosted-apps/$PROJECT_ID\"\n```\n",
         "security": [
           {
             "bearerAuth": []
@@ -362,7 +362,7 @@
                   },
                   "auto_preview": {
                     "type": "boolean",
-                    "description": "Deploy Preview automatically for each new commit on the default branch. Requires the `hosted_app:deploy` scope."
+                    "description": "Deploy Preview automatically for each new commit on the default branch. Requires both `hosted_app:update` and `hosted_app:deploy`."
                   }
                 }
               }
@@ -2613,7 +2613,7 @@
         ],
         "operationId": "getHostedEnvironmentMetrics",
         "summary": "Read traffic and Worker CPU",
-        "description": "Request counts, HTTP 5xx fraction, response latency and CPU quantiles. Time bounds are\n\nFrom the linked project directory, run\n\n```sh\nscalev metrics --env production --range 24h --json\n```\n",
+        "description": "Request counts, HTTP 5xx fraction, response latency, CPU quantiles and measured Production cache outcomes. Time bounds are\n\nFrom the linked project directory, run\n\n```sh\nscalev metrics --env production --range 24h --json\n```\n",
         "security": [
           {
             "bearerAuth": []
@@ -26880,7 +26880,8 @@
           },
           "source": {
             "type": "string",
-            "description": "How the project was created. Every new project is `gutenberg`; `external` marks older CLI-only projects. The hosted-apps endpoints treat both the same.",
+            "deprecated": true,
+            "description": "Historical creation metadata. All projects support the same tools. Use permissions and deployment or Git state to decide which actions are available.",
             "enum": [
               "external",
               "gutenberg"
@@ -26979,6 +26980,9 @@
               "requests": {
                 "type": "integer"
               },
+              "cache": {
+                "$ref": "#/components/schemas/HostedCacheMetrics"
+              },
               "http_5xx_rate": {
                 "type": "number",
                 "nullable": true,
@@ -27014,6 +27018,9 @@
                 },
                 "errors": {
                   "type": "integer"
+                },
+                "cache": {
+                  "$ref": "#/components/schemas/HostedCacheMetrics"
                 },
                 "p95_ms": {
                   "type": "number"
@@ -53936,6 +53943,40 @@
             "type": "integer",
             "minimum": 1,
             "maximum": 25
+          }
+        }
+      },
+      "HostedCacheMetrics": {
+        "type": "object",
+        "description": "Sample-weighted Production edge outcomes. Omitted when no cache decisions were measured. Hits count toward the hosting allowance.",
+        "required": [
+          "hits",
+          "stores",
+          "misses",
+          "bypasses",
+          "hit_rate"
+        ],
+        "properties": {
+          "hits": {
+            "type": "integer",
+            "description": "Served from the edge cache."
+          },
+          "stores": {
+            "type": "integer",
+            "description": "Cache misses that started a background write. Completion is not guaranteed."
+          },
+          "misses": {
+            "type": "integer",
+            "description": "Cache lookups that ran the app without starting a write."
+          },
+          "bypasses": {
+            "type": "integer",
+            "description": "Requests that skipped the lookup."
+          },
+          "hit_rate": {
+            "type": "number",
+            "nullable": true,
+            "description": "Hits divided by hits plus stores plus misses. Null when every request bypassed the cache."
           }
         }
       }

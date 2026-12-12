@@ -76,7 +76,7 @@ Turn on **Deploy otomatis ke Preview** (Deploy to Preview automatically) on the 
 - CLI uploads don't trigger it. Use `scalev deploy` for those.
 - Production never changes automatically.
 
-Turning it on needs the **Apps Deploy** permission. In the API, set `auto_preview` with [Update an Apps project](/reference/renamehostedapp).
+Turning it on or off requires both **Apps Update** and **Apps Deploy**. In the API, set `auto_preview` with [Update an Apps project](/reference/renamehostedapp).
 
 ## Publish to Production
 
@@ -169,6 +169,8 @@ scalev logs --env production
 scalev logs --env production --follow
 ```
 
+In Production, the **Cache hit rate** card shows how often a lookup served a cached response. Run `scalev metrics --env production --range 24h --json` to see `summary.cache` and the breakdown in each time interval. The rate divides hits by all lookups (hits, stores and misses). Bypasses are counted separately. If every request bypassed the cache, the rate is null. When there are no measured cache decisions, the field is absent. Cache hits count toward your hosting allowance.
+
 `--range` accepts `1h`, `24h`, or `7d`. Filter logs with `--status 5xx`, `--severity error`, or `--q TEXT`.
 
 If a deployment fails, choose **Detail** next to it in **Riwayat** to see the error, or run `scalev logs --deployment DEPLOYMENT_ID`. A deployment can be ready while its address is still unreachable, for example while a new domain's certificate is issued. `scalev health` checks the address itself.
@@ -183,7 +185,7 @@ Grant Apps permissions in your business's role settings. For example, someone wh
 | **Apps Read** | Open a project: details, Preview status, versions, history, health, metrics, and Git details | `hosted_app:read` |
 | **Apps Create** | Create projects | `hosted_app:create` |
 | **Apps Update** | Rename a project, edit with Apps AI, clone and push with Git, and upload files to Preview | `hosted_app:update` |
-| **Apps Deploy** | Deploy, publish, roll back, take Production offline, retry, copy files to Production, turn on automatic Preview, open Preview and view or reset its access code, and manage domains | `hosted_app:deploy` |
+| **Apps Deploy** | Deploy, publish, roll back, take Production offline, retry, copy files to Production, open Preview and view or reset its access code, and manage domains | `hosted_app:deploy` |
 | **Apps Delete** | Archive projects | `hosted_app:delete` |
 | **Apps Logs Read** | Read server logs and use **Live** | `hosted_app:logs:read` |
 | **Apps Secrets Read** | See secret names and status | `hosted_app:secrets:read` |

@@ -293,12 +293,22 @@ On Production, request the file twice with GET and read the `Server-Timing` resp
 
 | `Server-Timing` entry | Meaning |
 | --- | --- |
-| `scalev-cache;desc=store` | Your code ran, and Scalev kept the file. |
+| `scalev-cache;desc=store` | Your code ran and Scalev started a background cache write. A later hit confirms storage. |
 | `scalev-cache;desc=hit` | Scalev served the file from the shared cache without running your code. |
 | `scalev-cache;desc=miss` | Your code ran, and the response didn't qualify. Check the rules above. |
 | `scalev-cache;desc=bypass` | The request can't use the shared cache: it carried your app's cookies or an `Authorization` or `Range` header, or it wasn't a GET or HEAD request. |
 
 Each Cloudflare location keeps its own copy, so the first request through a location shows `store`. `curl -I` sends HEAD, which can be answered from the cache but never stores a file.
+
+For a miss or bypass, look for an additional `scalev-cache-reason` entry in `Server-Timing`. For example, `private` means the app requested browser-only caching, `missing-ttl` means it supplied no valid lifetime, and `cookie` means the request included an app cookie. `unsupported-type` and `oversized` describe the file response. A streamed response with no declared size can exceed the 10 MiB limit after a write starts.
+
+For a public blog image, use the same anonymous GET twice on each Production domain. Each hostname has its own cache. A browser-facing `private, max-age=60` can accompany a shared hit. Use `scalev-cache` to check the shared cache.
+
+```sh
+for i in 1 2; do
+  curl -sS -o /dev/null -D - https://your-app.scalev.app/api/media/IMAGE_ID | grep -iE '^(cache-control|server-timing):'
+done
+```
 
 ### Response headers Scalev removes
 
