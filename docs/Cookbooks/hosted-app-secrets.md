@@ -149,3 +149,6 @@ export class App extends DurableObject {
 Send an authenticated `POST /api/editor/summary` with a JSON body such as `{"article": "..."}`. The response contains only the summary. OpenAI bills the account that owns the API key.
 
 The example gives the OpenAI request its own 30-second timeout. Waiting on the network doesn't count toward your app's CPU limit; see [Limits](/docs/deploy-a-hosted-app#limits).
+
+
+[Scheduled handlers](/docs/schedule-background-jobs) receive secrets through `env`. Use separate test credentials in Preview and restrict real deliveries to Production. Never write secret values into run output.

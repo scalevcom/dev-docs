@@ -52,3 +52,8 @@ While customers use Production, you can keep working on your next change in Prev
 - [Deploy and manage an app](/docs/deploy-a-hosted-app): Preview, publishing, domains, and monitoring.
 - [Store files uploaded to your app](/docs/store-app-files).
 - [Use server-side secrets in an app](/docs/hosted-app-secrets).
+
+
+## Background jobs
+
+[Schedule background jobs](/docs/schedule-background-jobs) in the Worker and control them in the **Schedule** tab. Each dispatch uses four shared hosting requests and no Volt. A job running every five minutes on both environments uses 69,120 requests in 30 days, which can leave too few for visitors.

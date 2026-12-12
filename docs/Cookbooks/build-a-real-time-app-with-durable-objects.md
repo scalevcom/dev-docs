@@ -259,3 +259,6 @@ Send the list to everyone when someone joins, and again from `webSocketClose(soc
 - **There's no sign-in in this example.** Anyone with the link can join any room. Add authentication before you use it for anything private.
 
 See [What your server code can use](/docs/build-an-app#what-your-server-code-can-use) for everything your Durable Objects can do, and [Limits](/docs/deploy-a-hosted-app#limits) for the limits that apply.
+
+
+Use a native alarm for a room-specific reminder. For recurring work across rooms, use a [managed schedule](/docs/schedule-background-jobs) in the Worker and reach each room through its declared namespace.
