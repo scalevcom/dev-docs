@@ -160,6 +160,8 @@ Inside the `App` Durable Object, your code has:
 - **File storage** through `this.env.FILES`. See [Store files uploaded to your app](/docs/store-app-files).
 - **Secrets** through `this.env.SECRET_NAME`. See [Use server-side secrets in an app](/docs/hosted-app-secrets).
 
+Other Cloudflare bindings such as D1, KV, Queues, and Workers AI aren't available. Scalev ignores bindings declared in `wrangler.toml` or `wrangler.jsonc`, so names like `this.env.DB` are undefined. Keep data in SQLite and files in `FILES`.
+
 Each request can use up to 50 ms of CPU time and make up to 50 subrequests, such as `fetch` calls. Time spent waiting on the network doesn't count as CPU time. See [Limits](/docs/deploy-a-hosted-app#limits) for the other limits.
 
 ## How Scalev serves requests
