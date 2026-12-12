@@ -107,7 +107,7 @@ Uploaded files live in storage, not in the build. Before you publish a change th
 ## Roll back or take Production offline
 
 - **Roll back.** In **Riwayat**, choose **Rollback** next to an earlier build. With the CLI, run `scalev rollback --deployment DEPLOYMENT_ID`. Any ready build can be the target. Production's data and secrets stay as they are.
-- **Take Production offline.** Choose **Nonaktifkan Production** (Deactivate Production), or run `scalev unpublish`. Production stops serving the app. Preview keeps working, and you can publish again later.
+- **Take Production offline.** Choose **Nonaktifkan Production** (Deactivate Production), or run `scalev unpublish`. Production stops serving the app. Its [Durable Objects](/docs/build-an-app#scale-with-your-own-durable-objects) stop too: their alarms stop running your code, and their WebSockets close. Data stays. Preview keeps working, and you can publish again later.
 
 ## Deploy from CI
 
@@ -197,9 +197,11 @@ Apps accepts API keys and OAuth tokens only when the business owner issued them.
 | Limit | Value |
 | --- | --- |
 | Projects per business during the pilot | 3, not counting archived projects |
-| Hosting requests | 100,000 per business per calendar month (UTC), across Preview and Production of all its apps. Every request counts, including static files. Scalev's own health checks don't. |
+| Hosting requests | 100,000 per business per calendar month (UTC), across Preview and Production of all its apps. Every request counts, including static files. A WebSocket counts once, when it connects. Scalev's own health checks don't. |
 | CPU time per request | 50 ms |
-| Subrequests per request | 50 |
+| Subrequests per request | 50. Calls to your own Durable Objects don't count. |
+| Durable Object storage | 10 GB of SQLite per object |
+| Durable Objects in an Apps AI draft | 1,000 per branch |
 | CLI deployment | 20 MiB and 5,000 files |
 | File upload through Apps AI or the CLI | 10 MiB |
 | Secret value | 5 KiB |

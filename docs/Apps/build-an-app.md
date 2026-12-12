@@ -53,7 +53,7 @@ scalev dev
 ```
 
 - `scalev login` opens your browser to sign in.
-- `scalev init` creates a starter app. Use `--template static` for a website or browser app, or `--template sqlite` for an app with a server-side API and a SQLite database.
+- `scalev init` creates a starter app. Use `--template static` for a website or browser app, `--template sqlite` for an app with a server-side API and a SQLite database, or `--template durable-objects` for a real-time chat that keeps each room in its own Durable Object (CLI 0.8.0 or later).
 - `scalev link` connects the folder to your project. To create a new project from the folder instead, run `scalev link --name "Editorial CMS"`.
 - `scalev dev` runs the app on your computer, by default at `http://localhost:8792`.
 
@@ -75,7 +75,9 @@ Add a `scalev.json` file at the root of your project:
 | `version` | The file format. Use `1`. |
 | `build` | The command that builds your app. |
 | `assets` | The folder your build writes static files to. Defaults to `dist`. |
-| `worker` | Optional. The entry file for server-side code. It must export a Durable Object class named `App`. Leave it out for a static app. |
+| `worker` | Optional. The entry file for server-side code. Leave it out for a static app. See [What your server code can use](#what-your-server-code-can-use). |
+| `handler` | Optional, CLI 0.8.0 or later. `"app"`, the default, sends requests that aren't files to a Durable Object class named `App`. `"worker"` sends them to the worker file's default export. |
+| `durableObjects` | Optional, CLI 0.8.0 or later. Your own Durable Object classes, as binding names mapped to classes the worker file exports, such as `{ "ROOMS": "ChatRoom" }`. |
 | `compatibilityDate` | Optional. The Cloudflare Workers compatibility date. Defaults to `2026-05-23`. |
 
 `scalev link` adds the project and business to the file. Commit `scalev.json` so your team and CI deploy the same project.
@@ -147,20 +149,88 @@ Apps hosts static websites, browser apps, and web apps with a server-side API. Y
 | HTML, CSS, and JavaScript | Yes | Serve the files directly. TypeScript works when your build compiles it to browser JavaScript. |
 | React, Vue, Svelte, Angular | Yes, as client-side builds | Build the frontend into static files, and set `assets` in `scalev.json` to the output folder. Vite works well. |
 | Next.js, Nuxt, Astro | Yes, as static exports | Export or prerender the site at build time. Features that need a server on every request, such as SSR or server actions, need a Worker implementation or a separate backend. |
-| JavaScript or TypeScript backend | Yes, on Cloudflare Workers | Set `worker` in `scalev.json` to an entry file that exports a Durable Object class named `App`. Its `fetch(request)` method handles API requests. Dependencies must run in the Workers runtime. |
+| JavaScript or TypeScript backend | Yes, on Cloudflare Workers | Set `worker` in `scalev.json` to an entry file. It exports a Durable Object class named `App` whose `fetch(request)` method handles API requests, or, with `"handler": "worker"`, a default export that sends each request to your own Durable Objects. Dependencies must run in the Workers runtime. |
 | Node.js servers such as Express, and Python/Django, PHP/Laravel, or Ruby on Rails | No | Host the backend elsewhere and call it from your frontend, or port its request handlers to a Worker. |
 
 For example, a calculator can run entirely in the browser. A booking tool or editorial CMS can keep shared records in SQLite through `this.ctx.storage.sql` inside `App`, and call an external API with a [secret](/docs/hosted-app-secrets) such as `this.env.OPENAI_API_KEY`.
 
 ## What your server code can use
 
-Inside the `App` Durable Object, your code has:
+Server code runs on Cloudflare Workers and keeps its data in Durable Objects. It comes in two shapes:
 
-- **SQLite** through `this.ctx.storage.sql`. Preview and Production each have their own database.
-- **File storage** through `this.env.FILES`. See [Store files uploaded to your app](/docs/store-app-files).
-- **Secrets** through `this.env.SECRET_NAME`. See [Use server-side secrets in an app](/docs/hosted-app-secrets).
+- **One `App` object**, the default. Export a Durable Object class named `App`. Every request that isn't a file from your build goes to that one object, so every visitor shares its database. Start here for most apps.
+- **Your own Durable Objects**, with CLI 0.8.0 or later. Set `"handler": "worker"` and declare your classes under `durableObjects`. Requests go to the worker file's default export, which sends each one to the object it belongs to, such as one object per chat room, document, or customer. See [Scale with your own Durable Objects](#scale-with-your-own-durable-objects).
 
-Each request can use up to 50 ms of CPU time and make up to 50 subrequests, such as `fetch` calls. Time spent waiting on the network doesn't count as CPU time. See [Limits](/docs/deploy-a-hosted-app#limits) for the other limits.
+Your server code has:
+
+- **SQLite** in every Durable Object, through `this.ctx.storage.sql`. Preview and Production each have their own data.
+- **File storage** through `env.FILES`, or `this.env.FILES` inside an object. See [Store files uploaded to your app](/docs/store-app-files).
+- **Secrets** through `env.SECRET_NAME`. See [Use server-side secrets in an app](/docs/hosted-app-secrets).
+- **Your Durable Objects** through the bindings you declare in `durableObjects`, and `App`, if you export it, through `env.APP`.
+
+Other Cloudflare bindings such as D1, KV, Queues, and Workers AI aren't available. Scalev ignores bindings declared in `wrangler.toml` or `wrangler.jsonc`, so names like `this.env.DB` are undefined. Declare Durable Objects in `scalev.json`, keep data in SQLite, and keep files in `FILES`.
+
+Each request can use up to 50 ms of CPU time and make up to 50 subrequests, such as `fetch` calls. Calls to your own Durable Objects don't count as subrequests, and time spent waiting on the network doesn't count as CPU time. See [Limits](/docs/deploy-a-hosted-app#limits) for the other limits.
+
+### Scale with your own Durable Objects
+
+One Durable Object handles about 1,000 requests a second. When one shared `App` would be too busy, or you need WebSockets per room, give each room, document, or customer its own object. Objects run independently, so the app grows with the number of objects.
+
+```json
+{
+  "version": 1,
+  "build": "npm run build",
+  "assets": "dist",
+  "worker": "src/worker.js",
+  "handler": "worker",
+  "durableObjects": { "ROOMS": "ChatRoom" }
+}
+```
+
+```js
+import { DurableObject } from "cloudflare:workers";
+
+export class ChatRoom extends DurableObject {
+  constructor(ctx, env) {
+    super(ctx, env);
+    ctx.storage.sql.exec("CREATE TABLE IF NOT EXISTS messages (body TEXT NOT NULL)");
+  }
+
+  // A method you call from the worker, as if it were local.
+  post(body) {
+    this.ctx.storage.sql.exec("INSERT INTO messages VALUES (?)", body);
+  }
+
+  async fetch(request) {
+    const messages = this.ctx.storage.sql.exec("SELECT body FROM messages").toArray();
+    return Response.json({ room: this.ctx.id.name, messages });
+  }
+}
+
+// Requests that aren't files from your build come here.
+export default {
+  async fetch(request, env) {
+    const room = new URL(request.url).pathname.split("/")[3] || "lobby"; // /api/rooms/NAME
+    if (request.method === "POST") {
+      await env.ROOMS.getByName(room).post(await request.text());
+      return new Response(null, { status: 204 });
+    }
+    return env.ROOMS.getByName(room).fetch(request);
+  },
+};
+```
+
+- **Bindings.** Each name in `durableObjects` becomes a binding, such as `env.ROOMS`. Binding names use capital letters, digits, and underscores. `APP`, `VIBE_APP`, `ASSETS`, `AI`, `FILES`, and names that start with `SCALEV_` are reserved. A binding can't share its name with a secret.
+- **Objects.** `env.ROOMS.getByName(name)` returns the object for that name, and creates it the first time. `idFromName`, `newUniqueId`, `idFromString`, and `get` work too. Inside an object, `this.ctx.id.name` is its name.
+- **Data.** Every object has its own SQLite database, holding up to 10 GB. Deploying, publishing, and rolling back keep it.
+- **Calls.** Call an object's methods directly, like `post` above, or forward the request with `fetch`. Objects can call each other the same way.
+- **Alarms.** `this.ctx.storage.setAlarm(time)` runs the object's `alarm()` method later, for reminders, cleanup, and retries. Each object has one alarm, so keep the next time you need and set the alarm to the earliest one.
+- **WebSockets.** Answer the upgrade inside an object with `this.ctx.acceptWebSocket(socket)`, and handle `webSocketMessage(socket, message)` and `webSocketClose`. The object can sleep between messages without dropping its connections.
+- **Removing a class.** If you remove a class from `durableObjects`, its objects answer HTTP 410 and keep their data. Add the class back, or roll back to a build that has it, and the data returns. You can't rename or delete a class and its data yet.
+- **Taking Production offline** stops your objects too: their alarms stop running your code, and their WebSockets close. Publishing again brings them back with their data.
+- **In the Apps AI draft**, a branch can have up to 1,000 objects across all classes.
+
+`scalev dev` runs your Durable Objects on your computer along with `App`, SQLite, and file storage. To start from a working example, run `scalev init --template durable-objects`, or follow [Build a real-time app with Durable Objects](/docs/build-a-real-time-app-with-durable-objects).
 
 ## How Scalev serves requests
 
@@ -244,6 +314,10 @@ Preview is private. Scalev checks access before a request reaches your code. Thi
 - **Scalev's access cookie and header stay out of your code.** Your code receives only the cookies it set, and never the `X-Scalev-Preview-Access` header.
 - **`preview_code` is reserved.** Scalev removes this query parameter before your code runs, so don't use a parameter with that name.
 - **No caching.** Every Preview response gets `Cache-Control: private, no-store`.
+
+### WebSockets
+
+Your app can accept WebSocket connections on Preview and Production. Answer the upgrade request inside a Durable Object, as described in [Scale with your own Durable Objects](#scale-with-your-own-durable-objects). Each connection counts as one hosting request when it opens. On Preview, the access check covers the handshake: a page that has Preview access can connect, and a script sends the token from `scalev preview token` in the `X-Scalev-Preview-Access` header.
 
 ### Other rules
 
