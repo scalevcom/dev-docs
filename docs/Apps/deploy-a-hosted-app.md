@@ -11,6 +11,10 @@ Every project has two hosted environments. **Preview** is for testing and feedba
 
 The Apps dashboard is in Indonesian. This page shows each label as it appears, with its meaning in parentheses.
 
+## Check schedules before deployment
+
+[Managed jobs](/docs/schedule-background-jobs) start on deployment, including automatic Preview. Check `scalev.json` before pushing. Limit customer-facing work to Production. Running every five minutes on both environments uses 69,120 shared requests in 30 days and may block visitors. The **Schedule** tab shows projected usage, pause controls and seven days of history. Each run appears once in Monitoring and uses four hosting requests. Promotion and rollback restore the selected artifact's definitions.
+
 ## Preview and Production
 
 | | Preview | Production |

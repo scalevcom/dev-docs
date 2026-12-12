@@ -359,3 +359,6 @@ Ask the assistant to call `get_me` and check `connected_businesses[]`. If more t
 - [Authorization with OAuth](/docs/authorization-with-o-auth)
 - [Authentication with API key](/docs/authentication-with-api-key)
 - [Scalev API v3 introduction](/docs/introduction)
+
+
+For [scheduled jobs](/docs/schedule-background-jobs), discover `listHostedSchedules` and `listHostedScheduleRuns` with read permission. Use `updateHostedSchedule` or `runHostedSchedule` with deploy permission. Confirm the target environment and four-request cost before a manual run. Reuse its key on a lost response.

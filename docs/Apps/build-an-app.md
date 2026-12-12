@@ -77,6 +77,7 @@ Add a `scalev.json` file at the root of your project:
 | `assets` | The folder your build writes static files to. Defaults to `dist`. |
 | `worker` | Optional. The entry file for server-side code. Leave it out for a static app. See [What your server code can use](#what-your-server-code-can-use). |
 | `handler` | Optional, CLI 0.8.0 or later. `"app"`, the default, sends requests that aren't files to a Durable Object class named `App`. `"worker"` sends them to the worker file's default export. |
+| `schedules` | Optional with CLI 0.9.0+. [Schedule background jobs](/docs/schedule-background-jobs) with named Worker functions. New schedules start on deployment, including Preview by default. |
 | `durableObjects` | Optional, CLI 0.8.0 or later. Your own Durable Object classes, as binding names mapped to classes the worker file exports, such as `{ "ROOMS": "ChatRoom" }`. |
 | `compatibilityDate` | Optional. The Cloudflare Workers compatibility date. Defaults to `2026-05-23`. |
 
@@ -224,6 +225,7 @@ export default {
 - **Objects.** `env.ROOMS.getByName(name)` returns the object for that name, and creates it the first time. `idFromName`, `newUniqueId`, `idFromString`, and `get` work too. Inside an object, `this.ctx.id.name` is its name.
 - **Data.** Every object has its own SQLite database, holding up to 10 GB. Deploying, publishing, and rolling back keep it.
 - **Calls.** Call an object's methods directly, like `post` above, or forward the request with `fetch`. Objects can call each other the same way.
+- **Recurring tasks.** Use [managed schedules](/docs/schedule-background-jobs) for periodic work across the app. Each object keeps its own alarm for object-specific events.
 - **Alarms.** `this.ctx.storage.setAlarm(time)` runs the object's `alarm()` method later, for reminders, cleanup, and retries. Each object has one alarm, so keep the next time you need and set the alarm to the earliest one.
 - **WebSockets.** Answer the upgrade inside an object with `this.ctx.acceptWebSocket(socket)`, and handle `webSocketMessage(socket, message)` and `webSocketClose`. The object can sleep between messages without dropping its connections.
 - **Removing a class.** If you remove a class from `durableObjects`, its objects answer HTTP 410 and keep their data. Add the class back, or roll back to a build that has it, and the data returns. You can't rename or delete a class and its data yet.

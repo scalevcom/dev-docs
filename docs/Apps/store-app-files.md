@@ -182,3 +182,6 @@ cmp cover.png downloaded.png
 The Preview token lasts one hour. Within it, a request without the editor token gets HTTP 401 from your app. Try a PDF or CSV with its matching content type too. When you publish, Production starts with no attachment for the article, because its storage is separate. Upload one there with the Production URL and token.
 
 Locally, `scalev dev` in CLI 0.5.0 or later keeps files in a separate store under `.scalev/`. Hosted secrets aren't available locally, so this example returns 401 under `scalev dev`. Use hosted Preview for the authenticated steps.
+
+
+For periodic cleanup, use a [scheduled job](/docs/schedule-background-jobs) and the target environment’s `env.FILES`. Check the keys in Preview before removing any Production data.

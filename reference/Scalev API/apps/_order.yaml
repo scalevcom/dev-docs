@@ -24,6 +24,10 @@
 - releasehosteddeployment
 - gethosteddeployment
 - retryhosteddeployment
+- listhostedschedules
+- updatehostedschedule
+- listhostedscheduleruns
+- runhostedschedule
 - gethostedenvironmenthealth
 - gethostedenvironmentmetrics
 - gethostedenvironmentlogs
