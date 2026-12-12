@@ -233,7 +233,7 @@ if (!(await env.LIMITS.getByName(ip).take(20, 60_000))) {
 }
 ```
 
-Calls to your own Durable Objects don't count toward the 50 subrequests a request can make.
+Calls to your own Durable Objects, such as `env.LIMITS.getByName(ip).take(...)`, don't count toward the [250 subrequests per HTTP request](/docs/deploy-a-hosted-app#limits).
 
 ### Show who's online
 
