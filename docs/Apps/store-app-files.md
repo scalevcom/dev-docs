@@ -160,28 +160,25 @@ Never send `Cache-Control: public` for drafts, attachments, or anything that dep
    ```
 
 3. Deploy to Preview with `scalev deploy`, and note the Preview URL it prints.
-4. Preview asks for a password, so start a Preview session for `curl`. Set `APP_URL` to your Preview URL. When `read` waits, paste the password from **Bagikan Preview** (Share Preview) on the project page. It isn't shown or saved in your shell history.
+4. Preview is private, so get a Preview token for `curl`. `scalev preview token` uses your Scalev login (CLI 0.7.0 or later). Set `APP_URL` to your Preview URL.
 
 ```sh
 APP_URL=https://YOUR-PREVIEW-HOST
-read -rs PREVIEW_PASSWORD
-curl --silent --output /dev/null --cookie-jar preview.cookies \
-  --get --data-urlencode "preview_password=$PREVIEW_PASSWORD" "$APP_URL/"
+PREVIEW_TOKEN=$(scalev preview token)
 ```
 
-5. Upload a file and download it again in that session. Set `CMS_EDITOR_TOKEN` to the Preview token. The commands read the header from standard input, so the token stays out of your shell history.
+5. Upload a file and download it again. Set `CMS_EDITOR_TOKEN` to the Preview value of the editor token. The commands read the headers from standard input, so the tokens stay out of your shell history.
 
 ```sh
-printf 'Authorization: Bearer %s\n' "$CMS_EDITOR_TOKEN" |
-  curl --fail-with-body --cookie preview.cookies --header @- --header 'Content-Type: image/png' \
+printf 'Authorization: Bearer %s\nX-Scalev-Preview-Access: %s\n' "$CMS_EDITOR_TOKEN" "$PREVIEW_TOKEN" |
+  curl --fail-with-body --header @- --header 'Content-Type: image/png' \
     --upload-file cover.png "$APP_URL/api/articles/first-post/attachment"
 
-printf 'Authorization: Bearer %s\n' "$CMS_EDITOR_TOKEN" |
-  curl --fail --cookie preview.cookies --header @- --output downloaded.png "$APP_URL/api/articles/first-post/attachment"
+printf 'Authorization: Bearer %s\nX-Scalev-Preview-Access: %s\n' "$CMS_EDITOR_TOKEN" "$PREVIEW_TOKEN" |
+  curl --fail --header @- --output downloaded.png "$APP_URL/api/articles/first-post/attachment"
 cmp cover.png downloaded.png
-rm preview.cookies
 ```
 
-The session lasts one hour. Within it, a request without the editor token gets HTTP 401 from your app. Try a PDF or CSV with its matching content type too. When you publish, Production starts with no attachment for the article, because its storage is separate. Upload one there with the Production URL and token.
+The Preview token lasts one hour. Within it, a request without the editor token gets HTTP 401 from your app. Try a PDF or CSV with its matching content type too. When you publish, Production starts with no attachment for the article, because its storage is separate. Upload one there with the Production URL and token.
 
 Locally, `scalev dev` in CLI 0.5.0 or later keeps files in a separate store under `.scalev/`. Hosted secrets aren't available locally, so this example returns 401 under `scalev dev`. Use hosted Preview for the authenticated steps.

@@ -16,7 +16,7 @@ The Apps dashboard is in Indonesian. This page shows each label as it appears, w
 | | Preview | Production |
 | --- | --- | --- |
 | Address | `https://preview-PROJECT_ID.scalev.app` | `https://NAME.scalev.app`, your own domain, or both |
-| Who can open it | Anyone with the link and the Preview password. Your app can also require sign-in. | Your customers |
+| Who can open it | Members with **Apps Deploy**, and anyone you share the Preview link or access code with. Your app can also require sign-in. | Your customers |
 | When it changes | When you deploy a version to Preview, or on every commit with automatic Preview | Only when you publish a Preview build |
 
 Each environment has its own SQLite data, uploaded files, and secret values. Publishing copies code, not data: Production keeps its own data when you publish a new build.
@@ -25,18 +25,37 @@ While a deployment is in progress, that environment answers HTTP 503 with "Appli
 
 ## Share a Preview
 
-Preview asks for a password before it loads. To share it, open the project in **Apps** and choose **Bagikan Preview** (Share Preview) in the **Preview** card. Then send one of these:
+Preview is private. Members with the **Apps Deploy** permission open it with **Buka Preview** (Open Preview) on the project page or the Preview link in Apps AI, without typing anything.
 
-- **Link dengan password** (Link with password), which opens Preview without the prompt.
-- The Preview URL, with the **Password** sent separately.
+To let someone else in, open the project in **Apps** and choose **Bagikan Preview** (Share Preview) in the **Preview** card. Then send one of these:
 
-Viewing or resetting the password needs the **Apps Deploy** permission. Members who have it skip the prompt when they choose **Buka Preview** (Open Preview) on the project page or the Preview link in Apps AI. The CLI prints the Preview URL. Get the password from the dashboard.
+- **Link Preview** (Preview link), which opens Preview right away.
+- The Preview URL, with the **Kode akses** (access code) sent separately.
 
-A share link carries the password in the `preview_password` query parameter, for example `https://preview-PROJECT_ID.scalev.app/catalog?preview_password=PASSWORD`. Scalev removes the parameter before loading the app. Treat the link like the password itself: anyone who has it can open Preview until you reset the password.
+Viewing or resetting the access code needs the **Apps Deploy** permission.
 
-Each browser gets one hour of access from the moment the password is entered. Refreshing the page or opening another tab keeps the original expiry. After the hour, the next page load asks for the password again, and requests from a page that's already open, such as `fetch` calls, get HTTP 401. Webhooks and other requests from outside servers can't reach Preview. See [Preview only](/docs/build-an-app#preview-only).
+A share link carries the access code in the `preview_code` query parameter, for example `https://preview-PROJECT_ID.scalev.app/catalog?preview_code=CODE`. Scalev removes the parameter before loading the app. Treat the link like the code itself: anyone who has it can open Preview until you reset the code.
 
-To revoke access, choose **Ganti password** (Reset password) in the same dialog. Old links and passwords stop working at once, and anyone using Preview has to enter the new password. Deploying another build keeps the current password.
+Each browser gets one hour of access from the moment it gets in. Refreshing the page or opening another tab keeps the original expiry. After the hour, the next page load asks for access again, and requests from a page that's already open, such as `fetch` calls, get HTTP 401. Webhooks and other requests from outside servers can't reach Preview. See [Preview only](/docs/build-an-app#preview-only).
+
+To revoke access, choose **Ganti kode akses** (Reset access code) in the same dialog. Old links, codes, and CLI tokens stop working at once, and anyone using Preview has to get in again. Deploying another build keeps the current access code.
+
+### Open Preview from the CLI
+
+Coding agents, scripts, and test runners open Preview with CLI 0.7.0 or later. The CLI uses your Scalev login, or a `SCALEV_API_KEY` with `hosted_app:deploy`, so it never needs the access code. Run these in the linked project folder:
+
+| Command | What it does |
+| --- | --- |
+| `scalev preview open [PATH]` | Opens Preview in your browser with a link that works once, within 5 minutes. With `--json`, it prints `login_url` instead of opening a browser. |
+| `scalev preview fetch PATH` | Calls Preview and prints the response body. The HTTP status goes to standard error. Add `--method`, `--data '…'` or `--data @FILE`, `--header "Name: value"`, `--include`, `--fail`, or `--json`. |
+| `scalev preview token` | Prints a token that opens Preview for one hour when sent in the `X-Scalev-Preview-Access` header. Add `--json` for the URL, header name, and expiry. |
+
+```sh
+scalev preview fetch /api/items --fail
+curl --fail -H "X-Scalev-Preview-Access: $(scalev preview token)" "https://preview-PROJECT_ID.scalev.app/api/items"
+```
+
+A browser test runner such as Playwright can open the `login_url` from `scalev preview open / --json` and then browse normally. Send the token header only to the Preview address. Don't set it as a page-wide browser header, because the browser would send it to every other site the page loads.
 
 ## Deploy to Preview
 
@@ -44,7 +63,7 @@ You can deploy to Preview from the dashboard, from Apps AI, or with the CLI. Eac
 
 - **Latest source.** On the project page or in Apps AI, choose **Buat Preview** (Create Preview) the first time, then **Perbarui Preview** (Update Preview).
 - **Any version.** Open **Riwayat** (History) → **Versi** (Versions). The list shows every commit on the default branch and every CLI upload, newest first, with its build number or **Belum di-deploy** (Never deployed). Choose **Deploy ke Preview** (Deploy to Preview) next to the version you want. Choose **Tampilkan versi sebelumnya** (Show earlier versions) to see older ones.
-- **From your computer.** In a linked project directory, run `scalev deploy`. The CLI builds on your computer, uploads the result, and prints the Preview URL. Add `--json` to get `preview_url` and `deployment_id` in the output. `scalev preview` prints the Preview URL without deploying.
+- **From your computer.** In a linked project directory, run `scalev deploy`. The CLI builds on your computer, uploads the result, and prints the Preview URL. Add `--json` to get `preview_url` and `deployment_id` in the output. `scalev preview` prints the Preview URL without deploying. To open or call Preview, see [Open Preview from the CLI](#open-preview-from-the-cli).
 
 Builds from the CLI show up in **Versi** as **Upload dari CLI** (Upload from the CLI).
 
@@ -108,6 +127,8 @@ scalev deploy --publish --idempotency-key "$GITHUB_SHA" --json
 
 Pin the CLI version you tested. If a run is interrupted, run the same command again in the same working directory with the same key. The CLI resumes the operation instead of starting a new one.
 
+To test Preview from CI before you publish, use the same key with `scalev preview fetch` or `scalev preview token`. See [Open Preview from the CLI](#open-preview-from-the-cli).
+
 If you connect a GitHub repository to the project, Scalev doesn't allow a workflow that deploys on every push. Use [automatic Preview](#deploy-to-preview-automatically) instead, or run the workflow manually with `workflow_dispatch`.
 
 ## Choose the Production addresses
@@ -162,7 +183,7 @@ Grant Apps permissions in your business's role settings. For example, someone wh
 | **Apps Read** | Open a project: details, Preview status, versions, history, health, metrics, and Git details | `hosted_app:read` |
 | **Apps Create** | Create projects | `hosted_app:create` |
 | **Apps Update** | Rename a project, edit with Apps AI, clone and push with Git, and upload files to Preview | `hosted_app:update` |
-| **Apps Deploy** | Deploy, publish, roll back, take Production offline, retry, copy files to Production, turn on automatic Preview, view and reset the Preview password, and manage domains | `hosted_app:deploy` |
+| **Apps Deploy** | Deploy, publish, roll back, take Production offline, retry, copy files to Production, turn on automatic Preview, open Preview and view or reset its access code, and manage domains | `hosted_app:deploy` |
 | **Apps Delete** | Archive projects | `hosted_app:delete` |
 | **Apps Logs Read** | Read server logs and use **Live** | `hosted_app:logs:read` |
 | **Apps Secrets Read** | See secret names and status | `hosted_app:secrets:read` |
@@ -192,7 +213,7 @@ When a business uses up its hosting requests, its apps answer HTTP 429 until the
 
 Apps needs a Basic, Pro, or Ultimate plan. If your business moves to Free or Lite, Apps becomes read-only:
 
-- Every published app is taken out of Production. Preview keeps serving its last build, and members with **Apps Deploy** can still view and reset its password.
+- Every published app is taken out of Production. Preview keeps serving its last build, and members with **Apps Deploy** can still open it and view or reset its access code.
 - Builds that were waiting fail, and automatic Preview stops.
 - You can still open projects and read logs, metrics, and secret names. You can also take Production offline, archive projects, delete secrets, remove domains, and disconnect GitHub.
 

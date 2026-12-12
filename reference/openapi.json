@@ -2008,6 +2008,109 @@
         }
       }
     },
+    "/v3/hosted-apps/{id}/preview-access": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "post": {
+        "operationId": "createHostedPreviewAccess",
+        "tags": [
+          "Apps"
+        ],
+        "summary": "Open a private Preview",
+        "description": "Preview is private. This endpoint returns two ways into this project's Preview, so a coding agent, script or CI job can open it without the project's access code:\n\n- `token` opens Preview for one hour when sent in the request header named by `header`, `X-Scalev-Preview-Access`. Scalev removes the header before your app runs.\n- `login_url` opens Preview once in a browser, within 5 minutes, and gives that browser one hour of access.\n\nResetting the access code on the project page revokes both. `scalev preview open`, `scalev preview fetch` and `scalev preview token` call this endpoint for you. There's no plan check, because Preview keeps serving its last build after a downgrade.\n",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "apiKeyAuth": []
+          },
+          {
+            "scalevOAuth": [
+              "hosted_app:deploy"
+            ]
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Preview access. Keep the token and link private.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "private, no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "url",
+                    "header",
+                    "token",
+                    "expires_at",
+                    "login_url",
+                    "login_expires_at"
+                  ],
+                  "properties": {
+                    "url": {
+                      "type": "string",
+                      "format": "uri",
+                      "description": "The Preview address."
+                    },
+                    "header": {
+                      "type": "string",
+                      "enum": [
+                        "X-Scalev-Preview-Access"
+                      ]
+                    },
+                    "token": {
+                      "type": "string",
+                      "description": "Send it only to the Preview address."
+                    },
+                    "expires_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "login_url": {
+                      "type": "string",
+                      "format": "uri",
+                      "description": "Works once."
+                    },
+                    "login_expires_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Owner access, Apps pilot or required scope missing"
+          },
+          "404": {
+            "description": "Project unavailable or archived"
+          },
+          "503": {
+            "description": "`ai_builder_runtime_unavailable`: Preview access could not be issued. Retry later."
+          }
+        }
+      }
+    },
     "/v3/hosted-apps/{id}/versions": {
       "get": {
         "tags": [
