@@ -57,6 +57,8 @@ scalev dev
 - `scalev link` connects the folder to your project. To create a new project from the folder instead, run `scalev link --name "Editorial CMS"`.
 - `scalev dev` runs the app on your computer, by default at `http://localhost:8792`.
 
+For a step-by-step example, [build a CRUD app](/docs/build-a-crud-app) with the SQLite template. You'll add a browser form and four API routes to create, read, update, and delete tasks.
+
 ### Use an existing codebase
 
 Add a `scalev.json` file at the root of your project:
