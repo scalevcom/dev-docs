@@ -31,7 +31,7 @@ Every project moves a change through three stages, so you can test it before cus
 | Stage | Who can open it | When it changes |
 | --- | --- | --- |
 | Draft | Members of your business, in Apps AI | With every Apps AI request or pushed commit |
-| Preview | Anyone you share the Preview link and password with | When you deploy a version to Preview, or on every commit if you turn on automatic Preview |
+| Preview | People you give access to: members with **Apps Deploy**, and anyone you share the Preview link or access code with | When you deploy a version to Preview, or on every commit if you turn on automatic Preview |
 | Production | Your customers, at a Scalev address or your own domain | Only when you publish a Preview build |
 
 While customers use Production, you can keep working on your next change in Preview. If a release has a problem, roll Production back to an earlier build.

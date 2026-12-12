@@ -28,7 +28,7 @@ On the project page, choose **Buka Apps AI** (Open Apps AI). Describe what you w
 - Apps AI uses Volt. The project page lists each request's usage under **Penggunaan AI dan Volt** (AI and Volt usage). Hosting doesn't use Volt.
 - The draft runs apart from Preview and Production. It can't read secrets, and it can read uploaded files but not write them.
 
-When you want someone else to try the draft, deploy it to Preview and share its link and password. See [Share a Preview](/docs/deploy-a-hosted-app#share-a-preview).
+When you want someone else to try the draft, deploy it to Preview and share it with **Bagikan Preview** (Share Preview). See [Share a Preview](/docs/deploy-a-hosted-app#share-a-preview).
 
 ## Build on your computer
 
@@ -164,7 +164,7 @@ Each request can use up to 50 ms of CPU time and make up to 50 subrequests, such
 
 ## How Scalev serves requests
 
-Scalev serves each app on its own hostname. Before a request reaches your code, and before a response reaches the browser, Scalev changes a few things. These rules apply on Preview and Production, and on every hostname the app uses. Preview also asks for a password, which adds a few rules of its own. See [Preview only](#preview-only).
+Scalev serves each app on its own hostname. Before a request reaches your code, and before a response reaches the browser, Scalev changes a few things. These rules apply on Preview and Production, and on every hostname the app uses. Preview is also private, which adds a few rules of its own. See [Preview only](#preview-only).
 
 ### Visitor IP and location
 
@@ -236,15 +236,16 @@ Scalev removes these headers from your app's responses: `Clear-Site-Data`, `Stri
 
 ### Preview only
 
-Preview asks for the project's password before a request reaches your code. This covers every request, including files and API calls.
+Preview is private. Scalev checks access before a request reaches your code. This covers every request, including files and API calls.
 
-- **Requests without a session never reach your code.** They get the password page with HTTP 401. Webhooks and other requests from outside servers can't reach Preview, so point them at Production.
-- **A session lasts one hour.** After that, `fetch` calls from a page that's already open get HTTP 401 and the password page instead of your response. Reloading the page shows the password prompt.
-- **Scalev's session cookie stays out of your code.** Your code receives only the cookies it set.
-- **`preview_password` is reserved.** Scalev removes this query parameter before your code runs, so don't use a parameter with that name.
+- **Requests without access never reach your code.** They get HTTP 401 with an `X-Scalev-Preview: locked` header and Scalev's access page, so that 401 doesn't mean your app is broken. Webhooks and other requests from outside servers can't reach Preview, so point them at Production.
+- **Coding agents and scripts use the CLI.** `scalev preview open` opens Preview in a browser, and `scalev preview fetch PATH` calls it. Both use your Scalev login, so nobody types an access code. See [Open Preview from the CLI](/docs/deploy-a-hosted-app#open-preview-from-the-cli).
+- **Browser access lasts one hour.** After that, `fetch` calls from a page that's already open get HTTP 401 and the access page instead of your response. Reloading the page asks for access again.
+- **Scalev's access cookie and header stay out of your code.** Your code receives only the cookies it set, and never the `X-Scalev-Preview-Access` header.
+- **`preview_code` is reserved.** Scalev removes this query parameter before your code runs, so don't use a parameter with that name.
 - **No caching.** Every Preview response gets `Cache-Control: private, no-store`.
 
 ### Other rules
 
 - **Service workers** are blocked. Registering one fails, so offline-capable PWAs don't work.
-- **Reserved paths.** Scalev uses `/.scalev/ready` to check that a deployment is ready, and `/.scalev/preview-unlock` for the Preview password form. Don't use these paths in your app.
+- **Reserved paths.** Scalev uses `/.scalev/ready` to check that a deployment is ready, and `/.scalev/preview-unlock` for Preview access. Don't use these paths in your app.
