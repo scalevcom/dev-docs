@@ -26,7 +26,7 @@ In practice, the flow looks like this:
 7. Your backend uses the access token to call Scalev `/v3` APIs, selecting one business for each business-scoped request when needed
 8. Your backend refreshes, introspects, or revokes tokens as needed
 
-> Nexus serves the authorization page as HTML on the auth host. Clients discover its URL in the API issuer’s metadata.
+> Use the `authorization_endpoint` URL from the Scalev API issuer metadata to open the hosted consent page.
 
 ## URLs
 
@@ -172,7 +172,7 @@ On the Scalev authorize page, the merchant can review and approve:
 
 The merchant can select multiple businesses in one OAuth approval when their membership in each business allows app authorization. Scalev records access separately for each selected business. The same approved scopes, webhook settings, and billing-tag approvals apply to every selected business in the current flow.
 
-Nexus completes consent and returns the merchant to your registered `redirect_uri`.
+After the merchant approves or denies access, Scalev redirects them to your registered `redirect_uri`.
 
 ## Step 4: Receive the Authorization Code
 
