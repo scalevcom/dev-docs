@@ -39,7 +39,7 @@ Do not use `https://auth.scalev.com/oauth/authorize` as the MCP connector URL. T
 Scalev MCP exposes 25 tools:
 
 - `get_me`: shows the connected user, OAuth app, businesses, and permission context.
-- `get_docs`: reads Scalev Developers documentation bundled into MCP from public English guides in the current developer documentation when the assistant cannot browse `docs.scalev.dev`. This is a local read-only lookup that does not call the Scalev API or change business data.
+- `get_docs`: reads Scalev Developers documentation bundled into MCP from public English guides in the current developer documentation when the assistant cannot browse `dev.scalev.com`. This is a local read-only lookup that does not call the Scalev API or change business data.
 - `search`: finds business-authenticated Scalev API v3 endpoints that the assistant can ask to use.
 - `get`: reads one GET endpoint returned by `search`.
 - `execute_safe`: runs one non-destructive non-GET endpoint returned by `search`, such as create, update, validation, or status-change actions.
