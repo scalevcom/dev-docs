@@ -1,6 +1,6 @@
 # Scalev developer documentation
 
-This repository is the Git source for [docs.scalev.dev](https://docs.scalev.dev), published through ReadMe Bi-Directional Sync.
+This repository is the Git source for [dev.scalev.com](https://dev.scalev.com), published through ReadMe Bi-Directional Sync.
 
 ## Structure
 
