@@ -39,7 +39,7 @@ The handler receives events only for the project and environment that sent the e
 
 ## Send from your own server
 
-When email is enabled for your business, use a restricted API key with the `email:send` scope. Direct API requests belong to the business and require no project ID. Use `scalev email logs` or `GET /v3/emails` for those messages. The Email tab in Apps shows only the selected project’s messages. This example simulates delivery.
+Your business must have **Apps** enabled to use the email API. Use a restricted API key with the `email:send` scope. Direct API requests belong to the business and require no project ID. Use `scalev email logs` or `GET /v3/emails` for those messages. The Email tab in Apps shows only the selected project’s messages. This example simulates delivery.
 
 ```sh
 curl --fail-with-body https://api.scalev.com/v3/emails \
