@@ -1,0 +1,10 @@
+- sendemail
+- listemails
+- sendemailbatch
+- getemail
+- cancelemail
+- listemailevents
+- listemailidentities
+- createemailidentity
+- getemailidentity
+- verifyemailidentity
