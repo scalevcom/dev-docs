@@ -20,7 +20,7 @@
       "name": "Transactional Email",
       "description": "Transactional email and shared Mailev sender identities require Apps to be enabled for your business.",
       "externalDocs": {
-        "url": "https://docs.scalev.dev/docs/send-transactional-email",
+        "url": "https://dev.scalev.com/docs/send-transactional-email",
         "description": "Send, simulate and track transactional email."
       }
     },
