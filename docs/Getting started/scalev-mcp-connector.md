@@ -30,16 +30,16 @@ When you connect an assistant, Scalev opens an OAuth approval flow. You sign in,
 
 After approval, the assistant calls the Scalev MCP connector. The connector forwards the OAuth token to Scalev API v3. Scalev validates the token, resolves the user and the selected business for each business API request, checks scopes, and runs the requested API action.
 
-You only need to enter the MCP connector URL. The assistant discovers the Scalev OAuth issuer at `https://api.scalev.com/v3/oauth`, then reads its metadata and opens the approval page at `https://app.scalev.com/oauth/authorize`.
+You only need to enter the MCP connector URL. The assistant discovers the Scalev OAuth issuer at `https://api.scalev.com/v3/oauth`, then reads its metadata and opens the approval page at `https://auth.scalev.com/oauth/authorize`.
 
-Do not use `https://app.scalev.com/oauth/authorize` as the MCP connector URL. That URL is the browser approval page used during OAuth.
+Do not use `https://auth.scalev.com/oauth/authorize` as the MCP connector URL. That URL is the browser approval page used during OAuth.
 
 ## Available tools
 
 Scalev MCP exposes 25 tools:
 
 - `get_me`: shows the connected user, OAuth app, businesses, and permission context.
-- `get_docs`: reads Scalev Developers documentation bundled into MCP from public English guides in the current developer documentation when the assistant cannot browse `docs.scalev.dev`. This is a local read-only lookup that does not call the Scalev API or change business data.
+- `get_docs`: reads Scalev Developers documentation bundled into MCP from public English guides in the current developer documentation when the assistant cannot browse `dev.scalev.com`. This is a local read-only lookup that does not call the Scalev API or change business data.
 - `search`: finds business-authenticated Scalev API v3 endpoints that the assistant can ask to use.
 - `get`: reads one GET endpoint returned by `search`.
 - `execute_safe`: runs one non-destructive non-GET endpoint returned by `search`, such as create, update, validation, or status-change actions.

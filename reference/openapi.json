@@ -29,7 +29,7 @@
       "description": "Projects, deployments, releases, monitoring and server-side secrets for hosted Preview and Production.",
       "externalDocs": {
         "description": "Deploy and manage an app",
-        "url": "https://docs.scalev.dev/docs/deploy-a-hosted-app"
+        "url": "https://dev.scalev.com/docs/deploy-a-hosted-app"
       }
     },
     {
@@ -37,7 +37,7 @@
       "description": "Checkout capture, recovery prefill and authenticated merchant access to contactable checkout intents.",
       "externalDocs": {
         "description": "Capture and recover unfinished checkouts.",
-        "url": "https://docs.scalev.dev/docs/checkout-intents"
+        "url": "https://dev.scalev.com/docs/checkout-intents"
       }
     },
     {
@@ -49,7 +49,7 @@
       "description": "Subscriptions that customers hold on a business's recurring products. Read them and cancel or resume them from your own backend. This is not the business's own Scalev plan.",
       "externalDocs": {
         "description": "How subscriptions work.",
-        "url": "https://docs.scalev.dev/docs/subscriptions-overview"
+        "url": "https://dev.scalev.com/docs/subscriptions-overview"
       }
     },
     {
@@ -81,7 +81,7 @@
       "description": "Authenticated business landing page endpoints. The documented payloads focus on HTML Mode pages.",
       "externalDocs": {
         "description": "Read the Landing Pages API guide before creating or publishing HTML Mode pages.",
-        "url": "https://docs.scalev.dev/docs/landing-pages-api"
+        "url": "https://dev.scalev.com/docs/landing-pages-api"
       }
     },
     {
@@ -89,7 +89,7 @@
       "description": "Business-scoped traffic, attribution, audience, engagement, journey and linked-order reporting. All reporting and scope selectors require web_analytics:read and share a 600-request/hour machine-credential limit.",
       "externalDocs": {
         "description": "Read the Web Analytics guide.",
-        "url": "https://docs.scalev.dev/docs/web-analytics"
+        "url": "https://dev.scalev.com/docs/web-analytics"
       }
     },
     {
@@ -97,7 +97,7 @@
       "description": "Business-wide country-based consent configuration and optimistic revision updates.",
       "externalDocs": {
         "description": "Configure consent requirements by country.",
-        "url": "https://docs.scalev.dev/docs/customer-privacy-settings"
+        "url": "https://dev.scalev.com/docs/customer-privacy-settings"
       }
     },
     {
@@ -21031,7 +21031,7 @@
         "description": "The path store unique ID and Storefront API key define the capture scope. Use a stable form_widget_id chosen by your storefront. Requires a reCAPTCHA token for action checkout_intent_start. Repeating client_session_id resumes the unfinished attempt without replacing saved snapshots; PATCH with last_sequence + 1 to save new input. A completed session returns 409; create a new client_session_id after checkout succeeds. A valid optional cip_ prefill token resumes its matching unfinished attempt; invalid or mismatched prefill tokens fall back to the client session. Capture failures must not block checkout.",
         "externalDocs": {
           "description": "Capture and recover unfinished checkouts.",
-          "url": "https://docs.scalev.dev/docs/checkout-intents"
+          "url": "https://dev.scalev.com/docs/checkout-intents"
         },
         "requestBody": {
           "required": true,
@@ -21230,7 +21230,7 @@
         "description": "Use the published MainForm widget ID, or html-mode-main-form for a published HTML Mode page with checkout form context. The page public API key must match the path page. Requires a reCAPTCHA token for action checkout_intent_start. Repeating client_session_id resumes the unfinished attempt without replacing saved snapshots; PATCH with last_sequence + 1 to save new input. A completed session returns 409; create a new client_session_id after checkout succeeds. A valid optional cip_ prefill token resumes its matching unfinished attempt; invalid or mismatched prefill tokens fall back to the client session. Capture failures must not block checkout.",
         "externalDocs": {
           "description": "Capture and recover unfinished checkouts.",
-          "url": "https://docs.scalev.dev/docs/checkout-intents"
+          "url": "https://dev.scalev.com/docs/checkout-intents"
         },
         "requestBody": {
           "required": true,
@@ -21488,7 +21488,7 @@
         "description": "Requires the `checkout_intent:list` scope. Returns only intents with a valid normalized email or phone for the selected business. Use status=abandoned for recovery work. Active means activity within 15 minutes; abandoned means unfinished and idle at least 15 minutes; completed means an order was created. Resumed intents can become active again. Uses cursor pagination ordered by the selected timestamp and intent ID.",
         "externalDocs": {
           "description": "Capture and recover unfinished checkouts.",
-          "url": "https://docs.scalev.dev/docs/checkout-intents"
+          "url": "https://dev.scalev.com/docs/checkout-intents"
         },
         "security": [
           {
@@ -21694,7 +21694,7 @@
         "description": "Requires the `checkout_intent:read` scope. Returns a contactable intent belonging to the selected business, including captured fields, item snapshots, safe attribution and a recovery URL when available. recovery_url and recovery_url_expires_at are null for completed intents or a missing or untrusted source URL. Recovery URLs are customer capabilities; protect them as customer data.",
         "externalDocs": {
           "description": "Capture and recover unfinished checkouts.",
-          "url": "https://docs.scalev.dev/docs/checkout-intents"
+          "url": "https://dev.scalev.com/docs/checkout-intents"
         },
         "security": [
           {
@@ -21781,7 +21781,7 @@
         "description": "Requires the `checkout_intent:follow_up` scope. Queues one personalized email for a contactable intent with a captured customer email. Active, abandoned, and completed intents are accepted. Returns after enqueueing, before delivery. Repeated requests return 409 after an email was already queued. The store email identity and configured Reply-To rules apply.",
         "externalDocs": {
           "description": "Capture and recover unfinished checkouts.",
-          "url": "https://docs.scalev.dev/docs/checkout-intents"
+          "url": "https://dev.scalev.com/docs/checkout-intents"
         },
         "security": [
           {
@@ -23434,7 +23434,7 @@
         "description": "Requires the `order:list` scope. Lists the subscriptions that customers hold on the selected business's recurring products, newest first. These are the business's own customers' subscriptions, not the business's Scalev plan. Each row carries the customer, the store and the subscribed items with their variant; match subscription_items[].variant.unique_id to a plan in your own system. A filter takes one value or several separated by commas, and filters combine with AND. Uses cursor pagination ordered by subscription ID.",
         "externalDocs": {
           "description": "How subscriptions work.",
-          "url": "https://docs.scalev.dev/docs/subscriptions-overview"
+          "url": "https://dev.scalev.com/docs/subscriptions-overview"
         },
         "security": [
           {
@@ -23584,7 +23584,7 @@
         "description": "Requires the `order:read` scope. Returns one subscription of the selected business with its items, its five most recent completed or confirmed actions, and the latest renewal order with its due date when one exists. Read it after a webhook event when you need the current state rather than the state at the time of the event.",
         "externalDocs": {
           "description": "How subscriptions work.",
-          "url": "https://docs.scalev.dev/docs/subscriptions-overview"
+          "url": "https://dev.scalev.com/docs/subscriptions-overview"
         },
         "security": [
           {
@@ -23671,7 +23671,7 @@
         "description": "Requires the `order:update` scope. Schedules an active subscription to stop when the period the customer has already bought ends. The status stays active until then, is_cancel_at_period_end becomes true and canceled_at holds the time the subscription stops. An unpaid renewal order is canceled and no new one is created. The subscription.canceled webhook event is sent when the subscription actually stops, not when this request succeeds. Use the resume operation to undo the request before that time. Takes no request body.",
         "externalDocs": {
           "description": "How subscriptions work.",
-          "url": "https://docs.scalev.dev/docs/subscriptions-overview"
+          "url": "https://dev.scalev.com/docs/subscriptions-overview"
         },
         "security": [
           {
@@ -23772,7 +23772,7 @@
         "description": "Requires the `order:update` scope. Undoes a cancellation that has not taken effect yet. The subscription must be active with is_cancel_at_period_end true. Both is_cancel_at_period_end and canceled_at are cleared, and the subscription renews as usual again. A subscription that has already stopped or expired cannot be resumed; the customer has to subscribe again. Takes no request body.",
         "externalDocs": {
           "description": "How subscriptions work.",
-          "url": "https://docs.scalev.dev/docs/subscriptions-overview"
+          "url": "https://dev.scalev.com/docs/subscriptions-overview"
         },
         "security": [
           {
@@ -33459,7 +33459,7 @@
           "authorization_endpoint": {
             "type": "string",
             "format": "uri",
-            "example": "https://app.scalev.com/oauth/authorize"
+            "example": "https://auth.scalev.com/oauth/authorize"
           },
           "token_endpoint": {
             "type": "string",
