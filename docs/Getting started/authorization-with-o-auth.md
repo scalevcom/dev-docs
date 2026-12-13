@@ -12,7 +12,7 @@ Scalev uses OAuth 2.0 Authorization Code with PKCE.
 
 The flow is split across two surfaces:
 
-- the merchant-facing authorization step starts on the Scalev frontend authorize page
+- merchants sign in and review permissions on the Scalev auth host
 - the token, introspection, revocation, and installation endpoints live on the `/v3/oauth/*` API surface
 
 In practice, the flow looks like this:
@@ -26,14 +26,14 @@ In practice, the flow looks like this:
 7. Your backend uses the access token to call Scalev `/v3` APIs, selecting one business for each business-scoped request when needed
 8. Your backend refreshes, introspects, or revokes tokens as needed
 
-> The authorize page is a frontend route, not a machine API endpoint. It is intentionally separate from the `/v3` API contract.
+> Nexus serves the authorization page as HTML on the auth host. Clients discover its URL in the API issuer’s metadata.
 
 ## URLs
 
-### Frontend Authorization URL
+### Browser Authorization URL
 
 ```text
-https://app.scalev.com/oauth/authorize
+https://auth.scalev.com/oauth/authorize
 ```
 
 ### API Base URL
@@ -122,7 +122,7 @@ Store the `code_verifier` securely. You will need it during token exchange.
 Redirect the merchant's browser to:
 
 ```text
-https://app.scalev.com/oauth/authorize?client_id=YOUR_CLIENT_ID&redirect_uri=YOUR_REDIRECT_URI&response_type=code&state=RANDOM_STATE_STRING&code_challenge=CODE_CHALLENGE&code_challenge_method=S256
+https://auth.scalev.com/oauth/authorize?client_id=YOUR_CLIENT_ID&redirect_uri=YOUR_REDIRECT_URI&response_type=code&state=RANDOM_STATE_STRING&code_challenge=CODE_CHALLENGE&code_challenge_method=S256
 ```
 
 Required query parameters:
@@ -140,7 +140,7 @@ Current behavior:
 
 - PKCE is required
 - only `S256` is accepted
-- the authorize entrypoint is the frontend URL, not the `/v3` API
+- open the browser URL from the `authorization_endpoint` metadata field
 - if the merchant is not signed in, Scalev will take them through login and then return them to the authorize page with the same OAuth query parameters
 
 ## Optional: Fetch Public App Metadata Before Redirect
@@ -172,7 +172,7 @@ On the Scalev authorize page, the merchant can review and approve:
 
 The merchant can select multiple businesses in one OAuth approval when their membership in each business allows app authorization. Scalev records access separately for each selected business. The same approved scopes, webhook settings, and billing-tag approvals apply to every selected business in the current flow.
 
-The frontend then completes the consent flow and redirects the merchant back to your configured `redirect_uri`.
+Nexus completes consent and returns the merchant to your registered `redirect_uri`.
 
 ## Step 4: Receive the Authorization Code
 
@@ -456,7 +456,7 @@ Important notes:
 
 ## Best Practices
 
-1. Redirect merchants to the frontend authorize page, not to a backend `/v2` API endpoint.
+1. Direct the merchant’s browser to the authorization endpoint in the issuer metadata.
 2. Generate a new PKCE verifier and challenge for every install attempt.
 3. Validate `state` on every callback.
 4. Keep `client_secret`, access tokens, and refresh tokens on the server only.
