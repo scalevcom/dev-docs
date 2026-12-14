@@ -44,7 +44,7 @@ Secrets belong to the environment, not to a build:
 
 - Publishing and rolling back keep the environment's current values.
 - Unpublishing keeps them.
-- Archiving the project deletes them.
+- Moving a project to Sampah keeps both values during the 24-hour recovery window. Permanent deletion removes them.
 
 ## Rotate a secret
 

@@ -100,6 +100,6 @@ Use `--json` for scripts. Reuse the same idempotency key for a lost manual respo
 ## Troubleshoot a run
 
 - **Missing or paused**. Check the selected environment and artifact. Publishing and rolling back use the chosen build. Pauses survive a redeploy by name. Removing a job stops it. Recent history remains available by name via the API or CLI. A failed deployment keeps the previous release.
-- **Skipped**. An overlapping or missed job is skipped. Check eligibility, monthly allowance and deployment state. Taking Production offline stops Production jobs. Archiving stops both environments. After a plan downgrade you can still read history and pause jobs.
+- **Skipped**. An overlapping or missed job is skipped. Check eligibility, monthly allowance and deployment state. Taking Production offline stops Production jobs. Moving a project to Sampah stops both environments. After a plan downgrade you can still read history and pause jobs.
 - **Failed or timed out**. Check the last seven days in the **Schedule** tab. Follow **Log server** with `hosted_app:logs:read`. Verify the correct environment's secrets. Limit each execution to 50 ms CPU, 50 subrequests and 60 seconds elapsed.
 - **Uncertain**. Verify any external effects before another manual run. Scalev never automatically retries the handler or replays a backlog. The next occurrence follows the cron expression.

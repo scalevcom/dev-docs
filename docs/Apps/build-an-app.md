@@ -16,7 +16,7 @@ The Apps dashboard is in Indonesian. This page shows each label as it appears, w
 1. Open **Apps** and choose **Buat project** (Create project).
 2. Enter a **Nama project** (Project name) and create the project.
 
-Each business can have up to three projects that aren't archived. Archive one to free a slot.
+Each business can have up to three active projects. [Move a project to Sampah](/docs/deploy-a-hosted-app#delete-or-restore-a-project) to free a slot. You have 24 hours to restore it.
 
 The project's Production address comes from its name when you create it. For example, "Print Quote" becomes `print-quote.scalev.app`. Renaming the project later doesn't change the address.
 
