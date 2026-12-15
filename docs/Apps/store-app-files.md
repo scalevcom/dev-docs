@@ -7,6 +7,8 @@ metadata:
   robots: index
 ---
 
+Each project includes 1 GB of file storage across Preview and Production. The files stay separate, so copying a file to Production uses storage in both environments. Scalev charges Volt for the daily share of excess storage. See [Apps hosting and Volt](/docs/apps-hosting-billing).
+
 A logo can live in two different places. If you ship it with your app, put it in the static asset directory. If a merchant uploads a new logo through your settings screen, write it to file storage so the change takes effect immediately.
 
 | What you're storing | Where it goes | When it changes |

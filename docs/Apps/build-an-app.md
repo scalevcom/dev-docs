@@ -16,7 +16,7 @@ The Apps dashboard is in Indonesian. This page shows each label as it appears, w
 1. Open **Apps** and choose **Buat project** (Create project).
 2. Enter a **Nama project** (Project name) and create the project.
 
-Each business can have up to three projects that aren't archived. Archive one to free a slot.
+Check **Apps** for your business’s active project limit. Each project gets its own [hosting allowances](/docs/apps-hosting-billing).
 
 The project's Production address comes from its name when you create it. For example, "Print Quote" becomes `print-quote.scalev.app`. Renaming the project later doesn't change the address.
 
@@ -25,7 +25,7 @@ The project's Production address comes from its name when you create it. For exa
 On the project page, choose **Buka Apps AI** (Open Apps AI). Describe what you want in the message box. Apps AI edits the code and shows the result in a private draft that only members of your business can open.
 
 - Each request that changes files saves one Git commit to the project's default branch, so you can pull Apps AI's work onto your computer later.
-- Apps AI uses Volt. The project page lists each request's usage under **Penggunaan AI dan Volt** (AI and Volt usage). Hosting doesn't use Volt.
+- The **Billing** tab shows editing costs under **Volt untuk AI**. Hosting above the free allowances appears separately under **Volt untuk Hosting**.
 - The draft runs apart from Preview and Production. It can't read secrets, and it can read uploaded files but not write them.
 
 When you want someone else to try the draft, deploy it to Preview and share it with **Bagikan Preview** (Share Preview). See [Share a Preview](/docs/deploy-a-hosted-app#share-a-preview).

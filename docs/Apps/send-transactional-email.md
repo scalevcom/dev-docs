@@ -35,7 +35,7 @@ export async function onEmailEvent(event, env) {
 }
 ```
 
-The handler receives events only for the project and environment that sent the email. Each invocation counts as one hosting request. Your business can also subscribe to email events through regular webhooks. Never use email opens as proof of identity.
+The handler receives events only for the project and environment that sent the email. Each invocation counts as one [hosting request](/docs/apps-hosting-billing). Email delivery charges are separate. Your business can also subscribe to email events through regular webhooks. Never use email opens as proof of identity.
 
 ## Send from your own server
 
