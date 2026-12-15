@@ -13,7 +13,7 @@ The Apps dashboard is in Indonesian. This page shows each label as it appears, w
 
 ## Check schedules before deployment
 
-[Managed jobs](/docs/schedule-background-jobs) start on deployment, including automatic Preview. Check `scalev.json` before pushing. Limit customer-facing work to Production. Running every five minutes on both environments uses 69,120 shared requests in 30 days and may block visitors. The **Schedule** tab shows projected usage, pause controls and seven days of history. Each run appears once in Monitoring and uses four hosting requests. Promotion and rollback restore the selected artifact's definitions.
+[Managed jobs](/docs/schedule-background-jobs) start on deployment, including automatic Preview. Check `scalev.json` before pushing. Limit customer-facing work to Production. Running every five minutes in both environments uses 69,120 of the app's 100,000 included requests in a 30-day month. The **Schedule** tab shows projected usage, pause controls and seven days of history. Each run appears once in Monitoring and uses four hosting requests. Promotion and rollback restore the selected artifact's definitions.
 
 ## Preview and Production
 
@@ -202,8 +202,8 @@ Apps accepts API keys and OAuth tokens only when the business owner issued them.
 
 | Limit | Value |
 | --- | --- |
-| Projects per business during the pilot | 3, not counting archived projects |
-| Hosting requests | 100,000 per business per calendar month (UTC), across Preview and Production of all its apps. Every request counts, including static files. A WebSocket counts once, when it connects. Scalev's own health checks don't. |
+| Active projects per business | Check the limit on the **Apps** page. |
+| Included hosting requests | 100,000 per app per UTC calendar month across hosted Preview and Production. Additional requests use Volt. |
 | CPU time per request | 50 ms |
 | Subrequests per request | 50. Calls to your own Durable Objects don't count. |
 | Durable Object storage | 10 GB of SQLite per object |
@@ -215,7 +215,7 @@ Apps accepts API keys and OAuth tokens only when the business owner issued them.
 | Live session | 3 minutes |
 | Custom hostnames per app | 1 |
 
-When a business uses up its hosting requests, its apps answer HTTP 429 until the next month starts. Scalev updates the count every few minutes, so blocking can start a few minutes late.
+The app keeps serving requests above its allowance. Open **Billing** for the project's usage and daily Volt charges, including database and file usage. See [Apps hosting and Volt](/docs/apps-hosting-billing) for all five allowances and how to restore access if a negative balance leads to suspension.
 
 ## If your plan drops below Basic
 

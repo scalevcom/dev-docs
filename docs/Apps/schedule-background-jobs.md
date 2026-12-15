@@ -66,7 +66,7 @@ Use a five-field cron expression with minute, hour, day of month, month and day 
 
 ## Estimate usage before deploying
 
-**One job every five minutes in both environments uses 69,120 of your business's 100,000 monthly hosting requests over 30 days.** All apps and visitor traffic share this allowance. Visitors can lose access when the quota runs out. Pause unneeded jobs or decrease their frequency.
+**One job every five minutes in both environments uses 69,120 requests in 30 days.** Preview and Production share 100,000 free requests per app each UTC month. Requests above that amount cost Volt. Visitors can still open the app. See [Apps hosting and Volt](/docs/apps-hosting-billing) for an example that includes visitor traffic.
 
 | Frequency | Runs in 30 days | Hosting requests in one environment |
 | --- | ---: | ---: |
@@ -75,7 +75,7 @@ Use a five-field cron expression with minute, hour, day of month, month and day 
 | Hourly | 720 | 2,880 |
 | Daily | 30 | 120 |
 
-Multiply by the number of environments. Each dispatch, including a manual run, failure or timeout, counts as four requests and one execution in Monitoring. Skipped, blocked and duplicate occurrences cost zero. Jobs consume no Volt. Calendar months, pauses and daylight saving can change the total.
+Multiply by the number of environments. Each dispatch, including a manual run, failure or timeout, counts as four requests and one execution in Monitoring. Skipped, blocked and duplicate occurrences use zero requests. A job can also use database time, write rows or store files. Calendar months, pauses and daylight saving can change the total.
 
 ## Test and manage jobs
 
@@ -100,6 +100,6 @@ Use `--json` for scripts. Reuse the same idempotency key for a lost manual respo
 ## Troubleshoot a run
 
 - **Missing or paused**. Check the selected environment and artifact. Publishing and rolling back use the chosen build. Pauses survive a redeploy by name. Removing a job stops it. Recent history remains available by name via the API or CLI. A failed deployment keeps the previous release.
-- **Skipped**. An overlapping or missed job is skipped. Check eligibility, monthly allowance and deployment state. Taking Production offline stops Production jobs. Archiving stops both environments. After a plan downgrade you can still read history and pause jobs.
+- **Skipped**. An overlapping or missed job is skipped. Check your plan, the suspension notice under **Apps**, and the deployment state. Taking Production offline stops Production jobs. Archiving stops both environments. After a plan downgrade you can still read history and pause jobs.
 - **Failed or timed out**. Check the last seven days in the **Schedule** tab. Follow **Log server** with `hosted_app:logs:read`. Verify the correct environment's secrets. Limit each execution to 50 ms CPU, 50 subrequests and 60 seconds elapsed.
 - **Uncertain**. Verify any external effects before another manual run. Scalev never automatically retries the handler or replays a backlog. The next occurrence follows the cron expression.

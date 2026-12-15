@@ -36,10 +36,14 @@ Every project moves a change through three stages, so you can test it before cus
 
 While customers use Production, you can keep working on your next change in Preview. If a release has a problem, roll Production back to an earlier build.
 
+## What does hosting cost?
+
+Every app includes hosting for a certain amount of traffic, database use and file storage. Preview and Production share those amounts. Extra usage costs Volt, and your app keeps serving visitors. Open **Billing** on the project page to see hosting and Apps AI charges separately. See [Apps hosting and Volt](/docs/apps-hosting-billing) for the allowances and a worked example.
+
 ## What do I need?
 
 - A Basic, Pro, or Ultimate plan. On Free and Lite, Apps is read-only: you can still open your projects, but you can’t build or deploy, and published apps are taken out of Production. See [If your plan drops below Basic](/docs/deploy-a-hosted-app#if-your-plan-drops-below-basic).
-- Apps turned on for your business. During the pilot, each business can have up to three active projects.
+- Apps turned on for your business. The **Apps** page shows how many active projects your business can have.
 - A role with Apps permissions. See [Give your team access](/docs/deploy-a-hosted-app#give-your-team-access).
 
 ## What are OAuth Apps?
@@ -57,4 +61,4 @@ While customers use Production, you can keep working on your next change in Prev
 
 ## Background jobs
 
-[Schedule background jobs](/docs/schedule-background-jobs) in the Worker and control them in the **Schedule** tab. Each dispatch uses four shared hosting requests and no Volt. A job running every five minutes on both environments uses 69,120 requests in 30 days, which can leave too few for visitors.
+[Schedule background jobs](/docs/schedule-background-jobs) in the Worker and control them in the **Schedule** tab. Each run counts as four hosting requests. For example, a job running every five minutes in both environments uses 69,120 requests in 30 days.
