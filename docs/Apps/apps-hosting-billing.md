@@ -52,6 +52,17 @@ scalev schedules list --env production
 
 These commands show activity for one environment at a time. Use **Billing** for the combined usage and actual Volt charges.
 
+### Read business usage through the API
+
+Use a restricted API key with `hosted_app:read` to [read monthly hosting usage](/reference/gethostedappsusage). Omit `month` for the current UTC month.
+
+```sh
+curl --fail-with-body -H "Authorization: Bearer $SCALEV_API_KEY" \
+  "https://api.scalev.com/v3/hosted-apps/usage?month=2026-11"
+```
+
+Find your `project_id` in `projects`. Each meter reports the amount used, the full free allowance and the billable excess in its own units. The project's `charges` list shows only days that cost Volt, newest first. The top-level `volt_charged` covers the whole business. The `suspended` flag always describes the current state.
+
 ## When does Scalev deduct Volt?
 
 Scalev processes each completed UTC day the following day. Today's activity can appear in **Monitoring** before it appears in **Billing**. If your projects stay within their allowances, you won’t see a hosting debit.
