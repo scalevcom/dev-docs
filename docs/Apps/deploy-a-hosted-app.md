@@ -125,7 +125,7 @@ On the project page, **Deploy dengan GitHub Actions** (Deploy with GitHub Action
 
 ```sh
 npm ci
-npm install --global @scalev/cli@0.5.0
+npm install --global @scalev/cli@0.9.3
 scalev deploy --publish --idempotency-key "$GITHUB_SHA" --json
 ```
 
