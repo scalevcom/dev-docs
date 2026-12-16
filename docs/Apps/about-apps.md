@@ -42,7 +42,7 @@ Every app includes hosting for a certain amount of traffic, database use and fil
 
 ## What do I need?
 
-- A Basic, Pro, or Ultimate plan. On Free and Lite, Apps is read-only: you can still open your projects, but you can’t build or deploy, and published apps are taken out of Production. See [If your plan drops below Basic](/docs/deploy-a-hosted-app#if-your-plan-drops-below-basic).
+- An active Lite, Basic, Pro, or Ultimate plan. Lite includes 1 active project, Basic 3, Pro 5, and Ultimate 10. If you [move to Free](/docs/deploy-a-hosted-app#if-you-move-to-free), you keep read-only access and your published apps go offline.
 - Apps turned on for your business. The **Apps** page shows how many active projects your business can have.
 - A role with Apps permissions. See [Give your team access](/docs/deploy-a-hosted-app#give-your-team-access).
 

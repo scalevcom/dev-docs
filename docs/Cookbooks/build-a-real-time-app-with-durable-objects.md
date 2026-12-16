@@ -21,7 +21,7 @@ A chat app where:
 
 You need:
 
-- A Scalev business on the Basic plan or higher, and the **Apps Update** and **Apps Deploy** permissions.
+- A Scalev business on the Lite plan or higher, and the **Apps Update** and **Apps Deploy** permissions.
 - Node.js 22 or later.
 - Scalev CLI 0.8.0 or later: `npm install -g @scalev/cli@latest`.
 
