@@ -10,3 +10,5 @@
 - sendpagepublicmetaconversionevent
 - sendpagepublictiktokconversionevent
 - sendpagepublicsnackvideoconversionevent
+- getpagepubliccart
+- addpagepubliccartitem

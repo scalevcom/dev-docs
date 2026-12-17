@@ -8,6 +8,8 @@ metadata:
 ---
 Use `scalev pages` from any directory with Node.js 22 or newer. You can work without a Scalev Apps project. Page authoring supports HTML Mode only. Builder mode is deprecated.
 
+See [Scalev CLI](/docs/scalev-cli) to switch businesses, check permissions and update the CLI. The [command reference](/docs/scalev-cli-reference) maps each action to its API endpoint.
+
 ## Set up a page folder
 
 ```sh
@@ -17,17 +19,17 @@ cd my-page
 scalev pages setup
 ```
 
-Sign in through your browser if prompted. Choose a business if you approved several. Setup installs the `scalev-landing-pages` skill for coding agents and keeps all edits local.
+Sign in through your browser if prompted. Choose a business if you approved several. Setup installs the `scalev-pages` skill for coding agents and keeps all edits local.
 
 - For an existing page, choose its name and slug, then select a saved version. The CLI marks the latest and published versions and saves the HTML to `index.html`. Keep the page ID and latest display ID from the suggested commands.
 - For a new page, enter a name and URL slug. Edit `index.html` and `page.json`. Run `scalev pages create --file page.json --html index.html` to save an unpublished draft. For a checkout, configure the store and items first.
 
-If you already use Apps, run `scalev login --with-pages` to authorize both domains. Run `scalev` for the full list of domains or `scalev pages --help` for page commands.
+If you already use Apps, run `scalev auth login` to authorize both domains. Run `scalev` for the full list of domains or `scalev pages --help` for page commands.
 
 ## Use a known business or automate setup
 
 ```sh
-scalev login --with-pages --business BUSINESS_ID
+scalev auth login --business BUSINESS_ID
 scalev pages list --page-size 20 --json
 ```
 
@@ -35,7 +37,11 @@ Replace `BUSINESS_ID` with the business unique ID. Use `--profile NAME` to keep 
 
 For automation, supply a scoped `SCALEV_API_KEY` through the environment. The key takes precedence over a saved login. See [Landing Pages API](/docs/landing-pages-api) for scopes and request bodies. Keep credentials out of your HTML and source control.
 
-Use `--json` to read results in scripts. Use `--file -` to read JSON from stdin or `--dir DIR` to resolve paths in another directory. To give your coding agent the workflow, run `scalev skill install scalev-landing-pages` in your page directory.
+Use `--json` to read results in scripts. Use `--file -` to read JSON from stdin or `--dir DIR` to resolve paths in another directory. To give your coding agent the workflow, run `scalev skill install scalev-pages` in your page directory.
+
+## Verify a custom WhatsApp number
+
+If publishing requires a verified custom phone, run `scalev pages phone check PAGE --display DISPLAY` for the version you want to publish. The [phone verification commands](/docs/scalev-cli-reference#page-phone-verification) support a private WhatsApp link or a code sent to the phone. Ask the owner before sending anything. Sending a code may use quota or incur a Volt charge. Verification leaves the page unpublished.
 
 ## Create a draft
 

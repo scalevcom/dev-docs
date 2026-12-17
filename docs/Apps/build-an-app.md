@@ -34,11 +34,13 @@ When you want someone else to try the draft, deploy it to Preview and share it w
 
 ## Build on your computer
 
-You need Node.js 22 or later and the latest Scalev CLI. Run `scalev` to see the available domains. Apps commands start with `scalev apps`. To edit a landing page or checkout, use [Scalev Pages](/docs/landing-pages-cli).
+You need Node.js 22 or later and the latest [Scalev CLI](/docs/scalev-cli). Run `scalev` to see the available domains. Apps commands start with `scalev apps`. To edit a landing page or checkout, use [Scalev Pages](/docs/landing-pages-cli).
 
 ```sh
 npm install -g @scalev/cli@latest
 ```
+
+Use `scalev apps list` to find project IDs without linking a folder. Run `scalev apps get PROJECT_ID` for details and `scalev apps versions PROJECT_ID` for commits and builds. See the [CLI command reference](/docs/scalev-cli-reference) for project settings, usage and deployment history.
 
 ### Start a new app
 
@@ -64,7 +66,7 @@ scalev apps dev
 
 Open `http://localhost:8792`. The app runs on your computer until you [deploy to Preview](/docs/deploy-a-hosted-app).
 
-To go straight to a new project, run `scalev apps create`. To connect this folder to an existing app, run `scalev apps link`. You can enter `0` at a menu to stop. Once you've selected a business, the CLI remembers it even if you skip project setup. Use `scalev login` to sign in only. Signing in again keeps an existing folder linked to the same project.
+To go straight to a new project, run `scalev apps create`. To connect this folder to an existing app, run `scalev apps link`. You can enter `0` at a menu to stop. Once you've selected a business, the CLI remembers it even if you skip project setup. Use `scalev auth login` to sign in only. Signing in again keeps an existing folder linked to the same project.
 
 For a step-by-step example, [build a CRUD app](/docs/build-a-crud-app) with the SQLite template. You'll add a browser form and four API routes to create, read, update, and delete tasks.
 
@@ -100,7 +102,7 @@ When you deploy, the CLI builds on your computer and uploads the result: at most
 
 ### Script setup
 
-Interactive prompts run in a terminal. JSON mode and non-interactive sessions skip the menus. For scripts with a known target, `scalev login --business BUSINESS_ID` signs in to that business through the browser and returns control to the script. Use `scalev apps init --template static` to create starter files separately. In a folder with `scalev.json`, use `scalev apps link --project PROJECT_ID` to select a known project or `scalev apps create --name "Editorial CMS"` to create one. For unattended deployments, use a [restricted API key](/docs/deploy-a-hosted-app).
+Interactive prompts run in a terminal. JSON mode and non-interactive sessions skip the menus. For scripts with a known target, `scalev auth login --business BUSINESS_ID` signs in to that business through the browser and returns control to the script. Use `scalev apps init --template static` to create starter files separately. In a folder with `scalev.json`, use `scalev apps link --project PROJECT_ID` to select a known project or `scalev apps create --name "Editorial CMS"` to create one. For unattended deployments, use a [restricted API key](/docs/deploy-a-hosted-app).
 
 ### Use a coding agent
 
@@ -113,7 +115,7 @@ The skill teaches a coding agent how to build, test, and deploy a Scalev app: ch
 | List official skills | `scalev skill list` |
 | Install the latest Apps skill | `scalev skill install scalev-apps` |
 | Install the bundled Apps skill offline | `scalev skill install` |
-| Install the skill for HTML Mode landing pages and checkout flows | `scalev skill install scalev-landing-pages` |
+| Install the skill for HTML Mode landing pages and checkout flows | `scalev skill install scalev-pages` |
 | Install all official skills | `scalev skill install --all` |
 | Update installed skills for every project on your computer | `scalev skill update --global` |
 | Install it as a Claude Code plugin, with the Scalev MCP server | `/plugin marketplace add scalevcom/skills`, then `/plugin install scalev-apps@scalev` |

@@ -82,7 +82,7 @@ For write actions, the assistant can send endpoint fields directly or inside the
 Ask your assistant to find a skill for the task. The connector includes the [Scalev skills](https://github.com/scalevcom/skills) and reads them locally. Your existing business permissions still apply.
 
 1. Call `list_skills` with `{"query":"checkout"}`, or use the `recommended_skill` from a matching `search` result.
-2. Call `get_skill` with `{"name":"scalev-landing-pages"}`. This skill covers landing pages and checkout flows in **HTML Mode only**. Builder mode is deprecated.
+2. Call `get_skill` with `{"name":"scalev-pages"}`. This skill covers landing pages and checkout flows in **HTML Mode only**. Builder mode is deprecated.
 3. Pass the returned `name` and `version` to `get_skill_resource` with the listed `path`, such as `references/checkout.md`. If the version changes, reload the skill.
 
 For example, ask “Use the checkout skill to review the latest HTML Mode draft. Check the store, selected products and required fields. Leave the draft and live page unchanged.”
