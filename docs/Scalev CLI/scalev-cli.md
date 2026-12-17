@@ -72,6 +72,26 @@ If you only need Apps or Pages, you can start with `scalev apps setup` or `scale
 
 **Your account email and transactional email are separate.** Use `scalev auth whoami` to check which account signed in. To send mail for a business, request the optional email permissions with `scalev auth login --with-email`. See [accounts and permissions](/docs/scalev-cli-auth).
 
+## Read the results
+
+The CLI shows lists as tables and individual results as labeled fields. When a table is too wide for your terminal, the CLI shows each row as a separate record. Nested results such as validation errors appear under their own headings.
+
+For example, `scalev pages list --simplified` can show the following pages.
+
+```text
+Name          Status     Page ID  Slug    Store ID  Unique ID
+Summer sale   Published  81       summer  42        pg_81
+New arrivals  Draft      92       new     42        pg_92
+```
+
+Use the numeric **Page ID** with `scalev pages get 81`. If you see a cursor below the table, repeat your list command with the displayed flag and token. Keep the same filters.
+
+Add `--json` to request structured output for a script or coding agent. Piping the result alone keeps the human-readable format.
+
+```sh
+scalev pages list --json | jq -r '.data[].name'
+```
+
 ## Choose your next task
 
 | I want to… | Start here |
