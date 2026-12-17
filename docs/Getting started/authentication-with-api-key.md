@@ -10,7 +10,7 @@ metadata:
 
 Scalev supports API keys for machine-authenticated server-to-server requests.
 
-API keys are the simplest option when your own backend needs to call Scalev directly without running an OAuth install flow. They are intended for backend services, automation, internal tools, and other trusted machine integrations.
+Use an API key to authenticate calls from your own backend directly with Scalev. They are intended for backend services, automation, internal tools, and other trusted machine integrations.
 
 API keys authenticate business routes, primarily on the `/v3` API surface.
 
@@ -210,7 +210,7 @@ Permission behavior depends on key type:
 
 If a restricted key does not include the required scope, the request is rejected with `403 Forbidden`.
 
-For [Web Analytics](/docs/web-analytics), grant `web_analytics:read` for reports and analytics filter choices. [Customer privacy settings](/docs/customer-privacy-settings) require `business:read` to inspect and `business:update` to change. A reporting-only integration does not need those write permissions.
+For [Web Analytics](/docs/web-analytics), grant `web_analytics:read` for reports and analytics filter choices. [Customer privacy settings](/docs/customer-privacy-settings) require `business:read` to inspect and `business:update` to change. For reporting alone, grant only the read scopes you use.
 
 ## Rate Limiting
 

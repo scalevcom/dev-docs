@@ -7,7 +7,7 @@ metadata:
   robots: index
 ---
 
-**Apps** lets you build a website or web tool for your business and have Scalev host it. Customers or teammates open it in a browser at its own address. They don’t install anything, and you don’t run a server.
+**Apps** lets you build a website or web tool for your business and have Scalev host it. Customers and teammates open the app at its own web address in their browser. Scalev runs the server.
 
 ## When would I use an app?
 

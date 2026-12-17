@@ -736,7 +736,7 @@ await Scalev.analytics.track("facebook", {
 });
 ```
 
-For Meta events, one call sends the configured browser pixel event and the server event with the same event ID, so you don't need to call `fbq` yourself. Pass `eventId` on an event to reuse your own ID, or omit it and the runtime generates a new ID for each event. Unrelated pixels initialized by your own code are not targeted. Visitor permissions are checked separately for the browser and server events. The browser event starts before the server request, so a missing or failing browser SDK does not prevent an allowed server event, and a server failure does not stop the browser event. For `tiktok` and `kwai`, the method sends only the server event.
+For Meta events, call the helper once. It sends the configured browser pixel event and the server event with the same event ID and handles `fbq` for you. Pass `eventId` on an event to reuse your own ID, or omit it and the runtime generates a new ID for each event. Unrelated pixels initialized by your own code are not targeted. Visitor permissions are checked separately for the browser and server events. The browser event starts before the server request, so a missing or failing browser SDK does not prevent an allowed server event, and a server failure does not stop the browser event. For `tiktok` and `kwai`, the method sends only the server event.
 
 Server requests use keepalive when the final encoded body fits its 64 KiB limit; larger events use ordinary delivery and are not guaranteed to finish during navigation. When a button navigates away, start tracking without waiting for the result, and keep the payload small:
 
@@ -777,7 +777,7 @@ new interaction. If you also configure a widget event for the same interaction,
 pass that ID to `Scalev.analytics.trackWidgetEvents({ googleAdsEvents: ["Contact"],
 googleAdsEventsParameters: {}, interactionId })`. Google deduplicates only within
 the same conversion action. Use the page and widget event editors for normal
-configuration; you do not need to write JavaScript for those events.
+configuration. The runtime sends the configured events automatically.
 
 The native cart and checkout methods already send their automatic events.
 `Purchase` is not accepted by this generic method or by page/button mappings;

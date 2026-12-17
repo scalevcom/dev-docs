@@ -19,11 +19,11 @@ Open **Apps → your project → Billing** to see how much hosting your app has 
 | Database writes | 100,000 rows per month | Rows your app writes across its Durable Objects. One operation can write many rows. |
 | Database time | 10 hours per month | The combined time your Durable Objects stay awake. Two objects awake for an hour each use two hours. |
 | Database storage | 100 MB | Data stored in your app's Durable Object databases. |
-| File storage | 1 GB | Uploads and metadata in [file storage](/docs/store-app-files). Files packaged with your build don't use this storage. |
+| File storage | 1 GB | Uploads and metadata in [file storage](/docs/store-app-files). Scalev stores build assets separately. |
 
 The first three meters reset at the start of each UTC calendar month. Storage works differently. Scalev measures the peak stored in each database namespace and file bucket each day, then adds the measurements across both environments. The dashboard shows the latest measured day. You pay only that day's share of storage above each allowance. For example, if you store 1.5 GB of files for one day in a 30-day month, Scalev charges for 0.5 GB for that day, or 1/30 of the monthly charge for 0.5 GB.
 
-Your private editor draft, local development, and Scalev's health checks use no hosting requests. Files you upload to hosted Preview count toward its file storage even if you haven't published the app.
+Your private editor draft, local development, and Scalev's health checks use zero hosting requests. Files count toward hosted Preview storage as soon as you upload them.
 
 ## Estimate a scheduled job
 
@@ -39,7 +39,7 @@ Suppose your app runs a job every five minutes in both Preview and Production fo
 
 Running that job only in Production would bring the total to 74,560 requests. The other four meters still apply. A job that writes to your database also contributes to database usage.
 
-A job counts once in **Monitoring** and four times toward hosting requests, even when it fails or times out. Skipped runs use no requests. See [Schedule background jobs](/docs/schedule-background-jobs) to change the frequency or restrict a job to one environment.
+A job counts once in **Monitoring** and four times toward hosting requests, even when it fails or times out. Skipped runs use zero requests. See [Schedule background jobs](/docs/schedule-background-jobs) to change the frequency or restrict a job to one environment.
 
 From your linked project directory, compare activity and enabled jobs in each environment.
 
@@ -65,7 +65,7 @@ Find your `project_id` in `projects`. Each meter reports the amount used, the fu
 
 ## When does Scalev deduct Volt?
 
-Scalev processes each completed UTC day the following day. Today's activity can appear in **Monitoring** before it appears in **Billing**. If your projects stay within their allowances, you won’t see a hosting debit.
+Scalev processes each completed UTC day the following day. Today's activity can appear in **Monitoring** before it appears in **Billing**. Scalev debits Volt only for usage above each project's allowances.
 
 Scalev rounds each project's running monthly charge up to whole Volt and deducts only the increase. For example, if the running charge rises from 1.2 to 1.8 Volt, the rounded total stays at 2 Volt. The next increase to 2.1 Volt brings the total to 3 Volt, so the new debit is 1 Volt.
 
@@ -75,8 +75,8 @@ Your business's Volt history combines the projects' daily charges into one **App
 
 Hosting charges can take your business's Volt balance below zero. If it stays negative for seven days, Scalev suspends the business's apps. Visitors can receive HTTP 503, scheduled jobs stop, and app email events are skipped. Your data stays in place.
 
-1. Check the suspension notice under **Apps**. A 503 alone doesn't tell you the cause.
+1. Check the suspension notice under **Apps**. The notice confirms whether suspension caused the 503.
 2. Choose **Top up Volt** and bring the balance back to zero or above. Scalev restores the active releases automatically.
 3. Allow time for access to return. Check the app URL and run `scalev health --env production`. Check the **Schedule** tab for skipped jobs before running anything manually.
 
-An active Durable Object can keep running for up to five minutes after suspension. If its alarm fires while the app is suspended, Scalev moves the alarm forward by a day. Restoring access does not move it back.
+An active Durable Object can keep running for up to five minutes after suspension. If its alarm fires while the app is suspended, Scalev moves the alarm forward by a day. The alarm keeps its new time when access returns.

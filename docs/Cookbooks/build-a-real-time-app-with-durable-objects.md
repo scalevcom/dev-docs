@@ -6,7 +6,7 @@ hidden: false
 metadata:
   robots: index
 ---
-Use this cookbook to build an app that many people use at once, such as a chat, a shared editor, or a live dashboard. Instead of one server and one database, each chat room gets its own Durable Object, with its own SQLite database and its own WebSocket connections. A busy room never slows down another one, so the app grows by adding rooms.
+Use this cookbook to build an app that many people use at once, such as a chat, a shared editor, or a live dashboard. Each chat room gets its own Durable Object, with its own SQLite database and its own WebSocket connections. Each room handles its own traffic, so the app scales as you add rooms.
 
 ## What you will build
 
@@ -27,13 +27,11 @@ You need:
 
 ## Create the app
 
-Run these commands in an empty folder, with your business ID from the Apps page:
+In an empty folder, run `scalev login`. Approve your business in the browser. In the terminal, choose **Create a new project**, enter **Chat** and pick **Real-time app with Durable Objects**.
 
 ```sh
-scalev login --business BUSINESS_ID
-scalev init --template durable-objects
+scalev login
 npm install
-scalev link --name "Chat"
 scalev dev
 ```
 
@@ -56,7 +54,7 @@ Open `http://localhost:8792` in two browser windows. A message sent in one windo
 }
 ```
 
-- `"handler": "worker"` sends every request that isn't a file from your build to the worker file's default export.
+- `"handler": "worker"` serves build files first and sends all other requests to the worker file's default export.
 - `durableObjects` binds the `ChatRoom` class as `env.ROOMS`.
 
 ### Send each room to its own object
@@ -71,7 +69,7 @@ export default {
 };
 ```
 
-The default export keeps no data, so it runs close to each visitor and scales without limit. `getByName` returns the object for that room, creating it on first use, and the request, including the WebSocket handshake, goes to that object.
+The default export is stateless and can run close to each visitor. Each room stores its own data. `getByName` returns the object for that room, creating it on first use, and the request, including the WebSocket handshake, goes to that object.
 
 ### Keep messages and connections in the room
 
@@ -116,7 +114,7 @@ export class ChatRoom extends DurableObject {
 }
 ```
 
-- `this.ctx.acceptWebSocket` keeps the connection open even while the object sleeps between messages, so an idle room uses no CPU. Each new message wakes it and runs `webSocketMessage`.
+- `this.ctx.acceptWebSocket` keeps the connection open even while the object sleeps between messages, so an idle room uses zero CPU time. Each new message wakes it and runs `webSocketMessage`.
 - `this.ctx.getWebSockets()` lists every browser in this room, and only this room.
 - Each message moves the room's alarm to a day later. When the room goes quiet, `alarm()` deletes the old messages.
 
@@ -147,7 +145,7 @@ Use the `deployment_id` that `scalev deploy --json` prints. Preview and Producti
 
 ### List the rooms
 
-Rooms don't know about each other, so keep a directory in one more object. If your worker exports a class named `App`, Scalev binds it as `env.APP` without an entry in `durableObjects`:
+Use a separate object as a shared directory for the rooms. If your worker exports a class named `App`, Scalev creates the `env.APP` binding automatically. List only your additional classes in `durableObjects`.
 
 ```js
 export class App extends DurableObject {
@@ -174,7 +172,7 @@ export class App extends DurableObject {
 }
 ```
 
-The room calls the directory's methods directly, and the worker serves the list. The room keeps its own name on each WebSocket, because a message that wakes a sleeping room comes without the URL:
+The room calls the directory's methods directly, and the worker serves the list. Store the room name on each WebSocket so the room can recover it when a message wakes it.
 
 ```js
 // In ChatRoom.fetch, after acceptWebSocket:
@@ -218,7 +216,7 @@ export class RateLimiter extends DurableObject {
     return true;
   }
 
-  // An hour without activity: delete this visitor's data.
+  // Delete this visitor's data after an hour of inactivity.
   async alarm() {
     await this.ctx.storage.deleteAll();
   }
@@ -233,7 +231,7 @@ if (!(await env.LIMITS.getByName(ip).take(20, 60_000))) {
 }
 ```
 
-Calls to your own Durable Objects don't count toward the 50 subrequests a request can make.
+Calls to your own Durable Objects are exempt from the 50-subrequest limit.
 
 ### Show who's online
 
@@ -252,11 +250,11 @@ Send the list to everyone when someone joins, and again from `webSocketClose(soc
 
 ## Good to know
 
-- **Deploys keep your data.** Deploying, publishing, and rolling back change the code, not the rooms. Write schema changes that work on existing rows, such as `CREATE TABLE IF NOT EXISTS` and `ALTER TABLE ... ADD COLUMN`.
-- **Removing a class keeps its data.** Its objects answer HTTP 410 until you add the class back. You can't rename or delete a class and its data yet.
+- **Deploys keep your data.** Deploying, publishing, and rolling back update the code and preserve the rooms. Write schema changes that work on existing rows, such as `CREATE TABLE IF NOT EXISTS` and `ALTER TABLE ... ADD COLUMN`.
+- **Removing a class keeps its data.** Its objects answer HTTP 410 until you add the class back. Scalev retains each class and its data under the original class name.
 - **WebSockets count when they connect.** Each connection counts as one hosting request when it opens.
 - **Taking Production offline stops the rooms.** Alarms stop running your code and WebSockets close. Publishing again brings the rooms back with their data.
-- **There's no sign-in in this example.** Anyone with the link can join any room. Add authentication before you use it for anything private.
+- **This example is public.** Anyone with the link can join any room. Add authentication before you use it for anything private.
 
 See [What your server code can use](/docs/build-an-app#what-your-server-code-can-use) for everything your Durable Objects can do, and [Limits](/docs/deploy-a-hosted-app#limits) for the limits that apply.
 
