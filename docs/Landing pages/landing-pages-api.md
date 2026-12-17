@@ -8,6 +8,8 @@ metadata:
 ---
 Use the Landing Pages API when your backend needs to create, list, update, publish, or delete Scalev landing pages. These are authenticated business endpoints. Do not call them from browser JavaScript because they require a business API key or OAuth access token.
 
+For local editing, use [Landing pages with the CLI](/docs/landing-pages-cli).
+
 The endpoints can return Builder and HTML Mode pages. This guide documents the HTML Mode payload because it is the recommended API payload for creating page code directly. Builder request payloads are intentionally not documented and will remain that way.
 
 ## Builder order-bump compatibility
@@ -74,11 +76,13 @@ POST   /v3/pages/{page_id}/update-tags
 
 GET    /v3/pages/{page_id}/page-displays
 POST   /v3/pages/{page_id}/page-displays
+POST   /v3/pages/{page_id}/page-displays/validate
 GET    /v3/pages/{page_id}/page-displays/{display_id}
 DELETE /v3/pages/{page_id}/page-displays/{display_id}
 
 GET    /v3/stores/simplified
 GET    /v3/stores/{store_id}/products
+GET    /v3/stores/{store_id}/product-knowledge
 GET    /v3/stores/{store_id}/variants/{variant_id}
 GET    /v3/stores/{store_id}/bundles
 GET    /v3/stores/{store_id}/bundles/{bundle_id}
@@ -124,7 +128,7 @@ List endpoints use cursor pagination. If `has_next` is `true`, send `next_cursor
 5. List valid event names with `GET /v3/fb-standard-events`, `GET /v3/tiktok-standard-events`, and `GET /v3/kwai-standard-events?type=client|server`.
 6. If `after_submit_event` is `direct_to_whatsapp` with fixed assignment, list handlers with `GET /v3/stores/{store_id}/sales-people` and send the selected `id` as `store_sales_person_id`.
 7. Create or update the page display. Send Scalev record IDs in `*_pixel_ids`, `gtm_id`, `variant_ids`, `bundle_price_option_ids`, and `store_sales_person_id`.
-8. Publish by creating the page with `is_published: true`, or by patching `current_page_display_id` on `PATCH /v3/pages/{page_id}`.
+8. Publish by creating the page with `is_published: true`, or by sending `is_published: true` and `current_page_display_id` together on `PATCH /v3/pages/{page_id}`.
 
 Custom domain setup and business-user assignment management are not part of this public v3 Landing Pages release.
 

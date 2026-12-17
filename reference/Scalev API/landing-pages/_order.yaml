@@ -12,3 +12,7 @@
 - validatelandingpagedisplay
 - getlandingpagedisplay
 - deletelandingpagedisplay
+- checklandingpagephone
+- createlandingpagereverseotp
+- sendlandingpageotp
+- verifylandingpageotp

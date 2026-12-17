@@ -14,7 +14,7 @@ The connector URL is:
 https://mcp.scalev.com/mcp
 ```
 
-Do not paste Scalev API keys into an AI assistant. Use the MCP connector so Scalev can authenticate you with OAuth, show the requested permissions, and enforce access on every request.
+Keep Scalev API keys private. Use the MCP connector to sign in through OAuth, review permissions and let Scalev check access on every request.
 
 ## How it works
 
@@ -32,14 +32,17 @@ After approval, the assistant calls the Scalev MCP connector. The connector forw
 
 You only need to enter the MCP connector URL. The assistant discovers the Scalev OAuth issuer at `https://api.scalev.com/v3/oauth`, then reads its metadata and opens the approval page at `https://auth.scalev.com/oauth/authorize`.
 
-Do not use `https://auth.scalev.com/oauth/authorize` as the MCP connector URL. That URL is the browser approval page used during OAuth.
+Use the connector URL in your assistant's settings and complete OAuth approval in the browser.
 
 ## Available tools
 
-Scalev MCP exposes 25 tools:
+Scalev MCP exposes 28 tools.
 
 - `get_me`: shows the connected user, OAuth app, businesses, and permission context.
-- `get_docs`: reads Scalev Developers documentation bundled into MCP from public English guides in the current developer documentation when the assistant cannot browse `dev.scalev.com`. This is a local read-only lookup that does not call the Scalev API or change business data.
+- `get_docs`: reads a local, read-only copy of the public English guides from `dev.scalev.com` bundled with the connector.
+- `list_skills` finds official Scalev workflows by name or keyword.
+- `get_skill` loads one workflow and lists its references and assets.
+- `get_skill_resource` reads one listed reference or asset.
 - `search`: finds business-authenticated Scalev API v3 endpoints that the assistant can ask to use.
 - `get`: reads one GET endpoint returned by `search`.
 - `execute_safe`: runs one non-destructive non-GET endpoint returned by `search`, such as create, update, validation, or status-change actions.
@@ -54,7 +57,7 @@ Scalev MCP exposes 25 tools:
 - `delete_landing_page`: soft-deletes one landing page.
 - `list_landing_page_displays`: lists saved display versions for one landing page.
 - `create_landing_page_display`: creates a new display version with HTML/CSS/JS, analytics pixels, or checkout form data.
-- `validate_landing_page_display`: validates a display payload without saving it.
+- `validate_landing_page_display`: checks the display payload and returns validation results only.
 - `get_landing_page_display`: reads one saved display version.
 - `delete_landing_page_display`: deletes one saved display version.
 - `list_orders`: lists business orders.
@@ -73,6 +76,20 @@ This keeps a generic catalog surface while adding semantic tools for the full pu
 `get_me` returns `connected_businesses[]`. If the connection includes more than one business, the assistant must pass `business_unique_id` on business-scoped tools. Top-level `business_unique_id` is preferred. If a client accidentally places the exact `business_unique_id` key in `body`, `query`, `query_params`, `header_params`, `headers`, or a concrete path query string, Scalev MCP recovers it and forwards it to Scalev as the business selector. If the connection includes one business, the assistant can omit it.
 
 For write actions, the assistant can send endpoint fields directly or inside the `body` field. Scalev MCP forwards the resulting JSON body to Scalev API v3 unchanged.
+
+## Use an official skill
+
+If you work with local files, you can also [install skills with Scalev CLI](/docs/scalev-cli-automation#install-skills-for-your-agent). The CLI and connector use separate sessions.
+
+Ask your assistant to find a skill for the task. The connector includes the [Scalev skills](https://github.com/scalevcom/skills) and reads them locally. Your existing business permissions still apply.
+
+1. Call `list_skills` with `{"query":"checkout"}`, or use the `recommended_skill` from a matching `search` result.
+2. Call `get_skill` with `{"name":"scalev-pages"}`. This skill covers landing pages and checkout flows in **HTML Mode only**. Builder mode is deprecated.
+3. Pass the returned `name` and `version` to `get_skill_resource` with the listed `path`, such as `references/checkout.md`. If the version changes, reload the skill.
+
+For example, ask “Use the checkout skill to review the latest HTML Mode draft. Check the store, selected products and required fields. Leave the draft and live page unchanged.”
+
+## Typical tasks
 
 Typical tasks include:
 
@@ -185,7 +202,7 @@ Reference: [Claude Code MCP documentation](https://docs.claude.com/docs/introduc
 
 ## Use with Codex
 
-The OpenAI Codex CLI supports remote MCP servers over Streamable HTTP natively. No bridge package is needed.
+The OpenAI Codex CLI connects directly to remote MCP servers over Streamable HTTP.
 
 1. Register the connector. Either run:
 

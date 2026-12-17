@@ -154,7 +154,7 @@ https://app.example.com/payment/success
 
 The toggle is explicit: when it is off, Scalev keeps its default paid-order success flow even if an old URL is still saved. When it is on, a valid URL is required. Scalev snapshots that decision onto each new public order, so later page edits do not change an existing buyer's destination.
 
-For an API-created order, you can override this page default without exposing another dashboard or buyer-facing form control. Omit `is_post_payment_redirect_enabled` and `post_payment_redirect_url` to inherit the page. Send the flag as `false` to use Scalev's hosted flow for that order, or send it as `true` with an absolute HTTPS URL to use an order-specific destination. The override is accepted only during order creation.
+For an API-created order, override this page default directly in the order request. The dashboard and buyer form keep their existing controls. Omit `is_post_payment_redirect_enabled` and `post_payment_redirect_url` to inherit the page. Send the flag as `false` to use Scalev's hosted flow for that order, or send it as `true` with an absolute HTTPS URL to use an order-specific destination. The override is accepted only during order creation.
 
 This setting applies to every payment method on the checkout page. It controls where Scalev sends the buyer after it has observed a `paid` or `settled` payment. It is separate from **After Submit**, which controls the first redirect immediately after the checkout form creates an order.
 

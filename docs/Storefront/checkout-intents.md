@@ -90,7 +90,7 @@ Content-Type: application/json
 }
 ```
 
-The same PATCH shape applies under the page capture path with its page API key. Successful updates return `204 No Content`. PATCH does not require reCAPTCHA.
+The same PATCH shape applies under the page capture path with its page API key. Successful updates return `204 No Content`. PATCH is exempt from reCAPTCHA.
 
 Increment `sequence` for each snapshot. A sequence at or below the stored sequence returns `204` without changing fields or refreshing activity. This prevents delayed requests from overwriting newer input.
 

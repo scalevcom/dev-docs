@@ -397,7 +397,7 @@ async function trackMetaEvent({
 }
 ```
 
-Meta user data can include `fn`, `ln`, `em`, `ph`, `ct`, `st`, `country`, `external_id`, `location_id`, `fbc`, and `fbp`. Scalev fills `client_ip_address` and `client_user_agent` from the observed API request, so you do not need to send them from the browser.
+Meta user data can include `fn`, `ln`, `em`, `ph`, `ct`, `st`, `country`, `external_id`, `location_id`, `fbc`, and `fbp`. Scalev fills `client_ip_address` and `client_user_agent` automatically from the API request.
 
 ## Send a TikTok event
 
