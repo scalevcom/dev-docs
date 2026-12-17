@@ -57,7 +57,7 @@ To remove a secret, choose the trash icon, **Hapus secret** (Delete secret). Del
 
 ## Manage secrets with the CLI
 
-The `secrets` commands and `--with-secrets` need Scalev CLI 0.5.0 or later. Check your version with `scalev --version`.
+Install the latest Scalev CLI with `npm install -g @scalev/cli@latest`. Check your version with `scalev --version`.
 
 Log in with secrets access, or use a restricted API key with the scopes listed in the next section:
 

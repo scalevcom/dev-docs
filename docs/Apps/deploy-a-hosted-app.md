@@ -46,7 +46,7 @@ To revoke access, choose **Ganti kode akses** (Reset access code) in the same di
 
 ### Open Preview from the CLI
 
-Coding agents, scripts, and test runners open Preview with CLI 0.7.0 or later. The CLI uses your Scalev login, or a `SCALEV_API_KEY` with `hosted_app:deploy`, so it never needs the access code. Run these in the linked project folder:
+Coding agents, scripts, and test runners open Preview with the latest Scalev CLI. The CLI uses your Scalev login, or a `SCALEV_API_KEY` with `hosted_app:deploy`, so it never needs the access code. Run these in the linked project folder:
 
 | Command | What it does |
 | --- | --- |
@@ -125,11 +125,11 @@ On the project page, **Deploy dengan GitHub Actions** (Deploy with GitHub Action
 
 ```sh
 npm ci
-npm install --global @scalev/cli@0.9.3
+npm install --global @scalev/cli@latest
 scalev deploy --publish --idempotency-key "$GITHUB_SHA" --json
 ```
 
-Pin the CLI version you tested. If a run is interrupted, run the same command again in the same working directory with the same key. The CLI resumes the operation instead of starting a new one.
+If a run is interrupted, run the same command again in the same working directory with the same key. The CLI resumes the operation instead of starting a new one.
 
 To test Preview from CI before you publish, use the same key with `scalev preview fetch` or `scalev preview token`. See [Open Preview from the CLI](#open-preview-from-the-cli).
 

@@ -32,10 +32,10 @@ When you want someone else to try the draft, deploy it to Preview and share it w
 
 ## Build on your computer
 
-You need Node.js 22 or later, and the Scalev CLI:
+You need Node.js 22 or later, and the latest Scalev CLI.
 
 ```sh
-npm install -g @scalev/cli
+npm install -g @scalev/cli@latest
 ```
 
 You also need two IDs from the project page. **ID project** (Project ID) is in the **Informasi project** (Project information) card. Your business ID is part of the login command under **Pengaturan coding agent dan CLI** (Coding agent and CLI setup).
@@ -53,7 +53,7 @@ scalev dev
 ```
 
 - `scalev login` opens your browser to sign in.
-- `scalev init` creates a starter app. Use `--template static` for a website or browser app, `--template sqlite` for an app with a server-side API and a SQLite database, or `--template durable-objects` for a real-time chat that keeps each room in its own Durable Object (CLI 0.8.0 or later).
+- `scalev init` creates a starter app. Use `--template static` for a website or browser app, `--template sqlite` for an app with a server-side API and a SQLite database, or `--template durable-objects` for a real-time chat that keeps each room in its own Durable Object.
 - `scalev link` connects the folder to your project. To create a new project from the folder instead, run `scalev link --name "Editorial CMS"`.
 - `scalev dev` runs the app on your computer, by default at `http://localhost:8792`.
 
@@ -78,9 +78,9 @@ Add a `scalev.json` file at the root of your project:
 | `build` | The command that builds your app. |
 | `assets` | The folder your build writes static files to. Defaults to `dist`. |
 | `worker` | Optional. The entry file for server-side code. Leave it out for a static app. See [What your server code can use](#what-your-server-code-can-use). |
-| `handler` | Optional, CLI 0.8.0 or later. `"app"`, the default, sends requests that aren't files to a Durable Object class named `App`. `"worker"` sends them to the worker file's default export. |
-| `schedules` | Optional with CLI 0.9.0+. [Schedule background jobs](/docs/schedule-background-jobs) with named Worker functions. New schedules start on deployment, including Preview by default. |
-| `durableObjects` | Optional, CLI 0.8.0 or later. Your own Durable Object classes, as binding names mapped to classes the worker file exports, such as `{ "ROOMS": "ChatRoom" }`. |
+| `handler` | Optional. `"app"`, the default, sends requests that aren't files to a Durable Object class named `App`. `"worker"` sends them to the worker file's default export. |
+| `schedules` | Optional. [Schedule background jobs](/docs/schedule-background-jobs) with named Worker functions. New schedules start on deployment, including Preview by default. |
+| `durableObjects` | Optional. Your own Durable Object classes, as binding names mapped to classes the worker file exports, such as `{ "ROOMS": "ChatRoom" }`. |
 | `compatibilityDate` | Optional. The Cloudflare Workers compatibility date. Defaults to `2026-05-23`. |
 
 `scalev link` adds the project and business to the file. Commit `scalev.json` so your team and CI deploy the same project.
@@ -91,20 +91,22 @@ When you deploy, the CLI builds on your computer and uploads the result: at most
 
 The project page's **Coding agent & CLI** card has a prompt to copy into Claude Code, Codex, Cursor, or another coding agent. It has this project's CLI commands and tells the agent to install the `scalev-apps` skill.
 
-The skill teaches a coding agent how to build, test, and deploy a Scalev app: choosing a stack, the rules in [How Scalev serves requests](#how-scalev-serves-requests), the CLI, Preview, and GitHub Actions. Scalev CLI 0.6.0 or later installs it when you run `scalev init`, `scalev link`, or `scalev git clone`. It goes in `.claude/skills/scalev-apps` for Claude Code and `.agents/skills/scalev-apps` for Codex, Cursor, and other agents, with a `.gitignore` that keeps it out of your repository. `scalev deploy` refreshes it after you update the CLI.
+The skill teaches a coding agent how to build, test, and deploy a Scalev app: choosing a stack, the rules in [How Scalev serves requests](#how-scalev-serves-requests), the CLI, Preview, and GitHub Actions. The CLI installs the bundled Apps skill when you run `scalev init`, `scalev link`, or `scalev git clone`. It goes in `.claude/skills/scalev-apps` for Claude Code and `.agents/skills/scalev-apps` for Codex, Cursor, and other agents, with a `.gitignore` that keeps it out of your repository. Use `scalev skill update` to refresh installed skills without updating the CLI. Add `--global` to install or update skills in your home directory.
 
 | Task | Command |
 | --- | --- |
-| Add or refresh the skill in a project | `scalev skill install` |
-| Install it for every project on your computer | `scalev skill install --global` |
+| List official skills | `scalev skill list` |
+| Install the latest Apps skill | `scalev skill install scalev-apps` |
+| Install the bundled Apps skill offline | `scalev skill install` |
+| Install the skill for HTML Mode landing pages and checkout flows | `scalev skill install scalev-landing-pages` |
+| Install all official skills | `scalev skill install --all` |
+| Update installed skills for every project on your computer | `scalev skill update --global` |
 | Install it as a Claude Code plugin, with the Scalev MCP server | `/plugin marketplace add scalevcom/skills`, then `/plugin install scalev-apps@scalev` |
 | Install it with the `skills` CLI | `npx skills add scalevcom/skills` |
 
-The skill's source is public at [scalevcom/skills](https://github.com/scalevcom/skills).
+Named installs and updates use the public skills at [scalevcom/skills](https://github.com/scalevcom/skills).
 
 ## Work on the same source with Git
-
-The `scalev git` commands need Scalev CLI 0.5.0 or later. Check your version with `scalev --version`.
 
 To get the project's source, including Apps AI's commits, log in and clone it:
 
@@ -162,7 +164,7 @@ For example, a calculator can run entirely in the browser. A booking tool or edi
 Server code runs on Cloudflare Workers and keeps its data in Durable Objects. It comes in two shapes:
 
 - **One `App` object**, the default. Export a Durable Object class named `App`. Every request that isn't a file from your build goes to that one object, so every visitor shares its database. Start here for most apps.
-- **Your own Durable Objects**, with CLI 0.8.0 or later. Set `"handler": "worker"` and declare your classes under `durableObjects`. Requests go to the worker file's default export, which sends each one to the object it belongs to, such as one object per chat room, document, or customer. See [Scale with your own Durable Objects](#scale-with-your-own-durable-objects).
+- **Your own Durable Objects**. Set `"handler": "worker"` and declare your classes under `durableObjects`. Requests go to the worker file's default export, which sends each one to the object it belongs to, such as one object per chat room, document, or customer. See [Scale with your own Durable Objects](#scale-with-your-own-durable-objects).
 
 Your server code has:
 

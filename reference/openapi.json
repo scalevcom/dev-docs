@@ -1491,7 +1491,7 @@
           "Apps"
         ],
         "summary": "List secret names and configuration status",
-        "description": "Returns names and configuration status only. Owners can manage values in the project Settings → Secrets.\n\nWith Scalev CLI 0.4.0 or later, run\n\n```sh\nscalev secrets list --json\n```\n",
+        "description": "Returns names and configuration status only. Owners can manage values in the project Settings → Secrets.\n\nWith the latest Scalev CLI, run\n\n```sh\nscalev secrets list --json\n```\n",
         "security": [
           {
             "bearerAuth": []
@@ -1599,7 +1599,7 @@
           "Apps"
         ],
         "summary": "Add a key to Preview and Production",
-        "description": "Owner access and the stated machine scopes are required. Values are write-only. Reserved platform binding names are rejected.\n\nWith Scalev CLI 0.4.0 or later, create the pair with two hidden prompts. Use `--same` instead to enter one value for both.\n\n```sh\nscalev secrets set OPENAI_API_KEY --separate\n```\n",
+        "description": "Owner access and the stated machine scopes are required. Values are write-only. Reserved platform binding names are rejected.\n\nWith the latest Scalev CLI, create the pair with two hidden prompts. Use `--same` instead to enter one value for both.\n\n```sh\nscalev secrets set OPENAI_API_KEY --separate\n```\n",
         "security": [
           {
             "bearerAuth": []
@@ -1692,7 +1692,7 @@
           "Apps"
         ],
         "summary": "Delete a key from Preview and Production",
-        "description": "Owner access and the stated machine scopes are required. Values are write-only. Reserved platform binding names are rejected.\n\nWith Scalev CLI 0.4.0 or later, confirm the name when prompted to delete it from both environments.\n\n```sh\nscalev secrets delete OPENAI_API_KEY\n```\n",
+        "description": "Owner access and the stated machine scopes are required. Values are write-only. Reserved platform binding names are rejected.\n\nWith the latest Scalev CLI, confirm the name when prompted to delete it from both environments.\n\n```sh\nscalev secrets delete OPENAI_API_KEY\n```\n",
         "security": [
           {
             "bearerAuth": []
@@ -1756,7 +1756,7 @@
           "Apps"
         ],
         "summary": "Replace both environment values",
-        "description": "Owner access and the stated machine scopes are required. Values are write-only. Reserved platform binding names are rejected.\n\nWith Scalev CLI 0.4.0 or later, run\n\n```sh\nscalev secrets set OPENAI_API_KEY --env both --separate\n```\n",
+        "description": "Owner access and the stated machine scopes are required. Values are write-only. Reserved platform binding names are rejected.\n\nWith the latest Scalev CLI, run\n\n```sh\nscalev secrets set OPENAI_API_KEY --env both --separate\n```\n",
         "security": [
           {
             "bearerAuth": []
@@ -1871,7 +1871,7 @@
           "Apps"
         ],
         "summary": "Replace the Preview value",
-        "description": "Owner access and the stated machine scopes are required. Values are write-only. Reserved platform binding names are rejected.\n\nWith Scalev CLI 0.4.0 or later, run\n\n```sh\nscalev secrets set OPENAI_API_KEY --env preview\n```\n",
+        "description": "Owner access and the stated machine scopes are required. Values are write-only. Reserved platform binding names are rejected.\n\nWith the latest Scalev CLI, run\n\n```sh\nscalev secrets set OPENAI_API_KEY --env preview\n```\n",
         "security": [
           {
             "bearerAuth": []
@@ -1957,7 +1957,7 @@
           "Apps"
         ],
         "summary": "Replace the Production value",
-        "description": "Owner access and the stated machine scopes are required. Values are write-only. Reserved platform binding names are rejected.\n\nWith Scalev CLI 0.4.0 or later, run\n\n```sh\nscalev secrets set OPENAI_API_KEY --env production\n```\n",
+        "description": "Owner access and the stated machine scopes are required. Values are write-only. Reserved platform binding names are rejected.\n\nWith the latest Scalev CLI, run\n\n```sh\nscalev secrets set OPENAI_API_KEY --env production\n```\n",
         "security": [
           {
             "bearerAuth": []
