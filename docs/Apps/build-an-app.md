@@ -96,7 +96,9 @@ For example, an app that builds into `dist` and uses a Worker can use these sett
 | `durableObjects` | Optional. Your own Durable Object classes, as binding names mapped to classes the worker file exports, such as `{ "ROOMS": "ChatRoom" }`. |
 | `compatibilityDate` | Optional. The Cloudflare Workers compatibility date. Defaults to `2026-05-23`. |
 
-Linking adds the app and business to the file. Commit `scalev.json` so your team and CI deploy the same app.
+Run `scalev apps link` to save `app_id`, `business` and `api`. Commit `scalev.json` so your team and CI deploy the same app.
+
+The CLI also saves `project_id` for older versions. Existing folders with just `project_id` work as they are. When both fields are present, use the same ID. To change the linked app, run `scalev apps link` again.
 
 When you deploy, the CLI builds on your computer and uploads the result: at most 20 MiB and 5,000 files. It skips dotfiles, `node_modules`, `AGENTS.md`, and `CLAUDE.md`. It refuses symbolic links and database or key files (`.sqlite`, `.db`, `.pem`, `.key`).
 
