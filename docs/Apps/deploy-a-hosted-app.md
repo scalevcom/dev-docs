@@ -117,7 +117,7 @@ Each environment stores uploaded files separately from builds. Before you publis
 
 Use an API key to deploy from GitHub Actions or another CI service.
 
-1. As the business owner, create a restricted API key with `hosted_app:read` and `hosted_app:deploy`. Apps accepts only owner-issued keys.
+1. Create a restricted API key with `hosted_app:read` and `hosted_app:deploy`. Your role needs **Apps Read** and **Apps Deploy** for the workflow to run.
 2. Store it in your CI secrets and expose it to the deploy step as `SCALEV_API_KEY`. While this variable is set, the CLI uses the key and refuses `scalev auth login`.
 3. Commit `scalev.json` and your build files.
 
@@ -181,7 +181,7 @@ If a deployment fails, choose **Detail** next to it in **Riwayat** to see the er
 
 ## Give your team access
 
-Grant Apps permissions in your business's role settings. For example, someone who reviews projects needs **Apps List** and **Apps Read**. Add **Apps Update** for someone who builds with Apps AI or Git, and **Apps Deploy** for someone who releases. Restricted API keys and OAuth apps use the matching scopes.
+Grant Apps permissions in your business's role settings. For example, someone who reviews projects needs **Apps List** and **Apps Read**. Add **Apps Update** for someone who builds with Apps AI or Git, and **Apps Deploy** for someone who releases. For API calls, Scalev checks both the credential’s scopes and the current permissions of the member who created the API key or authorized the OAuth app.
 
 | Permission | What it allows | API scope |
 | --- | --- | --- |
@@ -196,7 +196,7 @@ Grant Apps permissions in your business's role settings. For example, someone wh
 | **Apps Secrets Preview Write** | Set Preview secret values | `hosted_app:secrets:preview:write` |
 | **Apps Secrets Production Write** | Set Production secret values | `hosted_app:secrets:production:write` |
 
-Apps accepts API keys and OAuth tokens only when the business owner issued them. Request secret scopes explicitly with `scalev auth login --with-secrets`.
+Request secret scopes explicitly with `scalev auth login --with-secrets`.
 
 ## Limits
 
