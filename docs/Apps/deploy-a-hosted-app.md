@@ -204,8 +204,9 @@ Apps accepts API keys and OAuth tokens only when the business owner issued them.
 | --- | --- |
 | Active projects per business | Lite 1, Basic 3, Pro 5, Ultimate 10. The **Apps** page shows your actual limit. |
 | Included hosting requests | 100,000 per app per UTC calendar month across hosted Preview and Production. Additional requests use Volt. |
-| CPU time per request | 50 ms |
-| Subrequests per request | 50. Calls to your own Durable Objects are exempt. |
+| CPU time per HTTP request | 1 second |
+| Subrequests per HTTP request | 250. Calls to your own Durable Objects are exempt. |
+| [Managed job](/docs/schedule-background-jobs) per automatic or manual run | 2 seconds of CPU time, 1,000 subrequests and 60 seconds of elapsed time. Each dispatch counts as four hosting requests. |
 | Durable Object storage | 10 GB of SQLite per object |
 | Durable Objects in an Apps AI draft | 1,000 per branch |
 | CLI deployment | 20 MiB and 5,000 files |
