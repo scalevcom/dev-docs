@@ -96,7 +96,7 @@ node -e 'process.stdout.write(process.env.NEW_PREVIEW_KEY)' | scalev apps secret
 
 Send the value as JSON: `shared` for one value applied to both environments, or `preview` and `production` fields. Creating a name that already exists returns `409 secret_exists`. If a response returns `503` with `secret_retry_preview`, `secret_retry_production`, or `secret_retry_both`, send the value again for the environments it names.
 
-Apps accepts API keys and OAuth tokens only when the business owner issued them.
+Use a restricted API key or an OAuth token with the scopes listed above. Your role must also include the matching [Apps permissions](/docs/deploy-a-hosted-app#give-your-team-access).
 
 The Scalev MCP server provides read-only access to secret names and status. Enter values in the dashboard, the CLI, or the API. [List secret names and status](/reference/listhostedappsecrets)
 
