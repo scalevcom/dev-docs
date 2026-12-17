@@ -40,7 +40,7 @@ You need Node.js 22 or later and the latest [Scalev CLI](/docs/scalev-cli). Run 
 npm install -g @scalev/cli@latest
 ```
 
-Use `scalev apps list` to find project IDs without linking a folder. Run `scalev apps get PROJECT_ID` for details and `scalev apps versions PROJECT_ID` for commits and builds. See the [CLI command reference](/docs/scalev-cli-reference) for project settings, usage and deployment history.
+Use `scalev apps list` to find project IDs without linking a folder. Run `scalev apps get PROJECT_ID` for details and `scalev apps versions PROJECT_ID` for commits and builds. See the [CLI command reference](/docs/scalev-cli-commands#apps-projects-and-usage) for project settings, usage and deployment history.
 
 ### Start a new app
 
@@ -117,7 +117,7 @@ The skill teaches a coding agent how to build, test, and deploy a Scalev app: ch
 | Install the bundled Apps skill offline | `scalev skill install` |
 | Install the skill for HTML Mode landing pages and checkout flows | `scalev skill install scalev-pages` |
 | Install all official skills | `scalev skill install --all` |
-| Update installed skills for every project on your computer | `scalev skill update --global` |
+| Update skills installed in your home directory | `scalev skill update --global` |
 | Install it as a Claude Code plugin, with the Scalev MCP server | `/plugin marketplace add scalevcom/skills`, then `/plugin install scalev-apps@scalev` |
 | Install it with the `skills` CLI | `npx skills add scalevcom/skills` |
 

@@ -8,7 +8,7 @@ metadata:
 ---
 Use `scalev pages` from any directory with Node.js 22 or newer. You can work without a Scalev Apps project. Page authoring supports HTML Mode only. Builder mode is deprecated.
 
-See [Scalev CLI](/docs/scalev-cli) to switch businesses, check permissions and update the CLI. The [command reference](/docs/scalev-cli-reference) maps each action to its API endpoint.
+See [Scalev CLI](/docs/scalev-cli) to switch businesses, check permissions and update the CLI. See the [Pages commands](/docs/scalev-cli-commands#pages-and-saved-displays) for syntax and the [CLI to API mapping](/docs/scalev-cli-reference#pages-and-saved-displays) for HTTP requests.
 
 ## Set up a page folder
 

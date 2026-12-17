@@ -79,6 +79,8 @@ For write actions, the assistant can send endpoint fields directly or inside the
 
 ## Use an official skill
 
+If you work with local files, you can also [install skills with Scalev CLI](/docs/scalev-cli-automation#install-skills-for-your-agent). The CLI and connector use separate sessions.
+
 Ask your assistant to find a skill for the task. The connector includes the [Scalev skills](https://github.com/scalevcom/skills) and reads them locally. Your existing business permissions still apply.
 
 1. Call `list_skills` with `{"query":"checkout"}`, or use the `recommended_skill` from a matching `search` result.

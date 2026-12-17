@@ -949,7 +949,7 @@
         ],
         "operationId": "createHostedApp",
         "summary": "Create an Apps project",
-        "description": "Creates a project that members can open in Apps AI or edit with Git. Supply a name of 1 to 100 characters. The pilot allows three active projects per business.\n\nIn a directory initialized with `scalev apps init`, create and link the project with\n\n```sh\nscalev link --name \"Editorial CMS\"\n```\n",
+        "description": "Creates a project that members can open in Apps AI or edit with Git. Supply a name of 1 to 100 characters. The pilot allows three active projects per business.\n\nIn a directory initialized with `scalev apps init`, create and link the project with\n\n```sh\nscalev apps create --name \"Editorial CMS\"\n```\n",
         "security": [
           {
             "bearerAuth": []
@@ -1232,7 +1232,7 @@
         ],
         "operationId": "getHostedApp",
         "summary": "Read an Apps project",
-        "description": "Returns the project and its 20 most recent deployments, newest first.\n\nShow the linked project and its deployment history with\n\n```sh\nscalev logs --json\n```\n",
+        "description": "Returns the project and its 20 most recent deployments, newest first.\n\nShow the linked project and its deployment history with\n\n```sh\nscalev apps logs --json\n```\n",
         "security": [
           {
             "bearerAuth": []
@@ -1309,7 +1309,7 @@
           "Apps"
         ],
         "summary": "Read the project's Git remote",
-        "description": "Returns the remote and branch to clone and push. Without GitHub, `url` is the Scalev remote `https://repo.scalev.app/git/PROJECT_ID.git` and `branch` is `main`. While a GitHub repository is connected, `url` and `branch` point to GitHub, and pushes to the Scalev remote are rejected with HTTP 403. While GitHub is still connecting, those pushes return HTTP 409; retry once it connects.\n\nA push changes neither environment unless `auto_preview` is on, which deploys Preview. Production changes only through a release.\n\nClone the project with the Scalev credential helper configured, or add the remote to an existing checkout:\n\n```sh\nscalev git clone --project PROJECT_ID\nscalev git remote add --project PROJECT_ID\n```\n",
+        "description": "Returns the remote and branch to clone and push. Without GitHub, `url` is the Scalev remote `https://repo.scalev.app/git/PROJECT_ID.git` and `branch` is `main`. While a GitHub repository is connected, `url` and `branch` point to GitHub, and pushes to the Scalev remote are rejected with HTTP 403. While GitHub is still connecting, those pushes return HTTP 409; retry once it connects.\n\nA push changes neither environment unless `auto_preview` is on, which deploys Preview. Production changes only through a release.\n\nClone the project with the Scalev credential helper configured, or add the remote to an existing checkout:\n\n```sh\nscalev apps git clone --project PROJECT_ID\nscalev apps git remote add --project PROJECT_ID\n```\n",
         "security": [
           {
             "bearerAuth": []
@@ -1491,7 +1491,7 @@
           "Apps"
         ],
         "summary": "List secret names and configuration status",
-        "description": "Returns names and configuration status only. Owners can manage values in the project Settings → Secrets.\n\nWith the latest Scalev CLI, run\n\n```sh\nscalev secrets list --json\n```\n",
+        "description": "Returns names and configuration status only. Owners can manage values in the project Settings → Secrets.\n\nWith the latest Scalev CLI, run\n\n```sh\nscalev apps secrets list --json\n```\n",
         "security": [
           {
             "bearerAuth": []
@@ -1599,7 +1599,7 @@
           "Apps"
         ],
         "summary": "Add a key to Preview and Production",
-        "description": "Owner access and the stated machine scopes are required. Values are write-only. Reserved platform binding names are rejected.\n\nWith the latest Scalev CLI, create the pair with two hidden prompts. Use `--same` instead to enter one value for both.\n\n```sh\nscalev secrets set OPENAI_API_KEY --separate\n```\n",
+        "description": "Owner access and the stated machine scopes are required. Values are write-only. Reserved platform binding names are rejected.\n\nWith the latest Scalev CLI, create the pair with two hidden prompts. Use `--same` instead to enter one value for both.\n\n```sh\nscalev apps secrets set OPENAI_API_KEY --separate\n```\n",
         "security": [
           {
             "bearerAuth": []
@@ -1692,7 +1692,7 @@
           "Apps"
         ],
         "summary": "Delete a key from Preview and Production",
-        "description": "Owner access and the stated machine scopes are required. Values are write-only. Reserved platform binding names are rejected.\n\nWith the latest Scalev CLI, confirm the name when prompted to delete it from both environments.\n\n```sh\nscalev secrets delete OPENAI_API_KEY\n```\n",
+        "description": "Owner access and the stated machine scopes are required. Values are write-only. Reserved platform binding names are rejected.\n\nWith the latest Scalev CLI, confirm the name when prompted to delete it from both environments.\n\n```sh\nscalev apps secrets delete OPENAI_API_KEY\n```\n",
         "security": [
           {
             "bearerAuth": []
@@ -1756,7 +1756,7 @@
           "Apps"
         ],
         "summary": "Replace both environment values",
-        "description": "Owner access and the stated machine scopes are required. Values are write-only. Reserved platform binding names are rejected.\n\nWith the latest Scalev CLI, run\n\n```sh\nscalev secrets set OPENAI_API_KEY --env both --separate\n```\n",
+        "description": "Owner access and the stated machine scopes are required. Values are write-only. Reserved platform binding names are rejected.\n\nWith the latest Scalev CLI, run\n\n```sh\nscalev apps secrets set OPENAI_API_KEY --env both --separate\n```\n",
         "security": [
           {
             "bearerAuth": []
@@ -1871,7 +1871,7 @@
           "Apps"
         ],
         "summary": "Replace the Preview value",
-        "description": "Owner access and the stated machine scopes are required. Values are write-only. Reserved platform binding names are rejected.\n\nWith the latest Scalev CLI, run\n\n```sh\nscalev secrets set OPENAI_API_KEY --env preview\n```\n",
+        "description": "Owner access and the stated machine scopes are required. Values are write-only. Reserved platform binding names are rejected.\n\nWith the latest Scalev CLI, run\n\n```sh\nscalev apps secrets set OPENAI_API_KEY --env preview\n```\n",
         "security": [
           {
             "bearerAuth": []
@@ -1957,7 +1957,7 @@
           "Apps"
         ],
         "summary": "Replace the Production value",
-        "description": "Owner access and the stated machine scopes are required. Values are write-only. Reserved platform binding names are rejected.\n\nWith the latest Scalev CLI, run\n\n```sh\nscalev secrets set OPENAI_API_KEY --env production\n```\n",
+        "description": "Owner access and the stated machine scopes are required. Values are write-only. Reserved platform binding names are rejected.\n\nWith the latest Scalev CLI, run\n\n```sh\nscalev apps secrets set OPENAI_API_KEY --env production\n```\n",
         "security": [
           {
             "bearerAuth": []
@@ -2023,7 +2023,7 @@
         ],
         "operationId": "getHostedDeploymentDiagnostics",
         "summary": "Read deployment diagnostics",
-        "description": "Returns deployment and runtime diagnostics.\n\nFrom the linked project directory, run\n\n```sh\nscalev logs --deployment DEPLOYMENT_ID --json\n```\n",
+        "description": "Returns deployment and runtime diagnostics.\n\nFrom the linked project directory, run\n\n```sh\nscalev apps logs --deployment DEPLOYMENT_ID --json\n```\n",
         "security": [
           {
             "bearerAuth": []
@@ -2236,7 +2236,7 @@
         ],
         "operationId": "createHostedAppFileUpload",
         "summary": "Authorize one file upload to Preview",
-        "description": "Request a grant with the file's name, MIME type, byte count and SHA-256 digest. Then PUT the exact bytes to the returned `url` within five minutes, sending only `Authorization: Bearer <token>`. Keep the token private.\n\nThe key is `uploads/<sha256>/<name>`, where the name keeps letters, digits, `_`, `.` and `-`, up to 96 characters. A successful PUT returns HTTP 201 with `key`, `size`, `content_type` and `environment` set to `preview`. Bytes that don't match the size or digest return HTTP 400, and an expired token returns HTTP 401. Repeating the same upload is safe.\n\nThe app reads the key through its server-side `FILES` binding. Uploading changes only Preview storage. It doesn't deploy code or copy the file to Production.\n\nFrom a linked project directory, run\n\n```sh\nscalev files upload cover.png --json\n```\n",
+        "description": "Request a grant with the file's name, MIME type, byte count and SHA-256 digest. Then PUT the exact bytes to the returned `url` within five minutes, sending only `Authorization: Bearer <token>`. Keep the token private.\n\nThe key is `uploads/<sha256>/<name>`, where the name keeps letters, digits, `_`, `.` and `-`, up to 96 characters. A successful PUT returns HTTP 201 with `key`, `size`, `content_type` and `environment` set to `preview`. Bytes that don't match the size or digest return HTTP 400, and an expired token returns HTTP 401. Repeating the same upload is safe.\n\nThe app reads the key through its server-side `FILES` binding. Uploading changes only Preview storage. It doesn't deploy code or copy the file to Production.\n\nFrom a linked project directory, run\n\n```sh\nscalev apps files upload cover.png --json\n```\n",
         "security": [
           {
             "bearerAuth": []
@@ -2365,7 +2365,7 @@
         ],
         "operationId": "copyHostedAppFileToProduction",
         "summary": "Copy a Preview file to Production",
-        "description": "Copies the Preview bytes to the same `FILES` key in Production. Only `uploads/` keys can be copied. Scalev checks the bytes against the digest in the key, so a changed file returns HTTP 409 and must be uploaded again. Retrying is safe. Copying doesn't publish a release.\n\nFrom a linked project directory, run\n\n```sh\nscalev files copy-to-production KEY --json\n```\n",
+        "description": "Copies the Preview bytes to the same `FILES` key in Production. Only `uploads/` keys can be copied. Scalev checks the bytes against the digest in the key, so a changed file returns HTTP 409 and must be uploaded again. Retrying is safe. Copying doesn't publish a release.\n\nFrom a linked project directory, run\n\n```sh\nscalev apps files copy-to-production KEY --json\n```\n",
         "security": [
           {
             "bearerAuth": []
@@ -2468,7 +2468,7 @@
         ],
         "operationId": "createHostedAppArtifactUpload",
         "summary": "Authorize a private artifact upload",
-        "description": "Authorize an upload for a bring-your-own-code project with hosted_app:deploy. Send the raw ZIP to the five-minute upload_url with the exact returned headers. Keep the URL and upload_token confidential. Only the two Scalev API requests use the Scalev credential. Complete the upload before requesting a deployment.\n\nThe CLI requests upload authorization as part of deploying a Preview.\n\n```sh\nscalev deploy --json\n```\n",
+        "description": "Authorize an upload for a bring-your-own-code project with hosted_app:deploy. Send the raw ZIP to the five-minute upload_url with the exact returned headers. Keep the URL and upload_token confidential. Only the two Scalev API requests use the Scalev credential. Complete the upload before requesting a deployment.\n\nThe CLI requests upload authorization as part of deploying a Preview.\n\n```sh\nscalev apps deploy --json\n```\n",
         "security": [
           {
             "bearerAuth": []
@@ -2609,7 +2609,7 @@
         ],
         "operationId": "completeHostedAppArtifactUpload",
         "summary": "Verify and register an uploaded CLI artifact",
-        "description": "Submit the upload_token to the same project within 15 minutes of authorization using hosted_app:deploy. Scalev checks the claimed byte count, SHA-256 and ZIP manifest. A 503 can be retried with the same token before expiry. Repeated successful completion returns the same artifact ID. Deployment is a separate action.\n\nThe CLI sends the ZIP to the authorized storage URL and completes verification before deploying Preview.\n\n```sh\nscalev deploy --json\n```\n",
+        "description": "Submit the upload_token to the same project within 15 minutes of authorization using hosted_app:deploy. Scalev checks the claimed byte count, SHA-256 and ZIP manifest. A 503 can be retried with the same token before expiry. Repeated successful completion returns the same artifact ID. Deployment is a separate action.\n\nThe CLI sends the ZIP to the authorized storage URL and completes verification before deploying Preview.\n\n```sh\nscalev apps deploy --json\n```\n",
         "security": [
           {
             "bearerAuth": []
@@ -2712,7 +2712,7 @@
         ],
         "operationId": "getHostedPreview",
         "summary": "Read hosted Preview",
-        "description": "Returns the current public Preview URL, its serving deployment, and the latest Preview attempt. Before the first deployment these may be null. Set draft=true to compare the private editor draft with the serving Preview.\n\nFrom the linked project directory, run\n\n```sh\nscalev preview --json\n```\n",
+        "description": "Returns the current public Preview URL, its serving deployment, and the latest Preview attempt. Before the first deployment these may be null. Set draft=true to compare the private editor draft with the serving Preview.\n\nFrom the linked project directory, run\n\n```sh\nscalev apps preview --json\n```\n",
         "security": [
           {
             "bearerAuth": []
@@ -3014,7 +3014,7 @@
         ],
         "operationId": "deployHostedPreview",
         "summary": "Update Preview",
-        "description": "Capture the editor snapshot or select the uploaded CLI artifact. Set publish to promote\n\nTo build an earlier version, pass its `commit` from List versions. It must be on the published history of the default branch, otherwise the request fails with `422 unknown_commit` and nothing is queued. Without `commit` or `artifact_id`, Preview builds the head of the default branch.\n\nBuild, upload and deploy a Preview from the linked directory. Add `--publish` to promote the same artifact after Preview succeeds.\n\n```sh\nscalev deploy --json\n```\n",
+        "description": "Capture the editor snapshot or select the uploaded CLI artifact. Set publish to promote\n\nTo build an earlier version, pass its `commit` from List versions. It must be on the published history of the default branch, otherwise the request fails with `422 unknown_commit` and nothing is queued. Without `commit` or `artifact_id`, Preview builds the head of the default branch.\n\nBuild, upload and deploy a Preview from the linked directory. Add `--publish` to promote the same artifact after Preview succeeds.\n\n```sh\nscalev apps deploy --json\n```\n",
         "security": [
           {
             "bearerAuth": []
@@ -3111,7 +3111,7 @@
         ],
         "operationId": "releaseHostedDeployment",
         "summary": "Change Production release",
-        "description": "Publish or roll back to the selected successful deployment, or unpublish Production.\n\nPublish the exact successful Preview deployment with the following command. To restore an earlier version use `scalev apps rollback --deployment PREVIOUS_DEPLOYMENT_ID`. Use `scalev apps unpublish` to take Production offline.\n\n```sh\nscalev publish --deployment PREVIEW_DEPLOYMENT_ID --json\n```\n",
+        "description": "Publish or roll back to the selected successful deployment, or unpublish Production.\n\nPublish the exact successful Preview deployment with the following command. To restore an earlier version use `scalev apps rollback --deployment PREVIOUS_DEPLOYMENT_ID`. Use `scalev apps unpublish` to take Production offline.\n\n```sh\nscalev apps publish --deployment PREVIEW_DEPLOYMENT_ID --json\n```\n",
         "security": [
           {
             "bearerAuth": []
@@ -3271,7 +3271,7 @@
         ],
         "operationId": "retryHostedDeployment",
         "summary": "Retry a failed deployment",
-        "description": "Reconcile the same immutable deployment.\n\nRepeat the original command in the same directory with its original idempotency key to resume the same deployment.\n\n```sh\nscalev deploy --idempotency-key ORIGINAL_OPERATION_KEY --json\n```\n",
+        "description": "Reconcile the same immutable deployment.\n\nRepeat the original command in the same directory with its original idempotency key to resume the same deployment.\n\n```sh\nscalev apps deploy --idempotency-key ORIGINAL_OPERATION_KEY --json\n```\n",
         "security": [
           {
             "bearerAuth": []
@@ -3729,7 +3729,7 @@
         ],
         "operationId": "getHostedEnvironmentHealth",
         "summary": "Read public URL health",
-        "description": "Latest public DNS and HTTPS check, serving identity and signed readiness result.\n\nFrom the linked project directory, run\n\n```sh\nscalev health --env preview --json\n```\n",
+        "description": "Latest public DNS and HTTPS check, serving identity and signed readiness result.\n\nFrom the linked project directory, run\n\n```sh\nscalev apps health --env preview --json\n```\n",
         "security": [
           {
             "bearerAuth": []
@@ -3796,7 +3796,7 @@
         ],
         "operationId": "getHostedEnvironmentMetrics",
         "summary": "Read traffic and Worker CPU",
-        "description": "Request counts, HTTP 5xx fraction, response latency, CPU quantiles and measured Production cache outcomes. Time bounds are\n\nFrom the linked project directory, run\n\n```sh\nscalev metrics --env production --range 24h --json\n```\n",
+        "description": "Request counts, HTTP 5xx fraction, response latency, CPU quantiles and measured Production cache outcomes. Time bounds are\n\nFrom the linked project directory, run\n\n```sh\nscalev apps metrics --env production --range 24h --json\n```\n",
         "security": [
           {
             "bearerAuth": []
@@ -3893,7 +3893,7 @@
         ],
         "operationId": "getHostedEnvironmentLogs",
         "summary": "Read retained server errors",
-        "description": "Returns redacted HTTP 5xx responses, console errors and Worker exceptions, including errors during an HTTP 200 response. Use the opaque cursor with the same interval and filters. API keys must explicitly grant hosted_app:logs:read.\nA row with `partial: true` describes a nested Durable Object call. A later read can return the outer HTTP request under the same ID. Prefer its timestamp, method, path, status and duration, and keep the combined error messages.\n\nFrom the linked project directory, run\n\n```sh\nscalev logs --env production --range 1h --severity error --json\n```\n",
+        "description": "Returns redacted HTTP 5xx responses, console errors and Worker exceptions, including errors during an HTTP 200 response. Use the opaque cursor with the same interval and filters. API keys must explicitly grant hosted_app:logs:read.\nA row with `partial: true` describes a nested Durable Object call. A later read can return the outer HTTP request under the same ID. Prefer its timestamp, method, path, status and duration, and keep the combined error messages.\n\nFrom the linked project directory, run\n\n```sh\nscalev apps logs --env production --range 1h --severity error --json\n```\n",
         "security": [
           {
             "bearerAuth": []
@@ -4022,7 +4022,7 @@
         ],
         "operationId": "createHostedEnvironmentLiveLogSession",
         "summary": "Open a temporary live server log stream",
-        "description": "Opens a read-only stream for this project and hosted environment. API keys must explicitly grant `hosted_app:logs:read`.\nFetch the returned HTTPS `url` using `Authorization: Bearer <token>` and `Accept: application/x-ndjson`. Keep the session token in memory only. An expired or disconnected stream requires a new session.\nEach newline-delimited JSON event has a `type`. `ready` opens the stream and may set `sampling_possible` to true, `request` contains a redacted `request` with the same fields as a retained log entry, `gap` reports `reason` (`sampled`, `disconnected`, or `backpressure`), and `end` closes the stream. All HTTP statuses and console levels are eligible. Sampling or interruption can leave gaps. Successful requests without exceptions or console errors are visible live only.\nFrames can arrive separately for an outer HTTP request and its Durable Object call, in either order. Group requests by `id` before filtering and retain distinct console level/message pairs across frames. A live request with `partial: true` contains only the Durable Object call. When an outer frame arrives, its HTTP metadata takes precedence. Replays may repeat previously received details.\n\nFollow new Production requests until you press Ctrl+C.\n\n```sh\nscalev logs --env production --follow\n```\n",
+        "description": "Opens a read-only stream for this project and hosted environment. API keys must explicitly grant `hosted_app:logs:read`.\nFetch the returned HTTPS `url` using `Authorization: Bearer <token>` and `Accept: application/x-ndjson`. Keep the session token in memory only. An expired or disconnected stream requires a new session.\nEach newline-delimited JSON event has a `type`. `ready` opens the stream and may set `sampling_possible` to true, `request` contains a redacted `request` with the same fields as a retained log entry, `gap` reports `reason` (`sampled`, `disconnected`, or `backpressure`), and `end` closes the stream. All HTTP statuses and console levels are eligible. Sampling or interruption can leave gaps. Successful requests without exceptions or console errors are visible live only.\nFrames can arrive separately for an outer HTTP request and its Durable Object call, in either order. Group requests by `id` before filtering and retain distinct console level/message pairs across frames. A live request with `partial: true` contains only the Durable Object call. When an outer frame arrives, its HTTP metadata takes precedence. Replays may repeat previously received details.\n\nFollow new Production requests until you press Ctrl+C.\n\n```sh\nscalev apps logs --env production --follow\n```\n",
         "security": [
           {
             "bearerAuth": []
@@ -6600,7 +6600,7 @@
         ],
         "operationId": "registerOAuthClient",
         "summary": "Register an OAuth client",
-        "description": "Dynamic Client Registration endpoint for platform clients. Registrations are attached to Scalev's official OAuth application for supported resource audiences. Public clients should use `token_endpoint_auth_method=none` and S256 PKCE. Registration needs no authentication and grants no business access. The `scope` registration field is ignored; request scopes during authorization, where the merchant approves them.",
+        "description": "Dynamic Client Registration endpoint for platform clients. Registrations are attached to Scalev's official OAuth application for supported resource audiences. Public clients should use `token_endpoint_auth_method=none` and S256 PKCE. Registration needs no authentication and grants no business access. The `scope` registration field is ignored; request scopes during authorization, where the merchant approves them. If a registered client omits the scope, the hosted consent form starts with no permissions selected.",
         "requestBody": {
           "$ref": "#/components/requestBodies/OAuthClientRegistrationRequestBody"
         },
@@ -6621,7 +6621,7 @@
         ],
         "operationId": "exchangeOAuthToken",
         "summary": "Exchange or refresh OAuth tokens",
-        "description": "No OAuth installation scope. OAuth flow endpoint. Confidential clients authenticate with `client_secret_post` or HTTP Basic auth. Public client registrations with `token_endpoint_auth_method=none` omit `client_secret`. Every authorization-code exchange must send a `code_verifier` that matches the S256 code challenge from the authorization request. Refresh issues tokens only for the businesses whose installation is still active and enabled; revoked or disabled businesses are left out and the others stay usable. Refresh returns `invalid_grant` when none remain.",
+        "description": "No OAuth installation scope. OAuth flow endpoint. Confidential clients authenticate with `client_secret_post` or HTTP Basic auth. Public client registrations with `token_endpoint_auth_method=none` omit `client_secret`. Every authorization-code exchange must send a `code_verifier` that matches the S256 code challenge from the authorization request. Codes are single-use. A registered client's permissions are limited to the scopes approved for that client that are still enabled on each installation. Refresh preserves this limit. Older registered clients refresh normally. Where several approvals could apply, only their shared permissions carry forward. Without a matching approval, identity and refresh remain available with no scoped permissions. Refresh includes only active, enabled installations. Other connected businesses remain usable if one is revoked or disabled. Refresh returns `invalid_grant` when none remain.",
         "requestBody": {
           "$ref": "#/components/requestBodies/OAuthTokenRequestBody"
         },
