@@ -60,7 +60,8 @@ Replace both occurrences of `BUSINESS_ID` with the same ID. Leave `SCALEV_API_KE
 ## Handle results and retries
 
 - Put flags after the command. For scripts, supply explicit IDs and filenames. Guided setup requires an interactive terminal. Browser login still needs a person even with `--no-open`.
-- Read structured results from stdout. Keep progress and diagnostics on stderr separate. Check the exit status before consuming a result. An error can also produce a JSON object on stdout.
+- Add `--json` to any command whose output you parse, including commands piped to `jq`. Without this flag, lists, details and validation results use a human-readable format. Check the exit status before consuming stdout. In JSON mode, an error can also produce an object on stdout. Keep progress and diagnostics on stderr separate.
+- For a Preview API, `scalev apps preview fetch /api/items --json` returns the HTTP status, headers and body. The body is a string. Use `jq '.body | fromjson'` to parse a JSON body. In text mode the CLI formats JSON responses and passes through other content such as HTML or binary files.
 - Inspect the response shape for each command. A list can contain `data` and pagination fields. For `scalev pages list`, pass a returned `next_cursor` as `--next-cursor TOKEN`, keeping the same filters. For `scalev email logs` and `scalev apps versions`, use `--cursor TOKEN`.
 - Failed page validation can return `valid: false` with a nonzero exit status. Inspect the validation result before saving. After an interrupted write, inspect the remote state first. For a retry of the same deployment or email, use the original `--idempotency-key`.
 - Add `--yes` only after approving the exact target and action. Commands can write data without that flag. Keep Production releases, live checkout submissions and real email sends behind explicit approval.
