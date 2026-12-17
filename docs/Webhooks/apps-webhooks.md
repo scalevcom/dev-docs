@@ -13,11 +13,11 @@ OAuth apps can receive webhooks on behalf of their users. When a user authorizes
 * Ensure your apps' requested events are within the specified events in your business settings
 * Your users must authorize your app to receive webhooks on their behalf
 
-Events sent to you on behalf of your users will have the signature calculated using **your business Signing Secret**, not the user's Signing Secret nor the app's Client Secret. This means:
+Scalev signs events sent on behalf of users with **your business Signing Secret**.
 
-* You don't need to ask your users for their Signing Secret to verify webhook requests. Instead, you can use your own Signing Secret to validate the signature.
-* If you have multiple apps, you can use the same Signing Secret for all of them to verify webhooks. This simplifies the process of handling webhooks across different apps. We add `X-Scalev-App-Id` header to identify which app the webhook is for, so you can handle them accordingly.
-* If you also receive webhooks for your own business, you can use the same Signing Secret to verify those webhooks as well. This means you don't need to maintain separate secrets for different webhook sources.
+* Verify each webhook signature with your own business Signing Secret. Keep each user's credentials private.
+* Use the `X-Scalev-App-Id` header to identify which app the event belongs to.
+* The same Signing Secret covers all your apps and webhooks for your own business.
 
 ## Checkout intent events
 
