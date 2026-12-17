@@ -18,7 +18,7 @@ Working on your computer? [Start in the terminal](#build-on-your-computer) to cr
 1. Open **Apps** and choose **Buat project** (Create project).
 2. Enter a **Nama project** (Project name) and create the project.
 
-Check **Apps** for your business’s active project limit. Each project gets its own [hosting allowances](/docs/apps-hosting-billing).
+Check **Apps** for your business’s active project limit. Each project gets its own [hosting allowances](/docs/apps-hosting-billing). [Move a project to Sampah](/docs/deploy-a-hosted-app#delete-or-restore-a-project) to free a slot. You have 24 hours to restore it.
 
 The project's Production address comes from its name when you create it. For example, "Print Quote" becomes `print-quote.scalev.app`. The address stays the same when you rename the project.
 

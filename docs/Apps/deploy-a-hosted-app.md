@@ -190,7 +190,7 @@ Grant Apps permissions in your business's role settings. For example, someone wh
 | **Apps Create** | Create projects | `hosted_app:create` |
 | **Apps Update** | Rename a project, edit with Apps AI, clone and push with Git, and upload files to Preview | `hosted_app:update` |
 | **Apps Deploy** | Deploy, publish, roll back, take Production offline, retry, copy files to Production, open Preview and view or reset its access code, and manage domains | `hosted_app:deploy` |
-| **Apps Delete** | Archive projects | `hosted_app:delete` |
+| **Apps Delete** | Delete and restore projects in the dashboard | Dashboard only |
 | **Apps Logs Read** | Read server logs and use **Live** | `hosted_app:logs:read` |
 | **Apps Secrets Read** | See secret names and status | `hosted_app:secrets:read` |
 | **Apps Secrets Preview Write** | Set Preview secret values | `hosted_app:secrets:preview:write` |
@@ -227,12 +227,20 @@ Apps becomes read-only on Free.
 
 - Every published app is taken out of Production. Preview keeps serving its last build, and members with **Apps Deploy** can still open it and view or reset its access code.
 - Builds that were waiting fail, and automatic Preview stops.
-- You can still open projects and read logs, metrics, and secret names. You can also take Production offline, archive projects, delete secrets, remove domains, and disconnect GitHub.
+- You can still open projects and read logs, metrics, and secret names. You can also take Production offline, move projects to Sampah, delete secrets, remove domains, and disconnect GitHub.
 
 Creating, editing, deploying, publishing, and uploading return `403 apps_not_allowed` until you upgrade. After upgrading, publish each app when you're ready.
 
-## Archive a project
+## Delete or restore a project
 
-Choose **Arsipkan project** (Archive project) on the project page. Take Production offline first, and wait for any deployment in progress to finish. Archiving takes Preview down, deletes the project's secrets, and frees a project slot. It needs the **Apps Delete** permission.
+In **Apps**, open the project and go to **Settings → Hapus project**. Take Production offline first and wait for any active deployment or Apps AI request to finish. Choose **Lanjut ke verifikasi**, then enter the code from your account email or authenticator app and choose **Pindahkan ke Sampah**.
+
+The project leaves the active list and frees its slot immediately. Preview and scheduled tasks stop. Your code, secrets, files, databases, and release history stay available for recovery for **24 hours**. **Sampah** can hold any number of projects.
+
+To undo deletion, choose **Sampah** in the **Apps** toolbar and choose **Pulihkan** before the displayed deadline. You need an eligible plan and a free active project slot. If all slots are in use, move another project to **Sampah** first. Restoring brings back the existing Preview. Publish Production separately.
+
+After the deadline, recovery closes and Scalev permanently removes project data from its active systems. Cleanup retries if a provider is unavailable. This includes the Scalev Git remote, Apps AI conversations, deployments, secrets, and both environments' databases and uploaded files. Your GitHub repository, local clones, domain registration, and independent billing records remain. Provider logs and backups follow their retention periods.
+
+Use the dashboard with the **Apps Delete** permission to delete or restore a project.
 
 To integrate with Apps directly, start with [List Apps projects](/reference/listhostedapps) in the API reference.
