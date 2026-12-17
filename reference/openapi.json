@@ -26,7 +26,7 @@
     },
     {
       "name": "Apps",
-      "description": "Projects, deployments, releases, monitoring and server-side secrets for hosted Preview and Production. Each action requires the corresponding Apps permission in the selected business. For OAuth tokens and API keys, the credential and the current role of the member who authorized the app or created the key must both allow the action.",
+      "description": "Apps, deployments, releases, monitoring and server-side secrets for hosted Preview and Production. Each action requires the corresponding Apps permission in the selected business. For OAuth tokens and API keys, the credential and the current role of the member who authorized the app or created the key must both allow the action.",
       "externalDocs": {
         "description": "Deploy and manage an app",
         "url": "https://dev.scalev.com/docs/deploy-a-hosted-app"
@@ -189,7 +189,7 @@
         ],
         "operationId": "sendEmail",
         "summary": "Send or schedule a transactional email",
-        "description": "Your business must have Apps enabled. You can send without a project ID. Supply a stable Idempotency-Key for retries. Each recipient uses one SES credit or 4 Volt unless exempt. Test addresses are free.",
+        "description": "Your business must have Apps enabled. The app ID is optional. Supply a stable Idempotency-Key for retries. Each recipient uses one SES credit or 4 Volt unless exempt. Test addresses are free.",
         "security": [
           {
             "bearerAuth": []
@@ -375,7 +375,7 @@
         ],
         "operationId": "sendEmailBatch",
         "summary": "Submit up to 100 emails atomically",
-        "description": "Your business must have Apps enabled. You can send without a project ID. Supply a stable Idempotency-Key for retries. Each recipient uses one SES credit or 4 Volt unless exempt. Test addresses are free.",
+        "description": "Your business must have Apps enabled. The app ID is optional. Supply a stable Idempotency-Key for retries. Each recipient uses one SES credit or 4 Volt unless exempt. Test addresses are free.",
         "security": [
           {
             "bearerAuth": []
@@ -894,8 +894,8 @@
           "Apps"
         ],
         "operationId": "listHostedApps",
-        "summary": "List Apps projects",
-        "description": "Lists projects belonging to this business. The authorizing member or\nAPI key creator must have `hosted_app:list` in this business.\n\nUsing a restricted API key supplied through the SCALEV_API_KEY environment variable, run\n\n```sh\ncurl --fail-with-body -X GET -H \"Authorization: Bearer $SCALEV_API_KEY\" \"https://api.scalev.com/v3/hosted-apps\"\n```\n",
+        "summary": "List apps",
+        "description": "Lists apps belonging to this business. The authorizing member or\nAPI key creator must have `hosted_app:list` in this business.\n\nUsing a restricted API key supplied through the SCALEV_API_KEY environment variable, run\n\n```sh\ncurl --fail-with-body -X GET -H \"Authorization: Bearer $SCALEV_API_KEY\" \"https://api.scalev.com/v3/hosted-apps\"\n```\n",
         "security": [
           {
             "bearerAuth": []
@@ -939,7 +939,7 @@
             "description": "Apps access, member permission or required scope missing"
           },
           "404": {
-            "description": "Project or deployment unavailable"
+            "description": "App or deployment unavailable"
           }
         }
       },
@@ -948,8 +948,8 @@
           "Apps"
         ],
         "operationId": "createHostedApp",
-        "summary": "Create an Apps project",
-        "description": "Creates a project that members can open in Apps AI or edit with Git. Supply a name of 1 to 100 characters. The pilot allows three active projects per business.\n\nIn a directory initialized with `scalev apps init`, create and link the project with\n\n```sh\nscalev apps create --name \"Editorial CMS\"\n```\n",
+        "summary": "Create an app",
+        "description": "Creates an app that members can open in Apps AI or edit with Git. Supply a name of 1 to 100 characters. The pilot allows three active apps per business.\n\nIn a directory initialized with `scalev apps init`, create and link the app with\n\n```sh\nscalev apps create --name \"Editorial CMS\"\n```\n",
         "security": [
           {
             "bearerAuth": []
@@ -966,7 +966,7 @@
         "parameters": [],
         "responses": {
           "201": {
-            "description": "Project created",
+            "description": "App created",
             "content": {
               "application/json": {
                 "schema": {
@@ -982,10 +982,10 @@
             "description": "Apps access, member permission or required scope missing, or `apps_not_allowed` when the business is below the Basic plan."
           },
           "404": {
-            "description": "Project or deployment unavailable"
+            "description": "App or deployment unavailable"
           },
           "409": {
-            "description": "`ai_builder_conflict`: the business already has three active projects."
+            "description": "`ai_builder_conflict`: the business has reached its active app limit."
           }
         },
         "requestBody": {
@@ -1015,7 +1015,7 @@
           "Apps"
         ],
         "summary": "Read monthly Apps hosting usage and Volt charges",
-        "description": "Read hosting usage for all projects in the selected business with `hosted_app:read`.\nEach project's hosted Preview and Production share its allowances. Monthly counters\naccumulate over completed UTC days. Storage reflects the latest measured day in the\nmonth. The current day may be missing until the next day. This report excludes\nApps AI editing costs and doesn't return prices or exchange rates.\n\nFor example, with a restricted API key in `SCALEV_API_KEY`, run\n\n```sh\ncurl --fail-with-body -H \"Authorization: Bearer $SCALEV_API_KEY\" \"https://api.scalev.com/v3/hosted-apps/usage?month=2026-11\"\n```\n",
+        "description": "Read hosting usage for all apps in the selected business with `hosted_app:read`.\nEach app's hosted Preview and Production share its allowances. Monthly counters\naccumulate over completed UTC days. Storage reflects the latest measured day in the\nmonth. The current day may be missing until the next day. This report excludes\nApps AI editing costs and doesn't return prices or exchange rates.\n\nFor example, with a restricted API key in `SCALEV_API_KEY`, run\n\n```sh\ncurl --fail-with-body -H \"Authorization: Bearer $SCALEV_API_KEY\" \"https://api.scalev.com/v3/hosted-apps/usage?month=2026-11\"\n```\n",
         "externalDocs": {
           "description": "Apps hosting and Volt",
           "url": "https://dev.scalev.com/docs/apps-hosting-billing"
@@ -1048,7 +1048,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Business totals and usage per project for the requested month.",
+            "description": "Business totals and usage per app for the requested month.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1075,7 +1075,7 @@
                     },
                     "projects": {
                       "type": "array",
-                      "description": "Active projects and archived projects with usage in the requested month.",
+                      "description": "Active apps and archived apps with usage in the requested month.",
                       "items": {
                         "$ref": "#/components/schemas/HostedAppMonthlyUsage"
                       }
@@ -1103,8 +1103,8 @@
           "Apps"
         ],
         "operationId": "renameHostedApp",
-        "summary": "Rename an Apps project or change auto-deploy Preview",
-        "description": "Updates the visible project name, auto-deploy Preview, or both. Send only the fields to change.\n\nWith `auto_preview` on, every new commit on the project's default branch deploys Preview automatically: a push to Scalev Git, a push to the connected GitHub repository, or a commit saved by Apps AI. Production never changes automatically; publish it with a release. Changing `auto_preview` requires both `hosted_app:update` and `hosted_app:deploy`. Renaming needs only `hosted_app:update`.\n\nUsing a restricted API key supplied through the SCALEV_API_KEY environment variable, run\n\n```sh\ncurl --fail-with-body -X PATCH -H \"Authorization: Bearer $SCALEV_API_KEY\" -H 'Content-Type: application/json' --data '{\"name\":\"Editorial CMS\"}' \"https://api.scalev.com/v3/hosted-apps/$PROJECT_ID\"\n```\n",
+        "summary": "Rename an app or change auto-deploy Preview",
+        "description": "Updates the visible app name, auto-deploy Preview, or both. Send only the fields to change.\n\nWith `auto_preview` on, every new commit on the app's default branch deploys Preview automatically: a push to Scalev Git, a push to the connected GitHub repository, or a commit saved by Apps AI. Production never changes automatically; publish it with a release. Changing `auto_preview` requires both `hosted_app:update` and `hosted_app:deploy`. Renaming needs only `hosted_app:update`.\n\nUsing a restricted API key supplied through the SCALEV_API_KEY environment variable, run\n\n```sh\ncurl --fail-with-body -X PATCH -H \"Authorization: Bearer $SCALEV_API_KEY\" -H 'Content-Type: application/json' --data '{\"name\":\"Editorial CMS\"}' \"https://api.scalev.com/v3/hosted-apps/$APP_ID\"\n```\n",
         "security": [
           {
             "bearerAuth": []
@@ -1131,7 +1131,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Project updated",
+            "description": "App updated",
             "content": {
               "application/json": {
                 "schema": {
@@ -1147,7 +1147,7 @@
             "description": "Apps access, member permission or required scope missing (`insufficient_scope` when changing `auto_preview` without `hosted_app:deploy`), or `apps_not_allowed` when the business is below the Basic plan."
           },
           "404": {
-            "description": "Project or deployment unavailable"
+            "description": "App or deployment unavailable"
           },
           "409": {
             "description": "Version or idempotency conflict"
@@ -1178,8 +1178,8 @@
           "Apps"
         ],
         "operationId": "getHostedApp",
-        "summary": "Read an Apps project",
-        "description": "Returns the project and its 20 most recent deployments, newest first.\n\nShow the linked project and its deployment history with\n\n```sh\nscalev apps logs --json\n```\n",
+        "summary": "Read an app",
+        "description": "Returns the app and its 20 most recent deployments, newest first.\n\nShow the linked app and its deployment history with\n\n```sh\nscalev apps logs --json\n```\n",
         "security": [
           {
             "bearerAuth": []
@@ -1233,7 +1233,7 @@
             "description": "Apps access, member permission or required scope missing"
           },
           "404": {
-            "description": "Project or deployment unavailable"
+            "description": "App or deployment unavailable"
           }
         }
       }
@@ -1255,8 +1255,8 @@
         "tags": [
           "Apps"
         ],
-        "summary": "Read the project's Git remote",
-        "description": "Returns the remote and branch to clone and push. Without GitHub, `url` is the Scalev remote `https://repo.scalev.app/git/PROJECT_ID.git` and `branch` is `main`. While a GitHub repository is connected, `url` and `branch` point to GitHub, and pushes to the Scalev remote are rejected with HTTP 403. While GitHub is still connecting, those pushes return HTTP 409; retry once it connects.\n\nA push changes neither environment unless `auto_preview` is on, which deploys Preview. Production changes only through a release.\n\nClone the project with the Scalev credential helper configured, or add the remote to an existing checkout:\n\n```sh\nscalev apps git clone --project PROJECT_ID\nscalev apps git remote add --project PROJECT_ID\n```\n",
+        "summary": "Read the app's Git remote",
+        "description": "Returns the remote and branch to clone and push. When using Scalev Git, `url` is the Scalev remote `https://repo.scalev.app/git/APP_ID.git` and `branch` is `main`. While a GitHub repository is connected, `url` and `branch` point to GitHub, and pushes to the Scalev remote are rejected with HTTP 403. While GitHub is still connecting, those pushes return HTTP 409; retry once it connects.\n\nA push changes neither environment unless `auto_preview` is on, which deploys Preview. Production changes only through a release.\n\nClone the app with the Scalev credential helper configured, or add the remote to an existing checkout:\n\n```sh\nscalev apps git clone --app APP_ID\nscalev apps git remote add --app APP_ID\n```\n",
         "security": [
           {
             "bearerAuth": []
@@ -1323,7 +1323,7 @@
             "description": "Apps access, member permission or required scope missing"
           },
           "404": {
-            "description": "Project unavailable"
+            "description": "App unavailable"
           },
           "503": {
             "description": "`ai_builder_runtime_unavailable`: the Git source could not be read. Retry later."
@@ -1349,7 +1349,7 @@
           "Apps"
         ],
         "summary": "Issue a temporary Git credential",
-        "description": "Issues a password for this project's Scalev remote only, valid for 10 minutes, with the username `scalev`. The credential helper that `scalev apps git clone` and `scalev apps git remote add` configure calls this endpoint for you.\n\nWhile a GitHub repository is connected, the response holds only the GitHub `url`. Authenticate to GitHub with your own credentials.\n",
+        "description": "Issues a password for this app's Scalev remote only, valid for 10 minutes, with the username `scalev`. The credential helper that `scalev apps git clone` and `scalev apps git remote add` configure calls this endpoint for you.\n\nWhile a GitHub repository is connected, the response holds only the GitHub `url`. Authenticate to GitHub with your own credentials.\n",
         "security": [
           {
             "bearerAuth": []
@@ -1412,7 +1412,7 @@
             "description": "Apps access, member permission or required scope missing, or `apps_not_allowed` when the business is below the Basic plan."
           },
           "404": {
-            "description": "Project unavailable"
+            "description": "App unavailable"
           },
           "503": {
             "description": "`ai_builder_runtime_unavailable`: the credential could not be issued. Retry later."
@@ -1438,7 +1438,7 @@
           "Apps"
         ],
         "summary": "List secret names and configuration status",
-        "description": "Returns names and configuration status only. Members with write permission can manage values in the project Settings → Secrets.\n\nWith the latest Scalev CLI, run\n\n```sh\nscalev apps secrets list --json\n```\n",
+        "description": "Returns names and configuration status only. Members with write permission can manage values in the app Settings → Secrets.\n\nWith the latest Scalev CLI, run\n\n```sh\nscalev apps secrets list --json\n```\n",
         "security": [
           {
             "bearerAuth": []
@@ -1508,7 +1508,7 @@
             "description": "Member permission or explicit scope missing."
           },
           "404": {
-            "description": "Project or key unavailable."
+            "description": "App or key unavailable."
           },
           "409": {
             "description": "Key already exists."
@@ -1623,7 +1623,7 @@
             "description": "Member permission or explicit scope missing, or `apps_not_allowed` when the business is below the Basic plan."
           },
           "404": {
-            "description": "Project or key unavailable."
+            "description": "App or key unavailable."
           },
           "409": {
             "description": "Key already exists."
@@ -1665,7 +1665,7 @@
             "description": "Member permission or explicit scope missing."
           },
           "404": {
-            "description": "Project or key unavailable."
+            "description": "App or key unavailable."
           },
           "409": {
             "description": "Key already exists."
@@ -1780,7 +1780,7 @@
             "description": "Member permission or explicit scope missing, or `apps_not_allowed` when the business is below the Basic plan."
           },
           "404": {
-            "description": "Project or key unavailable."
+            "description": "App or key unavailable."
           },
           "409": {
             "description": "Key already exists."
@@ -1866,7 +1866,7 @@
             "description": "Member permission or explicit scope missing, or `apps_not_allowed` when the business is below the Basic plan."
           },
           "404": {
-            "description": "Project or key unavailable."
+            "description": "App or key unavailable."
           },
           "409": {
             "description": "Key already exists."
@@ -1952,7 +1952,7 @@
             "description": "Member permission or explicit scope missing, or `apps_not_allowed` when the business is below the Basic plan."
           },
           "404": {
-            "description": "Project or key unavailable."
+            "description": "App or key unavailable."
           },
           "409": {
             "description": "Key already exists."
@@ -1970,7 +1970,7 @@
         ],
         "operationId": "getHostedDeploymentDiagnostics",
         "summary": "Read deployment diagnostics",
-        "description": "Returns deployment and runtime diagnostics.\n\nFrom the linked project directory, run\n\n```sh\nscalev apps logs --deployment DEPLOYMENT_ID --json\n```\n",
+        "description": "Returns deployment and runtime diagnostics.\n\nFrom the linked app directory, run\n\n```sh\nscalev apps logs --deployment DEPLOYMENT_ID --json\n```\n",
         "security": [
           {
             "bearerAuth": []
@@ -2067,7 +2067,7 @@
             "description": "Apps access, member permission or required scope missing"
           },
           "404": {
-            "description": "Project or deployment unavailable"
+            "description": "App or deployment unavailable"
           }
         }
       }
@@ -2079,7 +2079,7 @@
         ],
         "operationId": "uploadHostedAppArtifact",
         "summary": "Upload a CLI artifact",
-        "description": "Legacy multipart ZIP with verified SHA-256, up to 20 MiB. New clients use the private artifact upload and completion endpoints.\n\nFor this legacy endpoint, use a restricted API key and the lowercase SHA-256 digest of artifact.zip. For new deployments, `scalev apps deploy` uses the signed upload flow.\n\n```sh\ncurl --fail-with-body -X POST -H \"Authorization: Bearer $SCALEV_API_KEY\" -F \"artifact=@artifact.zip\" -F \"sha256=$ARTIFACT_SHA256\" \"https://api.scalev.com/v3/hosted-apps/$PROJECT_ID/artifacts\"\n```\n",
+        "description": "Legacy multipart ZIP with verified SHA-256, up to 20 MiB. New clients use the private artifact upload and completion endpoints.\n\nFor this legacy endpoint, use a restricted API key and the lowercase SHA-256 digest of artifact.zip. For new deployments, `scalev apps deploy` uses the signed upload flow.\n\n```sh\ncurl --fail-with-body -X POST -H \"Authorization: Bearer $SCALEV_API_KEY\" -F \"artifact=@artifact.zip\" -F \"sha256=$ARTIFACT_SHA256\" \"https://api.scalev.com/v3/hosted-apps/$APP_ID/artifacts\"\n```\n",
         "security": [
           {
             "bearerAuth": []
@@ -2148,7 +2148,7 @@
             "description": "Apps access, member permission or required scope missing, or `apps_not_allowed` when the business is below the Basic plan."
           },
           "404": {
-            "description": "Project or deployment unavailable"
+            "description": "App or deployment unavailable"
           }
         },
         "requestBody": {
@@ -2183,7 +2183,7 @@
         ],
         "operationId": "createHostedAppFileUpload",
         "summary": "Authorize one file upload to Preview",
-        "description": "Request a grant with the file's name, MIME type, byte count and SHA-256 digest. Then PUT the exact bytes to the returned `url` within five minutes, sending only `Authorization: Bearer <token>`. Keep the token private.\n\nThe key is `uploads/<sha256>/<name>`, where the name keeps letters, digits, `_`, `.` and `-`, up to 96 characters. A successful PUT returns HTTP 201 with `key`, `size`, `content_type` and `environment` set to `preview`. Bytes that don't match the size or digest return HTTP 400, and an expired token returns HTTP 401. Repeating the same upload is safe.\n\nThe app reads the key through its server-side `FILES` binding. Uploading changes only Preview storage. It doesn't deploy code or copy the file to Production.\n\nFrom a linked project directory, run\n\n```sh\nscalev apps files upload cover.png --json\n```\n",
+        "description": "Request a grant with the file's name, MIME type, byte count and SHA-256 digest. Then PUT the exact bytes to the returned `url` within five minutes, sending only `Authorization: Bearer <token>`. Keep the token private.\n\nThe key is `uploads/<sha256>/<name>`, where the name keeps letters, digits, `_`, `.` and `-`, up to 96 characters. A successful PUT returns HTTP 201 with `key`, `size`, `content_type` and `environment` set to `preview`. Bytes that don't match the size or digest return HTTP 400, and an expired token returns HTTP 401. Repeating the same upload is safe.\n\nThe app reads the key through its server-side `FILES` binding. Uploading changes only Preview storage. It doesn't deploy code or copy the file to Production.\n\nFrom a linked app directory, run\n\n```sh\nscalev apps files upload cover.png --json\n```\n",
         "security": [
           {
             "bearerAuth": []
@@ -2297,7 +2297,7 @@
             "description": "Apps access, member permission or required scope missing, or `apps_not_allowed` when the business is below the Basic plan."
           },
           "404": {
-            "description": "Project unavailable"
+            "description": "App unavailable"
           },
           "503": {
             "description": "`ai_builder_runtime_unavailable`: file storage is unavailable. Retry later."
@@ -2312,7 +2312,7 @@
         ],
         "operationId": "copyHostedAppFileToProduction",
         "summary": "Copy a Preview file to Production",
-        "description": "Copies the Preview bytes to the same `FILES` key in Production. Only `uploads/` keys can be copied. Scalev checks the bytes against the digest in the key, so a changed file returns HTTP 409 and must be uploaded again. Retrying is safe. Copying doesn't publish a release.\n\nFrom a linked project directory, run\n\n```sh\nscalev apps files copy-to-production KEY --json\n```\n",
+        "description": "Copies the Preview bytes to the same `FILES` key in Production. Only `uploads/` keys can be copied. Scalev checks the bytes against the digest in the key, so a changed file returns HTTP 409 and must be uploaded again. Retrying is safe. Copying doesn't publish a release.\n\nFrom a linked app directory, run\n\n```sh\nscalev apps files copy-to-production KEY --json\n```\n",
         "security": [
           {
             "bearerAuth": []
@@ -2397,7 +2397,7 @@
             "description": "Apps access, member permission or required scope missing, or `apps_not_allowed` when the business is below the Basic plan."
           },
           "404": {
-            "description": "Project or Preview file unavailable"
+            "description": "App or Preview file unavailable"
           },
           "409": {
             "description": "The Preview file changed since it was uploaded"
@@ -2415,7 +2415,7 @@
         ],
         "operationId": "createHostedAppArtifactUpload",
         "summary": "Authorize a private artifact upload",
-        "description": "Authorize an upload for a bring-your-own-code project with hosted_app:deploy. Send the raw ZIP to the five-minute upload_url with the exact returned headers. Keep the URL and upload_token confidential. Only the two Scalev API requests use the Scalev credential. Complete the upload before requesting a deployment.\n\nThe CLI requests upload authorization as part of deploying a Preview.\n\n```sh\nscalev apps deploy --json\n```\n",
+        "description": "Authorize an upload for a bring-your-own-code app with hosted_app:deploy. Send the raw ZIP to the five-minute upload_url with the exact returned headers. Keep the URL and upload_token confidential. Only the two Scalev API requests use the Scalev credential. Complete the upload before requesting a deployment.\n\nThe CLI requests upload authorization as part of deploying a Preview.\n\n```sh\nscalev apps deploy --json\n```\n",
         "security": [
           {
             "bearerAuth": []
@@ -2467,7 +2467,7 @@
         },
         "responses": {
           "201": {
-            "description": "Project-scoped temporary upload permission",
+            "description": "App-scoped temporary upload permission",
             "headers": {
               "Cache-Control": {
                 "schema": {
@@ -2535,13 +2535,13 @@
             }
           },
           "400": {
-            "description": "Invalid digest, size or project source"
+            "description": "Invalid digest, size or app source"
           },
           "403": {
             "description": "Apps access, member permission or required scope missing, or `apps_not_allowed` when the business is below the Basic plan."
           },
           "404": {
-            "description": "Project unavailable"
+            "description": "App unavailable"
           },
           "503": {
             "description": "Upload storage unavailable"
@@ -2556,7 +2556,7 @@
         ],
         "operationId": "completeHostedAppArtifactUpload",
         "summary": "Verify and register an uploaded CLI artifact",
-        "description": "Submit the upload_token to the same project within 15 minutes of authorization using hosted_app:deploy. Scalev checks the claimed byte count, SHA-256 and ZIP manifest. A 503 can be retried with the same token before expiry. Repeated successful completion returns the same artifact ID. Deployment is a separate action.\n\nThe CLI sends the ZIP to the authorized storage URL and completes verification before deploying Preview.\n\n```sh\nscalev apps deploy --json\n```\n",
+        "description": "Submit the upload_token to the same app within 15 minutes of authorization using hosted_app:deploy. Scalev checks the claimed byte count, SHA-256 and ZIP manifest. A 503 can be retried with the same token before expiry. Repeated successful completion returns the same artifact ID. Deployment is a separate action.\n\nThe CLI sends the ZIP to the authorized storage URL and completes verification before deploying Preview.\n\n```sh\nscalev apps deploy --json\n```\n",
         "security": [
           {
             "bearerAuth": []
@@ -2644,7 +2644,7 @@
             "description": "Apps access, member permission or required scope missing, or `apps_not_allowed` when the business is below the Basic plan."
           },
           "404": {
-            "description": "Project unavailable"
+            "description": "App unavailable"
           },
           "503": {
             "description": "Verification temporarily unavailable"
@@ -2659,7 +2659,7 @@
         ],
         "operationId": "getHostedPreview",
         "summary": "Read hosted Preview",
-        "description": "Returns the current public Preview URL, its serving deployment, and the latest Preview attempt. Before the first deployment these may be null. Set draft=true to compare the private editor draft with the serving Preview.\n\nFrom the linked project directory, run\n\n```sh\nscalev apps preview --json\n```\n",
+        "description": "Returns the current public Preview URL, its serving deployment, and the latest Preview attempt. Before the first deployment these may be null. Set draft=true to compare the private editor draft with the serving Preview.\n\nFrom the linked app directory, run\n\n```sh\nscalev apps preview --json\n```\n",
         "security": [
           {
             "bearerAuth": []
@@ -2753,7 +2753,7 @@
             "description": "Apps access, member permission or required scope missing"
           },
           "404": {
-            "description": "Project or deployment unavailable"
+            "description": "App or deployment unavailable"
           }
         }
       }
@@ -2853,7 +2853,7 @@
             "description": "Apps access, member permission or required scope missing"
           },
           "404": {
-            "description": "Project unavailable or archived"
+            "description": "App unavailable or archived"
           },
           "503": {
             "description": "`ai_builder_runtime_unavailable`: Preview access could not be issued. Retry later."
@@ -2868,7 +2868,7 @@
         ],
         "operationId": "listHostedAppVersions",
         "summary": "List versions",
-        "description": "Lists what the project can deploy, newest first: commits on the default branch (the connected GitHub branch, otherwise Scalev Git) and builds uploaded from the CLI. Uploads are placed between commits by time.\n\nEach version has `deployment`, its Preview build, or null when it was never deployed. When several builds exist, this is the one an environment serves, otherwise the newest. `live` lists the environments serving that build. Pass `next_cursor` back as `cursor` to read the next page. A page counts from the head it first read, so a new push does not shift later pages.\n",
+        "description": "Lists what the app can deploy, newest first: commits on the default branch (the connected GitHub branch, otherwise Scalev Git) and builds uploaded from the CLI. Uploads are placed between commits by time.\n\nEach version has `deployment`, its Preview build, or null when it was never deployed. When several builds exist, this is the one an environment serves, otherwise the newest. `live` lists the environments serving that build. Pass `next_cursor` back as `cursor` to read the next page. A page counts from the head it first read, so a new push does not shift later pages.\n",
         "security": [
           {
             "bearerAuth": []
@@ -2946,7 +2946,7 @@
             "description": "Apps access, member permission or required scope missing"
           },
           "404": {
-            "description": "Project unavailable"
+            "description": "App unavailable"
           },
           "503": {
             "description": "`ai_builder_runtime_unavailable`: the Git history could not be read. Retry later."
@@ -3004,7 +3004,7 @@
             "description": "Apps access, member permission or required scope missing, or `apps_not_allowed` when the business is below the Basic plan."
           },
           "404": {
-            "description": "Project or deployment unavailable"
+            "description": "App or deployment unavailable"
           },
           "409": {
             "description": "Version or idempotency conflict"
@@ -3101,7 +3101,7 @@
             "description": "Apps access, member permission or required scope missing, or `apps_not_allowed` for publish and rollback when the business is below the Basic plan. Unpublish stays available."
           },
           "404": {
-            "description": "Project or deployment unavailable"
+            "description": "App or deployment unavailable"
           },
           "409": {
             "description": "Version or idempotency conflict"
@@ -3133,7 +3133,7 @@
                   "deployment_id": {
                     "type": "string",
                     "format": "uuid",
-                    "description": "Required for `publish` and `rollback`. A `ready` deployment of this project; its build is released without rebuilding. Otherwise the request fails with 409."
+                    "description": "Required for `publish` and `rollback`. A `ready` deployment of this app; its build is released without rebuilding. Otherwise the request fails with 409."
                   }
                 },
                 "required": [
@@ -3154,7 +3154,7 @@
         ],
         "operationId": "getHostedDeployment",
         "summary": "Read a deployment",
-        "description": "Read the durable result and any linked promotion ID.\n\nUsing a restricted API key supplied through the SCALEV_API_KEY environment variable, run\n\n```sh\ncurl --fail-with-body -X GET -H \"Authorization: Bearer $SCALEV_API_KEY\" \"https://api.scalev.com/v3/hosted-apps/$PROJECT_ID/deployments/$DEPLOYMENT_ID\"\n```\n",
+        "description": "Read the durable result and any linked promotion ID.\n\nUsing a restricted API key supplied through the SCALEV_API_KEY environment variable, run\n\n```sh\ncurl --fail-with-body -X GET -H \"Authorization: Bearer $SCALEV_API_KEY\" \"https://api.scalev.com/v3/hosted-apps/$APP_ID/deployments/$DEPLOYMENT_ID\"\n```\n",
         "security": [
           {
             "bearerAuth": []
@@ -3206,7 +3206,7 @@
             "description": "Apps access, member permission or required scope missing"
           },
           "404": {
-            "description": "Project or deployment unavailable"
+            "description": "App or deployment unavailable"
           }
         }
       }
@@ -3270,7 +3270,7 @@
             "description": "Apps access, member permission or required scope missing, or `apps_not_allowed` for publish and rollback when the business is below the Basic plan. Unpublish stays available."
           },
           "404": {
-            "description": "Project or deployment unavailable"
+            "description": "App or deployment unavailable"
           },
           "409": {
             "description": "Version or idempotency conflict"
@@ -3351,7 +3351,7 @@
             "description": "Missing access or eligibility"
           },
           "404": {
-            "description": "Project or schedule unavailable"
+            "description": "App or schedule unavailable"
           },
           "409": {
             "description": "Already running or idempotency key reused for another schedule"
@@ -3451,7 +3451,7 @@
             "description": "Missing access or eligibility"
           },
           "404": {
-            "description": "Project or schedule unavailable"
+            "description": "App or schedule unavailable"
           },
           "409": {
             "description": "Already running or idempotency key reused for another schedule"
@@ -3557,7 +3557,7 @@
             "description": "Missing access or eligibility"
           },
           "404": {
-            "description": "Project or schedule unavailable"
+            "description": "App or schedule unavailable"
           },
           "409": {
             "description": "Already running or idempotency key reused for another schedule"
@@ -3633,7 +3633,7 @@
                     "type": "string",
                     "minLength": 1,
                     "maxLength": 128,
-                    "description": "Unique nonblank key of at most 128 UTF-8 bytes per project environment"
+                    "description": "Unique nonblank key of at most 128 UTF-8 bytes per app environment"
                   }
                 }
               }
@@ -3658,7 +3658,7 @@
             "description": "Missing access or eligibility"
           },
           "404": {
-            "description": "Project or schedule unavailable"
+            "description": "App or schedule unavailable"
           },
           "409": {
             "description": "Already running or idempotency key reused for another schedule"
@@ -3676,7 +3676,7 @@
         ],
         "operationId": "getHostedEnvironmentHealth",
         "summary": "Read public URL health",
-        "description": "Latest public DNS and HTTPS check, serving identity and signed readiness result.\n\nFrom the linked project directory, run\n\n```sh\nscalev apps health --env preview --json\n```\n",
+        "description": "Latest public DNS and HTTPS check, serving identity and signed readiness result.\n\nFrom the linked app directory, run\n\n```sh\nscalev apps health --env preview --json\n```\n",
         "security": [
           {
             "bearerAuth": []
@@ -3731,7 +3731,7 @@
             "description": "Apps access, member permission or required scope missing"
           },
           "404": {
-            "description": "Project or deployment unavailable"
+            "description": "App or deployment unavailable"
           }
         }
       }
@@ -3743,7 +3743,7 @@
         ],
         "operationId": "getHostedEnvironmentMetrics",
         "summary": "Read traffic and Worker CPU",
-        "description": "Request counts, HTTP 5xx fraction, response latency, CPU quantiles and measured Production cache outcomes. Time bounds are\n\nFrom the linked project directory, run\n\n```sh\nscalev apps metrics --env production --range 24h --json\n```\n",
+        "description": "Request counts, HTTP 5xx fraction, response latency, CPU quantiles and measured Production cache outcomes. Time bounds are\n\nFrom the linked app directory, run\n\n```sh\nscalev apps metrics --env production --range 24h --json\n```\n",
         "security": [
           {
             "bearerAuth": []
@@ -3828,7 +3828,7 @@
             "description": "Apps access, member permission or required scope missing"
           },
           "404": {
-            "description": "Project or deployment unavailable"
+            "description": "App or deployment unavailable"
           }
         }
       }
@@ -3840,7 +3840,7 @@
         ],
         "operationId": "getHostedEnvironmentLogs",
         "summary": "Read retained server errors",
-        "description": "Returns redacted HTTP 5xx responses, console errors and Worker exceptions, including errors during an HTTP 200 response. Use the opaque cursor with the same interval and filters. API keys must explicitly grant hosted_app:logs:read.\nA row with `partial: true` describes a nested Durable Object call. A later read can return the outer HTTP request under the same ID. Prefer its timestamp, method, path, status and duration, and keep the combined error messages.\n\nFrom the linked project directory, run\n\n```sh\nscalev apps logs --env production --range 1h --severity error --json\n```\n",
+        "description": "Returns redacted HTTP 5xx responses, console errors and Worker exceptions, including errors during an HTTP 200 response. Use the opaque cursor with the same interval and filters. API keys must explicitly grant hosted_app:logs:read.\nA row with `partial: true` describes a nested Durable Object call. A later read can return the outer HTTP request under the same ID. Prefer its timestamp, method, path, status and duration, and keep the combined error messages.\n\nFrom the linked app directory, run\n\n```sh\nscalev apps logs --env production --range 1h --severity error --json\n```\n",
         "security": [
           {
             "bearerAuth": []
@@ -3957,7 +3957,7 @@
             "description": "Apps access, member permission or required scope missing"
           },
           "404": {
-            "description": "Project or deployment unavailable"
+            "description": "App or deployment unavailable"
           }
         }
       }
@@ -3969,7 +3969,7 @@
         ],
         "operationId": "createHostedEnvironmentLiveLogSession",
         "summary": "Open a temporary live server log stream",
-        "description": "Opens a read-only stream for this project and hosted environment. API keys must explicitly grant `hosted_app:logs:read`.\nFetch the returned HTTPS `url` using `Authorization: Bearer <token>` and `Accept: application/x-ndjson`. Keep the session token in memory only. An expired or disconnected stream requires a new session.\nEach newline-delimited JSON event has a `type`. `ready` opens the stream and may set `sampling_possible` to true, `request` contains a redacted `request` with the same fields as a retained log entry, `gap` reports `reason` (`sampled`, `disconnected`, or `backpressure`), and `end` closes the stream. All HTTP statuses and console levels are eligible. Sampling or interruption can leave gaps. Successful requests without exceptions or console errors are visible live only.\nFrames can arrive separately for an outer HTTP request and its Durable Object call, in either order. Group requests by `id` before filtering and retain distinct console level/message pairs across frames. A live request with `partial: true` contains only the Durable Object call. When an outer frame arrives, its HTTP metadata takes precedence. Replays may repeat previously received details.\n\nFollow new Production requests until you press Ctrl+C.\n\n```sh\nscalev apps logs --env production --follow\n```\n",
+        "description": "Opens a read-only stream for this app and hosted environment. API keys must explicitly grant `hosted_app:logs:read`.\nFetch the returned HTTPS `url` using `Authorization: Bearer <token>` and `Accept: application/x-ndjson`. Keep the session token in memory only. An expired or disconnected stream requires a new session.\nEach newline-delimited JSON event has a `type`. `ready` opens the stream and may set `sampling_possible` to true, `request` contains a redacted `request` with the same fields as a retained log entry, `gap` reports `reason` (`sampled`, `disconnected`, or `backpressure`), and `end` closes the stream. All HTTP statuses and console levels are eligible. Sampling or interruption can leave gaps. Successful requests without exceptions or console errors are visible live only.\nFrames can arrive separately for an outer HTTP request and its Durable Object call, in either order. Group requests by `id` before filtering and retain distinct console level/message pairs across frames. A live request with `partial: true` contains only the Durable Object call. When an outer frame arrives, its HTTP metadata takes precedence. Replays may repeat previously received details.\n\nFollow new Production requests until you press Ctrl+C.\n\n```sh\nscalev apps logs --env production --follow\n```\n",
         "security": [
           {
             "bearerAuth": []
@@ -4043,7 +4043,7 @@
             "description": "Apps access, member permission or required scope missing"
           },
           "404": {
-            "description": "Project or deployment unavailable"
+            "description": "App or deployment unavailable"
           }
         }
       }
@@ -24465,10 +24465,10 @@
               "email_broadcast_identity:list": "List business sender identities shared with Mailev.",
               "email_broadcast_identity:create": "Add a business sender domain.",
               "email_broadcast_identity:read": "Read verification and DNS records.",
-              "hosted_app:list": "List projects.",
-              "hosted_app:create": "Create Apps projects.",
-              "hosted_app:update": "Rename projects, issue Git credentials and upload Preview files.",
-              "hosted_app:read": "View Apps projects, Git remotes, deployments, metrics and health.",
+              "hosted_app:list": "List apps.",
+              "hosted_app:create": "Create apps.",
+              "hosted_app:update": "Rename apps, issue Git credentials and upload Preview files.",
+              "hosted_app:read": "View apps, Git remotes, deployments, metrics and health.",
               "hosted_app:deploy": "Deploy and publish Apps, and copy files to Production.",
               "hosted_app:logs:read": "View Apps request details and console output.",
               "hosted_app:secrets:read": "List Apps secret names.",
@@ -28362,7 +28362,7 @@
           "url": {
             "type": "string",
             "nullable": true,
-            "description": "Address of the deployment's environment once it is ready, resolved with the project's current address settings. Preview uses the stable Preview URL. Production uses the enabled custom domain first, then the enabled Scalev address, and is null while both are off."
+            "description": "Address of the deployment's environment once it is ready, resolved with the app's current address settings. Preview uses the stable Preview URL. Production uses the enabled custom domain first, then the enabled Scalev address, and is null while both are off."
           },
           "error": {
             "type": "string",
@@ -28431,11 +28431,11 @@
           "volt_charged": {
             "type": "integer",
             "minimum": 0,
-            "description": "Whole Volt charged for this project in the requested month."
+            "description": "Whole Volt charged for this app in the requested month."
           },
           "charges": {
             "type": "array",
-            "description": "UTC usage days with a positive hosting debit, newest first. Each debit is the increase in the project's rounded cumulative total.",
+            "description": "UTC usage days with a positive hosting debit, newest first. Each debit is the increase in the app's rounded cumulative total.",
             "items": {
               "type": "object",
               "required": [
@@ -28536,7 +28536,7 @@
           "source": {
             "type": "string",
             "deprecated": true,
-            "description": "Historical creation metadata. All projects support the same tools. Use permissions and deployment or Git state to decide which actions are available.",
+            "description": "Historical creation metadata. All apps support the same tools. Use permissions and deployment or Git state to decide which actions are available.",
             "enum": [
               "external",
               "gutenberg"

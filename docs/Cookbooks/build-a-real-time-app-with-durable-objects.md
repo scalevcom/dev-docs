@@ -27,7 +27,7 @@ You need:
 
 ## Create the app
 
-In an empty folder, run `scalev apps setup`. Approve your business in the browser. In the terminal, choose **Create a new project**, enter **Chat** and pick **Real-time app with Durable Objects**.
+In an empty folder, run `scalev apps setup`. Approve your business in the browser. In the terminal, choose **Create a new app**, enter **Chat** and pick **Real-time app with Durable Objects**.
 
 ```sh
 scalev apps setup

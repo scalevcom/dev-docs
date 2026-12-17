@@ -1,32 +1,32 @@
 ---
 title: "Build an app"
-excerpt: "Create a project, build it with Apps AI or on your computer, work on the same source from both, and check what the hosting runtime supports."
+excerpt: "Create an app, build it with Apps AI or on your computer, work on the same source from both, and check what the hosting runtime supports."
 deprecated: false
 hidden: false
 metadata:
   robots: index
 ---
 
-Every Apps project keeps its source code in a Git repository that Scalev hosts for the project. Apps AI and your own tools work on that same repository, so you can start in Apps AI and continue on your computer, or the other way around.
+Every app keeps its source code in a Git repository that Scalev hosts for the app. Apps AI and your own tools work on that same repository, so you can start in Apps AI and continue on your computer, or the other way around.
 
 The Apps dashboard is in Indonesian. This page shows each label as it appears, with its meaning in parentheses.
 
-## Create a project
+## Create an app
 
-Working on your computer? [Start in the terminal](#build-on-your-computer) to create the project as you sign in. To start in the dashboard instead, follow these steps.
+Working on your computer? [Start in the terminal](#build-on-your-computer) to create the app as you sign in. To start in the dashboard instead, follow these steps.
 
-1. Open **Apps** and choose **Buat project** (Create project).
-2. Enter a **Nama project** (Project name) and create the project.
+1. Open **Apps** and choose **Buat app** (Create app).
+2. Enter a name in **Nama app** (App name) and choose **Buat app** (Create app).
 
-Check **Apps** for your business’s active project limit. Each project gets its own [hosting allowances](/docs/apps-hosting-billing). [Move a project to Sampah](/docs/deploy-a-hosted-app#delete-or-restore-a-project) to free a slot. You have 24 hours to restore it.
+Check **Apps** for your business’s active app limit. Each app gets its own [hosting allowances](/docs/apps-hosting-billing). [Move an app to Sampah](/docs/deploy-a-hosted-app#delete-or-restore-a-app) to free a slot. You have 24 hours to restore it.
 
-The project's Production address comes from its name when you create it. For example, "Print Quote" becomes `print-quote.scalev.app`. The address stays the same when you rename the project.
+The app's Production address comes from its name when you create it. For example, "Print Quote" becomes `print-quote.scalev.app`. The address stays the same when you rename the app.
 
 ## Build with Apps AI
 
-On the project page, choose **Buka Apps AI** (Open Apps AI). Describe what you want in the message box. Apps AI edits the code and shows the result in a private draft that only members of your business can open.
+On the app page, choose **Buka Apps AI** (Open Apps AI). Describe what you want in the message box. Apps AI edits the code and shows the result in a private draft that only members of your business can open.
 
-- Each request that changes files saves one Git commit to the project's default branch, so you can pull Apps AI's work onto your computer later.
+- Each request that changes files saves one Git commit to the app's default branch, so you can pull Apps AI's work onto your computer later.
 - The **Billing** tab shows editing costs under **Volt untuk AI**. Hosting above the free allowances appears separately under **Volt untuk Hosting**.
 - The draft runs apart from Preview and Production. It has read-only access to uploaded files. Only hosted Preview and Production receive your app's secrets.
 
@@ -40,11 +40,11 @@ You need Node.js 22 or later and the latest [Scalev CLI](/docs/scalev-cli). Run 
 npm install -g @scalev/cli@latest
 ```
 
-Use `scalev apps list` to find project IDs without linking a folder. Run `scalev apps get PROJECT_ID` for details and `scalev apps versions PROJECT_ID` for commits and builds. See the [CLI command reference](/docs/scalev-cli-commands#apps-projects-and-usage) for project settings, usage and deployment history.
+Run `scalev apps list` from any folder to find app IDs. Run `scalev apps get APP_ID` for details and `scalev apps versions APP_ID` for commits and builds. See the [CLI command reference](/docs/scalev-cli-commands#apps-apps-and-usage) for app settings, usage and deployment history.
 
 ### Start a new app
 
-Run `scalev apps setup` in an empty folder to choose or create a project by name.
+Run `scalev apps setup` in an empty folder to choose or create an app by name.
 
 ```sh
 mkdir my-app
@@ -54,7 +54,7 @@ scalev apps setup
 
 1. Sign in through the browser and approve the businesses you want the CLI to access.
 2. Go back to the terminal. If you approved one business, the CLI selects it automatically. If you approved several, type the number next to the business you want.
-3. Choose **Create a new project** and enter a name, or select an existing project by name.
+3. Choose **Create a new app** and enter a name, or select an existing app by name.
 4. For a new app, choose **Static website** for a browser app, **Server with SQLite** for an API and a database, or **Real-time app with Durable Objects** for a chat with one Durable Object per room.
 
 The CLI creates the starter files and links the folder. Install the dependencies and run the app locally.
@@ -66,15 +66,15 @@ scalev apps dev
 
 Open `http://localhost:8792`. The app runs on your computer until you [deploy to Preview](/docs/deploy-a-hosted-app).
 
-To go straight to a new project, run `scalev apps create`. To connect this folder to an existing app, run `scalev apps link`. You can enter `0` at a menu to stop. Once you've selected a business, the CLI remembers it even if you skip project setup. Use `scalev auth login` to sign in only. Signing in again keeps an existing folder linked to the same project.
+To go straight to a new app, run `scalev apps create`. To connect this folder to an existing app, run `scalev apps link`. You can enter `0` at a menu to stop. Once you've selected a business, the CLI remembers it even if you skip app setup. Use `scalev auth login` to sign in only. Signing in again keeps an existing folder linked to the same app.
 
 For a step-by-step example, [build a CRUD app](/docs/build-a-crud-app) with the SQLite template. You'll add a browser form and four API routes to create, read, update, and delete tasks.
 
 ### Use an existing codebase
 
-Run `scalev apps setup` from the root of your codebase. Choose or create a project. The CLI keeps your source files and existing build settings. When prompted, let the CLI create `scalev.json`. Set the build command and output paths for your app, keeping the fields the CLI added.
+Run `scalev apps setup` from the root of your codebase. Choose or create an app. The CLI keeps your source files and existing build settings. When prompted, let the CLI create `scalev.json`. Set the build command and output paths for your app, keeping the fields the CLI added.
 
-For example, a project that builds into `dist` and uses a Worker can use these settings.
+For example, an app that builds into `dist` and uses a Worker can use these settings.
 
 ```json
 {
@@ -96,17 +96,17 @@ For example, a project that builds into `dist` and uses a Worker can use these s
 | `durableObjects` | Optional. Your own Durable Object classes, as binding names mapped to classes the worker file exports, such as `{ "ROOMS": "ChatRoom" }`. |
 | `compatibilityDate` | Optional. The Cloudflare Workers compatibility date. Defaults to `2026-05-23`. |
 
-Linking adds the project and business to the file. Commit `scalev.json` so your team and CI deploy the same project.
+Linking adds the app and business to the file. Commit `scalev.json` so your team and CI deploy the same app.
 
 When you deploy, the CLI builds on your computer and uploads the result: at most 20 MiB and 5,000 files. It skips dotfiles, `node_modules`, `AGENTS.md`, and `CLAUDE.md`. It refuses symbolic links and database or key files (`.sqlite`, `.db`, `.pem`, `.key`).
 
 ### Script setup
 
-Interactive prompts run in a terminal. JSON mode and non-interactive sessions skip the menus. For scripts with a known target, `scalev auth login --business BUSINESS_ID` signs in to that business through the browser and returns control to the script. Use `scalev apps init --template static` to create starter files separately. In a folder with `scalev.json`, use `scalev apps link --project PROJECT_ID` to select a known project or `scalev apps create --name "Editorial CMS"` to create one. For unattended deployments, use a [restricted API key](/docs/deploy-a-hosted-app).
+Interactive prompts run in a terminal. JSON mode and non-interactive sessions skip the menus. For scripts with a known target, `scalev auth login --business BUSINESS_ID` signs in to that business through the browser and returns control to the script. Use `scalev apps init --template static` to create starter files separately. In a folder with `scalev.json`, use `scalev apps link --app APP_ID` to select a known app or `scalev apps create --name "Editorial CMS"` to create one. For unattended deployments, use a [restricted API key](/docs/deploy-a-hosted-app).
 
 ### Use a coding agent
 
-The project page's **Coding agent & CLI** card has a prompt to copy into Claude Code, Codex, Cursor, or another coding agent. It has this project's CLI commands and tells the agent to install the `scalev-apps` skill.
+The app page's **Coding agent & CLI** card has a prompt to copy into Claude Code, Codex, Cursor, or another coding agent. It has this app's CLI commands and tells the agent to install the `scalev-apps` skill.
 
 The skill teaches a coding agent how to build, test, and deploy a Scalev app: choosing a stack, the rules in [How Scalev serves requests](#how-scalev-serves-requests), the CLI, Preview, and GitHub Actions. The CLI installs the bundled Apps skill during guided setup or when you run `scalev apps init`, `scalev apps link`, or `scalev apps git clone`. It goes in `.claude/skills/scalev-apps` for Claude Code and `.agents/skills/scalev-apps` for Codex, Cursor, and other agents, with a `.gitignore` that keeps it out of your repository. Run `scalev skill update` to refresh installed skills and keep your current CLI version. Add `--global` to install or update skills in your home directory.
 
@@ -125,7 +125,7 @@ Named installs and updates use the public skills at [scalevcom/skills](https://g
 
 ## Work on the same source with Git
 
-To work on existing source, including Apps AI's commits, start in an empty folder. Run `scalev apps setup`. Select the project by name and choose **Clone existing source with Git**. The CLI clones into the current folder and links it to the project.
+To work on existing source, including Apps AI's commits, start in an empty folder. Run `scalev apps setup`. Select the app by name and choose **Clone existing source with Git**. The CLI clones into the current folder and links it to the app.
 
 If the source is already on your computer, [link the existing codebase](#use-an-existing-codebase) first. From that Git repository, add the Scalev remote and push.
 
@@ -134,22 +134,22 @@ scalev apps git remote add
 git push -u scalev HEAD:main
 ```
 
-The CLI sets up Git sign-in for the linked project. Pushing needs the **Apps Update** permission.
+The CLI sets up Git sign-in for the linked app. Pushing needs the **Apps Update** permission.
 
 Pushing a commit changes the draft only. Preview changes when you deploy, or on every commit if you turn on [automatic Preview](/docs/deploy-a-hosted-app#deploy-to-preview-automatically). Production changes only when you publish.
 
 ### Connect a GitHub repository
 
-If your team works in GitHub, you can make a GitHub repository the project's source instead.
+If your team works in GitHub, you can make a GitHub repository the app's source instead.
 
-1. On the project page, in the **Source code** card, find **Connect GitHub (opsional)** (optional) and choose **Connect GitHub**.
+1. On the app page, in the **Source code** card, find **Connect GitHub (opsional)** (optional) and choose **Connect GitHub**.
 2. Sign in to GitHub. To install the **Scalev Apps Source** GitHub App for the first time on the account or organization that owns the repository, choose **Install di GitHub** (Install on GitHub) and give it access to the repository.
 3. In **Pilih repository GitHub** (Choose a GitHub repository), choose **Connect** next to the repository. The list shows only private repositories you administer.
 
 Before you connect:
 
 - `scalev.json` must be at the root of the repository.
-- An empty repository is filled with the project's current source. Scalev imports an existing repository into an empty project. If both already have commits, one history must be a direct continuation of the other.
+- An empty repository is filled with the app's current source. Scalev imports an existing repository into an empty app. If both already have commits, one history must be a direct continuation of the other.
 - If a GitHub Actions workflow runs `scalev apps deploy` or `scalev apps publish` on every push, change its trigger to `workflow_dispatch`, or remove it. Complete this step before connecting the repository. To keep Preview current on every push, use [automatic Preview](/docs/deploy-a-hosted-app#deploy-to-preview-automatically) instead.
 
 While GitHub is connected, push to GitHub. The Scalev remote stops accepting pushes. Apps AI reads the GitHub branch before each request. If the branch moves during a request, or branch protection blocks the commit, Apps AI commits to a `scalev/ai-...` branch and opens a pull request for you to review.

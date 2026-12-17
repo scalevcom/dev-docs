@@ -24,21 +24,21 @@ During `scalev auth login`, the CLI discovers the OAuth endpoints, registers a c
 | `scalev auth status` | [`GET /v3/me`](/reference/getauthenticatedidentity) | Get authenticated identity |
 | `scalev auth logout` | [`POST /v3/oauth/revoke`](/reference/revokeoauthtoken) | Revoke an OAuth access or refresh token |
 
-## Apps projects and usage
+## App management and usage
 
-Run `scalev apps list` from any folder. Use a project ID from the result or omit it in a linked folder. `scalev apps rename PROJECT --name NAME` uses the same update request. Set `--auto-preview` to `true` or `false`. Changing it also requires deploy permission. Archive only an unpublished project.
+Run `scalev apps list` from any folder. Use an app ID from the result or omit it in a linked folder. `scalev apps rename APP_ID --name NAME` uses the same update request. Set `--auto-preview` to `true` or `false`. Changing it also requires deploy permission. Use the Apps dashboard to [delete or restore an app](/docs/deploy-a-hosted-app#delete-or-restore-an-app).
 
 The Git helper requests short-lived credentials automatically for Scalev Git when needed. A connected GitHub repository uses its own authentication. `scalev apps git remote add` also reads the Git source.
 
 | CLI command | HTTP request | API summary |
 | --- | --- | --- |
-| `scalev apps list` | [`GET /v3/hosted-apps`](/reference/listhostedapps) | List Apps projects |
+| `scalev apps list` | [`GET /v3/hosted-apps`](/reference/listhostedapps) | List apps |
 | `scalev apps usage` | [`GET /v3/hosted-apps/usage`](/reference/gethostedappsusage) | Read monthly Apps hosting usage and Volt charges |
-| `scalev apps get` | [`GET /v3/hosted-apps/{id}`](/reference/gethostedapp) | Read an Apps project |
-| `scalev apps create` | [`POST /v3/hosted-apps`](/reference/createhostedapp) | Create an Apps project |
-| `scalev apps update` | [`PATCH /v3/hosted-apps/{id}`](/reference/renamehostedapp) | Rename an Apps project or change auto-deploy Preview |
+| `scalev apps get` | [`GET /v3/hosted-apps/{id}`](/reference/gethostedapp) | Read an app |
+| `scalev apps create` | [`POST /v3/hosted-apps`](/reference/createhostedapp) | Create an app |
+| `scalev apps update` | [`PATCH /v3/hosted-apps/{id}`](/reference/renamehostedapp) | Rename an app or change auto-deploy Preview |
 | `scalev apps versions` | [`GET /v3/hosted-apps/{id}/versions`](/reference/listhostedappversions) | List versions |
-| `scalev apps git info` | [`GET /v3/hosted-apps/{id}/git`](/reference/gethostedappgitsource) | Read the project's Git remote |
+| `scalev apps git info` | [`GET /v3/hosted-apps/{id}/git`](/reference/gethostedappgitsource) | Read the app's Git remote |
 | `scalev apps git clone` | [`POST /v3/hosted-apps/{id}/git/credentials`](/reference/createhostedappgitcredential) | Issue a temporary Git credential |
 
 ## Apps secrets and files

@@ -22,7 +22,7 @@ The installed CLI bundles its command reference. Help works without credentials.
 
 Group and command help return `topic`, `commands` and `notes`. Each command includes `command`, `usage`, `summary` and an `operations` array. An operation includes `operationId`, `method`, `path`, `summary` and `description`. A workflow can use several endpoints. An empty array means the catalog has no direct API mapping for the command. Guided setup can still sign in or make requests.
 
-This example uses `jq` to print the API request behind `scalev apps list` without listing anyone's projects.
+This example uses `jq` to show the API request for `scalev apps list` from the CLI’s built-in help.
 
 ```sh
 scalev help apps list --json | jq -r '.commands[].operations[] | "\(.method) \(.path)"'
@@ -36,9 +36,9 @@ GET /v3/hosted-apps
 
 ## Run an unattended check
 
-In CI, inject a restricted [business API key](/docs/authentication-with-api-key) into `SCALEV_API_KEY` for the job that needs it. A script that only lists projects needs `hosted_app:list`. Install the CLI on the runner with `npm install -g @scalev/cli@latest` before starting the job step that uses the key. Never include the key in a command, repository or job log.
+In CI, inject a restricted [business API key](/docs/authentication-with-api-key) into `SCALEV_API_KEY` for the job that needs it. A script that only lists apps needs `hosted_app:list`. Install the CLI on the runner with `npm install -g @scalev/cli@latest` before starting the job step that uses the key. Never include the key in a command, repository or job log.
 
-This Bash example checks that the key is present and runs a read-only request. It stops on failure and prints only the number of projects in the response. It requires `jq`.
+This Bash example checks that the key is present and runs a read-only request. It stops on failure and prints only the number of apps in the response. It requires `jq`.
 
 ```bash
 set -euo pipefail
@@ -82,7 +82,7 @@ Keep JSON results private. They can contain account details, customer data, temp
 
 ## Install skills for your agent
 
-A skill gives the agent instructions for a workflow. It grants no business permissions. Guided Apps and Pages setup installs the corresponding skill in the project. From an existing folder, choose the command you need.
+A skill gives the agent instructions for a workflow. It grants no business permissions. Guided Apps and Pages setup installs the corresponding skill in the app. From an existing folder, choose the command you need.
 
 | Goal | Command |
 | --- | --- |
@@ -94,9 +94,9 @@ A skill gives the agent instructions for a workflow. It grants no business permi
 | Refresh skills already installed in this folder | `scalev skill update` |
 | Refresh skills installed in your home directory | `scalev skill update --global` |
 
-Project skills live under `.agents/skills/` and `.claude/skills/`. Add `--global` to install or update in your home directory. A global update leaves individual project copies alone. Keep personal customizations outside the managed folders because updates replace their contents.
+App skills live under `.agents/skills/` and `.claude/skills/`. Add `--global` to install or update in your home directory. A global update leaves individual app copies alone. Keep personal customizations outside the managed folders because updates replace their contents.
 
-If you have `scalev-landing-pages`, upgrade the CLI first with `npm install -g @scalev/cli@latest`. Run `scalev skill update` in each project that uses it, or add `--global` for a home installation. The CLI recognizes both names, backs up the old directory outside the skills folder and reports its path. The active skill is `scalev-pages`.
+If you have `scalev-landing-pages`, upgrade the CLI first with `npm install -g @scalev/cli@latest`. Run `scalev skill update` in each app that uses it, or add `--global` for a home installation. The CLI recognizes both names, backs up the old directory outside the skills folder and reports its path. The active skill is `scalev-pages`.
 
 Try a read-only task first.
 

@@ -6,7 +6,7 @@ hidden: false
 metadata:
   robots: index
 ---
-A **profile** saves a login on this computer. A **business** determines which Scalev records you can access. A **project** is an app within a business. You can use the same account for several businesses and link different folders to different projects.
+A **profile** saves a login on this computer. A **business** determines which Scalev records you can access. A **app** is an app within a business. You can use the same account for several businesses and link different folders to different apps.
 
 ## Check your session
 
@@ -39,7 +39,7 @@ The saved selection stays the same. To change the default for later commands, ru
 
 Use the ID when names match more than one business. If a business is missing, run `scalev auth login` again and select it on the approval page. Switching only works for businesses this session can already access.
 
-**Check linked projects before deploying.** Switching the active business leaves the project and business in `scalev.json` unchanged. Commands that use a linked folder can still target that business. Check `scalev apps get` from the folder. To change the link deliberately, run `scalev apps link --project PROJECT_ID` or use a separate folder.
+**Check linked apps before deploying.** Switching the active business leaves the app and business in `scalev.json` unchanged. Commands that use a linked folder can still target that business. Check `scalev apps get` from the folder. To change the link deliberately, run `scalev apps link --app APP_ID` or use a separate folder.
 
 ## Request permissions
 
@@ -80,7 +80,7 @@ scalev auth --profile personal
 
 Use `--profile NAME` for one command, or set `SCALEV_PROFILE` for a shell session. The flag takes priority. The default profile name is `production`. Profile names can contain letters, numbers, underscores and hyphens. The name `local` defaults to a local development server. Your profile name does not select an app's Preview or Production environment.
 
-Profiles contain private credentials. The default directory is `~/.config/scalev`. Set `SCALEV_CONFIG_HOME` to choose a different private directory. Keep these files out of project folders, logs and shared archives.
+Profiles contain private credentials. The default directory is `~/.config/scalev`. Set `SCALEV_CONFIG_HOME` to choose a different private directory. Keep these files out of app folders, logs and shared archives.
 
 ## Use an API key or sign out
 

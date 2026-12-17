@@ -18,8 +18,8 @@ scalev auth status
 
 - **The shell cannot find `scalev`.** Check `node --version` and `npm --version`. Install with `npm install -g @scalev/cli@latest`, then open a new terminal. Try `npx @scalev/cli@latest help` to run without a global install.
 - **A command works with npx but fails after a global update.** Run `which -a scalev` on macOS or Linux, or `where.exe scalev` on Windows. If several copies appear, check which Node.js installation or package manager your shell uses. Update the copy that runs first.
-- **`scalev update` cannot verify an installation.** Run `scalev update --check` to check npm separately. Use the original package manager to update the global install. A package release-age policy can delay installation. For a project dependency, update it in the project.
-- **The CLI suggests several commands.** Specify the group. Use `scalev apps list` for projects, `scalev pages list` for landing pages or `scalev skill list` for official agent skills. Use `scalev apps link` to link a folder.
+- **`scalev update` cannot verify an installation.** Run `scalev update --check` to check npm separately. Use the original package manager to update the global install. A package release-age policy can delay installation. For an app dependency, update it in the app.
+- **The CLI suggests several commands.** Specify the group. Use `scalev apps list` for apps, `scalev pages list` for landing pages or `scalev skill list` for official agent skills. Use `scalev apps link` to link a folder.
 - **The action or option is unknown.** Inspect the installed version's syntax with `scalev help apps deploy` or `scalev help pages push`. Put options after the action. For Pages, write `--page-size 10` with a space.
 
 ## Sign-in or permissions fail
@@ -36,7 +36,7 @@ scalev auth status
 
 ## The target looks wrong
 
-Stop before writing. Run `scalev auth` and check for a command-specific `--profile` or `--business`. From a linked Apps folder, compare `scalev apps get` with the project ID, API and business in `scalev.json`. Use a different folder or explicitly relink the intended project.
+Stop before writing. Run `scalev auth` and check for a command-specific `--profile` or `--business`. From a linked Apps folder, compare `scalev apps get` with the app ID, API and business in `scalev.json`. Use a different folder or explicitly relink the intended app.
 
 For Pages, use numeric IDs for pages and displays. A published page's runtime uses its public unique ID, its page API key and the exact origin including the scheme. A business API key cannot replace those credentials.
 

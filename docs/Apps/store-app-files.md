@@ -7,7 +7,7 @@ metadata:
   robots: index
 ---
 
-Each project includes 1 GB of file storage across Preview and Production. The files stay separate, so copying a file to Production uses storage in both environments. Scalev charges Volt for the daily share of excess storage. See [Apps hosting and Volt](/docs/apps-hosting-billing).
+Each app includes 1 GB of file storage across Preview and Production. The files stay separate, so copying a file to Production uses storage in both environments. Scalev charges Volt for the daily share of excess storage. See [Apps hosting and Volt](/docs/apps-hosting-billing).
 
 A logo can live in two different places. If you ship it with your app, put it in the static asset directory. If a merchant uploads a new logo through your settings screen, write it to file storage so the change takes effect immediately.
 
@@ -19,7 +19,7 @@ A logo can live in two different places. If you ship it with your app, put it in
 
 ## How file storage works
 
-Each project has private file storage for Preview and separate file storage for Production. Scalev provisions the Cloudflare R2 buckets and manages the credentials. Your app accesses its bucket through `FILES`.
+Each app has private file storage for Preview and separate file storage for Production. Scalev provisions the Cloudflare R2 buckets and manages the credentials. Your app accesses its bucket through `FILES`.
 
 - Your server code reaches it through the `FILES` binding: `env.FILES` in a Worker fetch handler, or `this.env.FILES` inside the `App` Durable Object. Apps built with Apps AI and apps built locally get the same binding.
 - Files are stored by key. Your code calls `FILES.put(key, bytes)`, `FILES.get(key)`, and `FILES.delete(key)`. See Cloudflare's [R2 Workers API](https://developers.cloudflare.com/r2/api/workers/workers-api-reference/) for the full interface.
@@ -44,7 +44,7 @@ For feedback only, ask Apps AI a question about the image. Your app stays as it 
 
 ## Upload a file with the CLI
 
-Install the latest Scalev CLI with `npm install -g @scalev/cli@latest`. From a linked project directory, upload a file of up to 10 MiB:
+Install the latest Scalev CLI with `npm install -g @scalev/cli@latest`. From a linked app directory, upload a file of up to 10 MiB:
 
 ```sh
 scalev apps files upload ./cover.png --json
@@ -148,7 +148,7 @@ Use `Cache-Control: private, no-store` for drafts, private attachments, and resp
 
 ### Try it in Preview
 
-1. From the app folder, sign in with secrets access. Approve your business in the browser and select or create a project in the terminal.
+1. From the app folder, sign in with secrets access. Approve your business in the browser and select or create an app in the terminal.
 
    ```sh
    scalev auth login --with-secrets

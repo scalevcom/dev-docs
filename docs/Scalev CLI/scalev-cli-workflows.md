@@ -1,37 +1,37 @@
 ---
 title: "Work with Apps, Pages and email"
-excerpt: "Choose a project, deploy a private Preview, validate an HTML draft and simulate transactional email delivery."
+excerpt: "Choose an app, deploy a private Preview, validate an HTML draft and simulate transactional email delivery."
 deprecated: false
 hidden: false
 metadata:
   robots: index
 ---
-Start with [installation and sign-in](/docs/scalev-cli). Run `scalev auth` to confirm the business. Replace placeholders such as `PROJECT_ID` and `PAGE_ID` with the values from your own results.
+Start with [installation and sign-in](/docs/scalev-cli). Run `scalev auth` to confirm the business. Replace placeholders such as `APP_ID` and `PAGE_ID` with the values from your own results.
 
 | Goal | You need | First read |
 | --- | --- | --- |
-| Inspect an app | Project ID | `scalev apps list` |
+| Inspect an app | App ID | `scalev apps list` |
 | Edit a page or checkout | Numeric page and display IDs | `scalev pages list` |
 | Test a published checkout | Public page unique ID, origin and page API key | `scalev help pages runtime` |
 | Check transactional email | Email permissions for the business | `scalev email logs` |
 
 ## Take an app from local development to Preview
 
-List projects from any folder. Use the project's `id` to inspect its settings or recent versions.
+List apps from any folder. Use the app's `id` to inspect its settings or recent versions.
 
 ```sh
 scalev apps list
-scalev apps get PROJECT_ID
-scalev apps versions PROJECT_ID --limit 5
+scalev apps get APP_ID
+scalev apps versions APP_ID --limit 5
 ```
 
 Choose how to start based on where your source code lives.
 
 | Your starting point | Next step |
 | --- | --- |
-| Empty folder | Run `scalev apps setup`. Choose a business, create or select a project, then follow the prompts. |
-| Source already on your computer | Run `scalev apps setup` from the project root and review the build settings in `scalev.json`. Use `scalev apps link --project PROJECT_ID` if you already have the configuration. |
-| Source in Scalev Git | Run `scalev apps git clone --project PROJECT_ID --directory my-app`, then open `my-app`. |
+| Empty folder | Run `scalev apps setup`. Choose a business, create or select an app, then follow the prompts. |
+| Source already on your computer | Run `scalev apps setup` from the app root and review the build settings in `scalev.json`. Use `scalev apps link --app APP_ID` if you already have the configuration. |
+| Source in Scalev Git | Run `scalev apps git clone --app APP_ID --directory my-app`, then open `my-app`. |
 | Local experiment | Run `scalev apps init --template static` in an empty folder. You can link it later. |
 
 For a starter app, install dependencies and start the local server. Open the URL the CLI prints. Press **Ctrl+C** to stop the server.
@@ -41,7 +41,7 @@ npm install
 scalev apps dev
 ```
 
-Once the folder is linked and you want to upload a build, verify the project and deploy to private Preview.
+Once the folder is linked and you want to upload a build, verify the app and deploy to private Preview.
 
 ```sh
 scalev apps get
@@ -57,7 +57,7 @@ See [Build an app](/docs/build-an-app) for templates and build settings, [Deploy
 
 ## Edit a landing page or checkout
 
-Pages authoring supports **HTML Mode only**. Builder mode is deprecated. You can work from a separate folder without an Apps project or `scalev.json`.
+Pages authoring supports **HTML Mode only**. Builder mode is deprecated. Run Pages commands from any folder.
 
 For a new page, start with `scalev pages setup`. The guided flow prepares local files. For an existing page, list its saved versions, called displays. The newest draft can differ from what buyers see.
 

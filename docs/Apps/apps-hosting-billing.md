@@ -1,19 +1,19 @@
 ---
 title: "Apps hosting and Volt"
-excerpt: "Check your project's free allowances, estimate scheduled job usage, and understand daily hosting charges."
+excerpt: "Check your app's free allowances, estimate scheduled job usage, and understand daily hosting charges."
 deprecated: false
 hidden: false
 metadata:
   robots: index
 ---
 
-Open **Apps → your project → Billing** to see how much hosting your app has used this month. **Volt untuk Hosting** shows daily hosting charges. **Volt untuk AI** shows what you spent editing the app with Apps AI. You can incur hosting charges even if you wrote all the code yourself.
+Open **Apps → your app → Billing** to see how much hosting your app has used this month. **Volt untuk Hosting** shows daily hosting charges. **Volt untuk AI** shows what you spent editing the app with Apps AI. You can incur hosting charges even if you wrote all the code yourself.
 
-**Each project gets its own free allowances.** Hosted Preview and Production share them. If one app goes over an allowance, the app stays online and Scalev charges your business in Volt for the excess. Other projects keep their own allowances.
+**Each app gets its own free allowances.** Hosted Preview and Production share them. If one app goes over an allowance, the app stays online and Scalev charges your business in Volt for the excess. Other apps keep their own allowances.
 
 ## What counts toward hosting?
 
-| Meter | Included per project | What counts |
+| Meter | Included per app | What counts |
 | --- | ---: | --- |
 | Requests | 100,000 per month | Each HTTP request, including static files and shared cache hits. A WebSocket counts once when it connects. Each email event handler invocation counts once. Each scheduled or manual job dispatch counts as four. |
 | Database writes | 100,000 rows per month | Rows your app writes across its Durable Objects. One operation can write many rows. |
@@ -41,7 +41,7 @@ Running that job only in Production would bring the total to 74,560 requests. Th
 
 A job counts once in **Monitoring** and four times toward hosting requests, even when it fails or times out. Skipped runs use zero requests. See [Schedule background jobs](/docs/schedule-background-jobs) to change the frequency or restrict a job to one environment.
 
-From your linked project directory, compare activity and enabled jobs in each environment.
+From your linked app directory, compare activity and enabled jobs in each environment.
 
 ```sh
 scalev apps metrics --env preview --range 24h
@@ -61,15 +61,15 @@ curl --fail-with-body -H "Authorization: Bearer $SCALEV_API_KEY" \
   "https://api.scalev.com/v3/hosted-apps/usage?month=2026-11"
 ```
 
-Find your `project_id` in `projects`. Each meter reports the amount used, the full free allowance and the billable excess in its own units. The project's `charges` list shows only days that cost Volt, newest first. The top-level `volt_charged` covers the whole business. The `suspended` flag always describes the current state.
+Find your `project_id` in `projects`. Each meter reports the amount used, the full free allowance and the billable excess in its own units. The app's `charges` list shows only days that cost Volt, newest first. The top-level `volt_charged` covers the whole business. The `suspended` flag always describes the current state.
 
 ## When does Scalev deduct Volt?
 
-Scalev processes each completed UTC day the following day. Today's activity can appear in **Monitoring** before it appears in **Billing**. Scalev debits Volt only for usage above each project's allowances.
+Scalev processes each completed UTC day the following day. Today's activity can appear in **Monitoring** before it appears in **Billing**. Scalev debits Volt only for usage above each app's allowances.
 
-Scalev rounds each project's running monthly charge up to whole Volt and deducts only the increase. For example, if the running charge rises from 1.2 to 1.8 Volt, the rounded total stays at 2 Volt. The next increase to 2.1 Volt brings the total to 3 Volt, so the new debit is 1 Volt.
+Scalev rounds each app's running monthly charge up to whole Volt and deducts only the increase. For example, if the running charge rises from 1.2 to 1.8 Volt, the rounded total stays at 2 Volt. The next increase to 2.1 Volt brings the total to 3 Volt, so the new debit is 1 Volt.
 
-Your business's Volt history combines the projects' daily charges into one **Apps** entry. Open each project's **Billing** tab to see its share.
+Your business's Volt history combines the apps' daily charges into one **Apps** entry. Open each app's **Billing** tab to see its share.
 
 ## If your apps become unavailable
 

@@ -1,6 +1,6 @@
 ---
 title: "Get started with Scalev CLI"
-excerpt: "Install Scalev CLI, explore commands without signing in, then list apps and pages for your business."
+excerpt: "Install Scalev CLI, explore the built-in help, then list apps and pages for your business."
 deprecated: false
 hidden: false
 metadata:
@@ -27,7 +27,7 @@ Run `scalev` for the getting-started guide or `scalev help` to see only the comm
 
 | Group | What you can do | Try it |
 | --- | --- | --- |
-| `apps` | Create projects, work locally, deploy to Preview and release to Production | `scalev help apps` |
+| `apps` | Create apps, work locally, deploy to Preview and release to Production | `scalev help apps` |
 | `pages` | Edit HTML Mode landing pages and checkouts, validate drafts and publish saved versions | `scalev help pages` |
 | `auth` | Check your sign-in email, active profile, business and permissions | `scalev help auth` |
 | `email` | Send transactional messages, verify sender domains and inspect delivery events | `scalev help email` |
@@ -53,7 +53,7 @@ Which command did you mean?
   scalev skill list
 ```
 
-If you meant to list your projects, run `scalev apps list`. For a unique match such as `scalev link`, the CLI points directly to `scalev apps link`.
+If you meant to list your apps, run `scalev apps list`. For a unique match such as `scalev link`, the CLI points directly to `scalev apps link`.
 
 ## Sign in and make a first request
 
@@ -66,7 +66,7 @@ scalev pages list --page-size 5
 
 1. Approve the businesses and permissions in your browser. General sign-in requests Apps and Pages access.
 2. Return to the terminal. If you approved several businesses, choose one. If you approved just one, the CLI selects it.
-3. Check the account and business shown by `scalev auth`. The two list commands read projects and pages without creating a project, linking this folder or publishing anything.
+3. Check the account and business shown by `scalev auth`. The two list commands show the apps and pages your account can access.
 
 If you only need Apps or Pages, you can start with `scalev apps setup` or `scalev pages setup` in a fresh profile. These guided commands ask for access to the chosen group and help you prepare a local folder.
 
