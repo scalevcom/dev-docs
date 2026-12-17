@@ -37,7 +37,6 @@ The Git helper requests short-lived credentials automatically for Scalev Git whe
 | `scalev apps get` | [`GET /v3/hosted-apps/{id}`](/reference/gethostedapp) | Read an Apps project |
 | `scalev apps create` | [`POST /v3/hosted-apps`](/reference/createhostedapp) | Create an Apps project |
 | `scalev apps update` | [`PATCH /v3/hosted-apps/{id}`](/reference/renamehostedapp) | Rename an Apps project or change auto-deploy Preview |
-| `scalev apps archive` | [`DELETE /v3/hosted-apps/{id}`](/reference/archivehostedapp) | Archive an unpublished Apps project |
 | `scalev apps versions` | [`GET /v3/hosted-apps/{id}/versions`](/reference/listhostedappversions) | List versions |
 | `scalev apps git info` | [`GET /v3/hosted-apps/{id}/git`](/reference/gethostedappgitsource) | Read the project's Git remote |
 | `scalev apps git clone` | [`POST /v3/hosted-apps/{id}/git/credentials`](/reference/createhostedappgitcredential) | Issue a temporary Git credential |

@@ -47,7 +47,6 @@ Jump to [Apps](#apps-projects-and-usage), [Pages](#pages-and-saved-displays), [a
 | `scalev apps link [--project ID]` | Link this folder to an existing project and install the Apps skill. |
 | `scalev apps update [PROJECT] [--name NAME] [--auto-preview true\|false]` | Rename an Apps project or change auto-deploy Preview |
 | `scalev apps rename [PROJECT] --name NAME` | Rename an Apps project. |
-| `scalev apps archive [PROJECT] --yes` | Archive an unpublished Apps project |
 | `scalev apps versions [PROJECT] [--limit 1-50] [--cursor CURSOR]` | List versions |
 | `scalev apps init [--template static\|sqlite\|durable-objects]` | Initialize a local app and install the Apps skill. |
 | `scalev apps dev` | Run the linked source locally. |
