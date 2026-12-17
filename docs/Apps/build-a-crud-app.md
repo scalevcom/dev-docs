@@ -18,14 +18,14 @@ You'll start with the Scalev CLI's SQLite template and replace two files. Scalev
 Use Node.js 22 or later. You can run the entire example locally before creating a Scalev project.
 
 ```sh
-npm install -g @scalev/cli
+npm install -g @scalev/cli@latest
 mkdir task-list
 cd task-list
-scalev init --template sqlite
+scalev apps init --template sqlite
 npm install
 ```
 
-Keep the generated `scalev.json`. It points `worker` at `src/worker.js` and `assets` at `dist`, where Vite puts the built page. The default handler already routes requests that don't match a file to `App.fetch`. You don't need to provision a database or configure a binding.
+Keep the generated `scalev.json`. It points `worker` at `src/worker.js` and `assets` at `dist`, where Vite puts the built page. Scalev provisions the SQLite database and its binding. The default handler serves build files first and routes all other requests to `App.fetch`.
 
 ## Create the task API
 
@@ -174,7 +174,7 @@ Replace `index.html` at the root of the project. The page uses the ID from the A
     async function load() {
       const list = await api("GET", "api/tasks");
       tasks.replaceChildren();
-      message.textContent = list.length ? "" : "No tasks yet.";
+      message.textContent = list.length ? "" : "Add your first task.";
       for (const task of list) {
         const form = row.content.querySelector("form").cloneNode(true);
         form.querySelector("input").value = task.title;
@@ -214,10 +214,10 @@ The page builds URLs relative to `document.baseURI` so you can use the same code
 From the project folder, start the local server.
 
 ```sh
-scalev dev
+scalev apps dev
 ```
 
-Open [http://localhost:8792](http://localhost:8792). A new database shows **No tasks yet.**
+Open [http://localhost:8792](http://localhost:8792). A new database shows **Add your first task.**
 
 1. **Create** — Enter `Print 100 invitations` and choose **Add task**.
 2. **Read** — Open the same URL in a second tab. You should see the same task. To see what the browser received, run this command in another terminal.
@@ -231,19 +231,18 @@ Open [http://localhost:8792](http://localhost:8792). A new database shows **No t
 3. **Update** — Change the title to `Print 150 invitations` and choose **Save**. Refresh the other tab. The title changes and the ID stays the same.
 4. **Delete** — Choose **Delete** and refresh the other tab. The list is empty again.
 
-To check persistence, add another task. Stop the server with Ctrl+C, run `scalev dev` again, and refresh the page. Your task is still there because the CLI keeps local data in `.scalev/`. Restart the server the same way after editing the code.
+To check persistence, add another task. Stop the server with Ctrl+C, run `scalev apps dev` again, and refresh the page. Your task is still there because the CLI keeps local data in `.scalev/`. Restart the server the same way after editing the code.
 
 ## Try it in a private Preview
 
-[Create a new Apps project](/docs/build-an-app#create-a-project) for the demo. Find your [business ID and project ID](/docs/build-an-app#build-on-your-computer) on the project page. Run the following commands in the `task-list` folder with your own IDs.
+In the `task-list` folder, run `scalev apps setup`. Approve your business in the browser, return to the terminal, and choose **Create a new project**. Name it **Task List**. The CLI links the existing starter files. If you're already signed in, use `scalev apps link` instead.
 
 ```sh
-scalev login --business BUSINESS_ID
-scalev link --project PROJECT_ID
-scalev deploy
-scalev preview open
+scalev apps setup
+scalev apps deploy
+scalev apps preview open
 ```
 
-Expect an empty list on the first deployment. Local development, Preview, and Production each have their own database. Add a task in Preview and run `scalev preview fetch /api/tasks` to read it with your Scalev login. Deploy again to see that Preview keeps its rows.
+Expect an empty list on the first deployment. Local development, Preview, and Production each have their own database. Add a task in Preview and run `scalev apps preview fetch /api/tasks` to read it with your Scalev login. Deploy again to see that Preview keeps its rows.
 
 Before [publishing to Production](/docs/deploy-a-hosted-app#publish-to-production), add access checks to every route. Preview protects the demo while you test it. Production visitors can call the API directly, even if you hide the buttons.

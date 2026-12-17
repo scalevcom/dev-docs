@@ -7,11 +7,11 @@ metadata:
   robots: index
 ---
 
-Use a managed job to sync inventory, produce a daily report or clean up expired files without waiting for a visitor. Scalev calls a named function in your Worker. It needs no public endpoint, Preview password, cookie or connected domain. Use a [Durable Object alarm](/docs/build-an-app#scale-with-your-own-durable-objects) for a reminder tied to one object. Each object still owns its own alarm independently.
+Use a managed job to sync inventory, produce a daily report or clean up expired files on a schedule. Scalev calls a named function directly inside your Worker, independently of website traffic, domains and browser sessions. Use a [Durable Object alarm](/docs/build-an-app#scale-with-your-own-durable-objects) for a reminder tied to one object. Each object still owns its own alarm independently.
 
 ## Create a daily report
 
-With `@scalev/cli` 0.9.0 or later, put the following in `scalev.json`. Keep your existing project ID, build command and assets if you have them. This example runs at 08:00 Jakarta time, only after you publish to Production. Restrict real email, inventory writes and other customer-facing changes to Production unless the testing environment uses isolated services.
+Use the latest Scalev CLI (`npm install -g @scalev/cli@latest`). Put the following in `scalev.json`. Keep your existing project ID, build command and assets if you have them. This example runs at 08:00 Jakarta time, only after you publish to Production. Restrict real email, inventory writes and other customer-facing changes to Production unless the testing environment uses isolated services.
 
 ```json
 {
@@ -54,7 +54,7 @@ export async function dailyReport(event, env) {
 }
 ```
 
-The handler receives `event.name`, a unique `event.runId`, `event.scheduledTime` as an ISO UTC timestamp, `event.environment` (`preview`, `production` or `local`) and `event.trigger` (`scheduled` or `manual`). Use `env.APP` for the default object or your own declared namespace, for example `env.ROOMS.getByName("lobby")`. Each hosted environment supplies its own SQLite data, `env.FILES` and [secrets](/docs/hosted-app-secrets). Await all work. Never expose the handler as an unauthenticated route or put credentials in source or logs.
+The handler receives `event.name`, a unique `event.runId`, `event.scheduledTime` as an ISO UTC timestamp, `event.environment` (`preview`, `production` or `local`) and `event.trigger` (`scheduled` or `manual`). Use `env.APP` for the default object or your own declared namespace, for example `env.ROOMS.getByName("lobby")`. Each hosted environment supplies its own SQLite data, `env.FILES` and [secrets](/docs/hosted-app-secrets). Await all work. Keep the handler private. Store credentials in secrets and keep them out of source code and logs.
 
 ## Choose when it runs
 
@@ -62,11 +62,11 @@ Give every entry a unique `name` of up to 64 letters, digits, underscores or hyp
 
 Use a five-field cron expression with minute, hour, day of month, month and day of week. `*/15 * * * *` runs at minutes 0, 15, 30 and 45. Occurrences must be at least five minutes apart, including across an hour boundary. For example, `*/7 * * * *` includes minute 56 and then minute 0 only four minutes later. The default time zone is UTC. Set `timezone` to an IANA name such as `Asia/Jakarta`. A local time skipped by daylight saving is missed. A repeated time runs once.
 
-**Omitting `environments` enables both Preview and Production.** Select `["preview"]` or `["production"]` to limit activation. A Preview deployment, including an automatic deployment after a Git push or Apps AI commit, starts new Preview jobs. Private drafts and local development never run jobs automatically.
+**Omitting `environments` enables both Preview and Production.** Select `["preview"]` or `["production"]` to limit activation. A Preview deployment, including an automatic deployment after a Git push or Apps AI commit, starts new Preview jobs. Automatic runs start only in hosted environments.
 
 ## Estimate usage before deploying
 
-**One job every five minutes in both environments uses 69,120 of your business's 100,000 monthly hosting requests over 30 days.** All apps and visitor traffic share this allowance. Visitors can lose access when the quota runs out. Pause unneeded jobs or decrease their frequency.
+**One job every five minutes in both environments uses 69,120 requests in 30 days.** Preview and Production share 100,000 free requests per app each UTC month. Requests above that amount cost Volt. Visitors can still open the app. See [Apps hosting and Volt](/docs/apps-hosting-billing) for an example that includes visitor traffic.
 
 | Frequency | Runs in 30 days | Hosting requests in one environment |
 | --- | ---: | ---: |
@@ -75,22 +75,22 @@ Use a five-field cron expression with minute, hour, day of month, month and day 
 | Hourly | 720 | 2,880 |
 | Daily | 30 | 120 |
 
-Multiply by the number of environments. Each dispatch, including a manual run, failure or timeout, counts as four requests and one execution in Monitoring. Skipped, blocked and duplicate occurrences cost zero. Jobs consume no Volt. Calendar months, pauses and daylight saving can change the total.
+Multiply by the number of environments. Each dispatch, including a manual run, failure or timeout, counts as four requests and one execution in Monitoring. Skipped, blocked and duplicate occurrences use zero requests. A job can also use database time, write rows or store files. Calendar months, pauses and daylight saving can change the total.
 
 ## Test and manage jobs
 
-Start with `scalev schedules run daily-report --local`. It uses local storage and zero hosting requests. External services your code calls may still make real changes. Use test credentials. [Deploy the app](/docs/deploy-a-hosted-app) and select the environment in the **Schedule** tab. Only Production will list this example. Choose **Pause** to stop automatic runs or **Resume** to restart at the next scheduled time. **Run now** runs the job once and leaves its pause state unchanged.
+Start with `scalev apps schedules run daily-report --local`. It uses local storage and zero hosting requests. External services your code calls may still make real changes. Use test credentials. [Deploy the app](/docs/deploy-a-hosted-app) and select the environment in the **Schedule** tab. Only Production will list this example. Choose **Pause** to stop automatic runs or **Resume** to restart at the next scheduled time. **Run now** runs the job once and leaves its pause state unchanged.
 
 The following commands are independent. Choose the action and environment you intend.
 
 ```sh
-scalev schedules run daily-report --local
-scalev schedules list --env preview
-scalev schedules list --env production --json
-scalev schedules pause daily-report --env production
-scalev schedules run daily-report --env production --idempotency-key report-check-1
-scalev schedules history daily-report --env production --json
-scalev schedules resume daily-report --env production
+scalev apps schedules run daily-report --local
+scalev apps schedules list --env preview
+scalev apps schedules list --env production --json
+scalev apps schedules pause daily-report --env production
+scalev apps schedules run daily-report --env production --idempotency-key report-check-1
+scalev apps schedules history daily-report --env production --json
+scalev apps schedules resume daily-report --env production
 ```
 
 Use `--json` for scripts. Reuse the same idempotency key for a lost manual response within seven days. A fresh key represents a new action. For external changes use a business identifier such as an invoice number and billing date to prevent a second charge even across separate runs.
@@ -100,6 +100,6 @@ Use `--json` for scripts. Reuse the same idempotency key for a lost manual respo
 ## Troubleshoot a run
 
 - **Missing or paused**. Check the selected environment and artifact. Publishing and rolling back use the chosen build. Pauses survive a redeploy by name. Removing a job stops it. Recent history remains available by name via the API or CLI. A failed deployment keeps the previous release.
-- **Skipped**. An overlapping or missed job is skipped. Check eligibility, monthly allowance and deployment state. Taking Production offline stops Production jobs. Archiving stops both environments. After a plan downgrade you can still read history and pause jobs.
+- **Skipped**. An overlapping or missed job is skipped. Check your plan, the suspension notice under **Apps**, and the deployment state. Taking Production offline stops Production jobs. Moving a project to **Sampah** stops jobs in both environments. After a plan downgrade you can still read history and pause jobs.
 - **Failed or timed out**. Check the last seven days in the **Schedule** tab. Follow **Log server** with `hosted_app:logs:read`. Verify the correct environment's secrets. Limit each execution to 50 ms CPU, 50 subrequests and 60 seconds elapsed.
-- **Uncertain**. Verify any external effects before another manual run. Scalev never automatically retries the handler or replays a backlog. The next occurrence follows the cron expression.
+- **Uncertain**. Verify any external effects before another manual run. Scalev runs each occurrence at most once and proceeds directly to the next scheduled time.

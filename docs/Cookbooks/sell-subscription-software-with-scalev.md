@@ -104,7 +104,7 @@ Select these events:
 | `subscription.item_upgraded` | Switch the buyer to the new plan. |
 | `subscription.item_revoked`, `subscription.item_reactivated` | Follow access changes you make to one item in the Scalev dashboard. |
 
-You do not need `order.created` or `payment.received` to run subscriptions. Subscription events already carry the buyer and the plan, and order events do not say which subscription an order belongs to. Do not grant or extend subscription access from order events.
+Grant or extend access only from subscription events. They identify the subscription, buyer, and plan. Reserve `order.created` and `payment.received` for order and payment workflows.
 
 In every subscription event, `data.id` is the subscription ID and `data.customer.email` is the buyer's email. `subscription.created`, `subscription.activated`, and `subscription.renewed` also carry `data.current_period_end` and `data.subscription_items`, where each item has a `status`, an `entitlement_status`, and `variant.unique_id`. See [Payload example](/docs/payload-example) for each payload.
 

@@ -1,7 +1,7 @@
 - listhostedapps
 - createhostedapp
+- gethostedappsusage
 - renamehostedapp
-- archivehostedapp
 - gethostedapp
 - gethostedappgitsource
 - createhostedappgitcredential

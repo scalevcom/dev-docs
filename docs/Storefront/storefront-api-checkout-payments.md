@@ -6,7 +6,7 @@ hidden: false
 metadata:
   robots: index
 ---
-Storefront API checkout uses the same buyer-facing checkout concepts as the Scalev-hosted storefront. A browser storefront can prepare delivery options, compute the checkout summary, create a guest order, read the public order, and create or reuse payment instructions without a merchant backend.
+Storefront API checkout uses the same buyer-facing checkout concepts as the Scalev-hosted storefront. A browser storefront can prepare delivery options, compute the checkout summary, create a guest order, read the public order, and create or reuse payment instructions directly through the Storefront API.
 
 The Storefront API lets your storefront render its own payment page. Use the public order and payment responses to show buyer-facing instructions directly in your UI. The order-level `payment_url` is deprecated and remains available for backward compatibility only. Always use `redirect_url` for checkout navigation, including PayLink; do not fall back to `payment_url`.
 
