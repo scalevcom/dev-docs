@@ -949,7 +949,7 @@
         ],
         "operationId": "createHostedApp",
         "summary": "Create an Apps project",
-        "description": "Creates a project that members can open in Apps AI or edit with Git. Supply a name of 1 to 100 characters. The pilot allows three active projects per business.\n\nIn a directory initialized with `scalev init`, create and link the project with\n\n```sh\nscalev link --name \"Editorial CMS\"\n```\n",
+        "description": "Creates a project that members can open in Apps AI or edit with Git. Supply a name of 1 to 100 characters. The pilot allows three active projects per business.\n\nIn a directory initialized with `scalev apps init`, create and link the project with\n\n```sh\nscalev link --name \"Editorial CMS\"\n```\n",
         "security": [
           {
             "bearerAuth": []
@@ -1402,7 +1402,7 @@
           "Apps"
         ],
         "summary": "Issue a temporary Git credential",
-        "description": "Issues a password for this project's Scalev remote only, valid for 10 minutes, with the username `scalev`. The credential helper that `scalev git clone` and `scalev git remote add` configure calls this endpoint for you.\n\nWhile a GitHub repository is connected, the response holds only the GitHub `url`. Authenticate to GitHub with your own credentials.\n",
+        "description": "Issues a password for this project's Scalev remote only, valid for 10 minutes, with the username `scalev`. The credential helper that `scalev apps git clone` and `scalev apps git remote add` configure calls this endpoint for you.\n\nWhile a GitHub repository is connected, the response holds only the GitHub `url`. Authenticate to GitHub with your own credentials.\n",
         "security": [
           {
             "bearerAuth": []
@@ -2132,7 +2132,7 @@
         ],
         "operationId": "uploadHostedAppArtifact",
         "summary": "Upload a CLI artifact",
-        "description": "Legacy multipart ZIP with verified SHA-256, up to 20 MiB. New clients use the private artifact upload and completion endpoints.\n\nFor this legacy endpoint, use a restricted API key and the lowercase SHA-256 digest of artifact.zip. For new deployments, `scalev deploy` uses the signed upload flow.\n\n```sh\ncurl --fail-with-body -X POST -H \"Authorization: Bearer $SCALEV_API_KEY\" -F \"artifact=@artifact.zip\" -F \"sha256=$ARTIFACT_SHA256\" \"https://api.scalev.com/v3/hosted-apps/$PROJECT_ID/artifacts\"\n```\n",
+        "description": "Legacy multipart ZIP with verified SHA-256, up to 20 MiB. New clients use the private artifact upload and completion endpoints.\n\nFor this legacy endpoint, use a restricted API key and the lowercase SHA-256 digest of artifact.zip. For new deployments, `scalev apps deploy` uses the signed upload flow.\n\n```sh\ncurl --fail-with-body -X POST -H \"Authorization: Bearer $SCALEV_API_KEY\" -F \"artifact=@artifact.zip\" -F \"sha256=$ARTIFACT_SHA256\" \"https://api.scalev.com/v3/hosted-apps/$PROJECT_ID/artifacts\"\n```\n",
         "security": [
           {
             "bearerAuth": []
@@ -2829,7 +2829,7 @@
           "Apps"
         ],
         "summary": "Open a private Preview",
-        "description": "Preview is private. This endpoint returns two ways into this project's Preview, so a coding agent, script or CI job can open it without the project's access code:\n\n- `token` opens Preview for one hour when sent in the request header named by `header`, `X-Scalev-Preview-Access`. Scalev removes the header before your app runs.\n- `login_url` opens Preview once in a browser, within 5 minutes, and gives that browser one hour of access.\n\nResetting the access code on the project page revokes both. `scalev preview open`, `scalev preview fetch` and `scalev preview token` call this endpoint for you. There's no plan check, because Preview keeps serving its last build after a downgrade.\n",
+        "description": "Preview is private. This endpoint returns two ways into this project's Preview, so a coding agent, script or CI job can open it without the project's access code:\n\n- `token` opens Preview for one hour when sent in the request header named by `header`, `X-Scalev-Preview-Access`. Scalev removes the header before your app runs.\n- `login_url` opens Preview once in a browser, within 5 minutes, and gives that browser one hour of access.\n\nResetting the access code on the project page revokes both. `scalev apps preview open`, `scalev apps preview fetch` and `scalev apps preview token` call this endpoint for you. There's no plan check, because Preview keeps serving its last build after a downgrade.\n",
         "security": [
           {
             "bearerAuth": []
@@ -3111,7 +3111,7 @@
         ],
         "operationId": "releaseHostedDeployment",
         "summary": "Change Production release",
-        "description": "Publish or roll back to the selected successful deployment, or unpublish Production.\n\nPublish the exact successful Preview deployment with the following command. To restore an earlier version use `scalev rollback --deployment PREVIOUS_DEPLOYMENT_ID`. Use `scalev unpublish` to take Production offline.\n\n```sh\nscalev publish --deployment PREVIEW_DEPLOYMENT_ID --json\n```\n",
+        "description": "Publish or roll back to the selected successful deployment, or unpublish Production.\n\nPublish the exact successful Preview deployment with the following command. To restore an earlier version use `scalev apps rollback --deployment PREVIOUS_DEPLOYMENT_ID`. Use `scalev apps unpublish` to take Production offline.\n\n```sh\nscalev publish --deployment PREVIEW_DEPLOYMENT_ID --json\n```\n",
         "security": [
           {
             "bearerAuth": []

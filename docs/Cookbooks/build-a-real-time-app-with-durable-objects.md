@@ -27,17 +27,17 @@ You need:
 
 ## Create the app
 
-In an empty folder, run `scalev login`. Approve your business in the browser. In the terminal, choose **Create a new project**, enter **Chat** and pick **Real-time app with Durable Objects**.
+In an empty folder, run `scalev apps setup`. Approve your business in the browser. In the terminal, choose **Create a new project**, enter **Chat** and pick **Real-time app with Durable Objects**.
 
 ```sh
-scalev login
+scalev apps setup
 npm install
-scalev dev
+scalev apps dev
 ```
 
 Open `http://localhost:8792` in two browser windows. A message sent in one window appears in the other right away. Change the room name in one window to join a different room.
 
-`scalev dev` keeps each room's data in `.scalev/`, so messages stay when you restart it.
+`scalev apps dev` keeps each room's data in `.scalev/`, so messages stay when you restart it.
 
 ## How it fits together
 
@@ -129,17 +129,17 @@ socket.onopen = () => socket.send("Hello");
 ## Deploy and try it
 
 ```sh
-scalev deploy
-scalev preview open
+scalev apps deploy
+scalev apps preview open
 ```
 
-Preview is private. `scalev preview open` gives your browser access for an hour. Open the link in a second window to chat with yourself. When it works, publish the build:
+Preview is private. `scalev apps preview open` gives your browser access for an hour. Open the link in a second window to chat with yourself. When it works, publish the build:
 
 ```sh
-scalev publish --deployment DEPLOYMENT_ID
+scalev apps publish --deployment DEPLOYMENT_ID
 ```
 
-Use the `deployment_id` that `scalev deploy --json` prints. Preview and Production have separate rooms and data.
+Use the `deployment_id` that `scalev apps deploy --json` prints. Preview and Production have separate rooms and data.
 
 ## Grow the app
 

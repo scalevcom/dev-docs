@@ -44,10 +44,10 @@ A job counts once in **Monitoring** and four times toward hosting requests, even
 From your linked project directory, compare activity and enabled jobs in each environment.
 
 ```sh
-scalev metrics --env preview --range 24h
-scalev metrics --env production --range 24h
-scalev schedules list --env preview
-scalev schedules list --env production
+scalev apps metrics --env preview --range 24h
+scalev apps metrics --env production --range 24h
+scalev apps schedules list --env preview
+scalev apps schedules list --env production
 ```
 
 These commands show activity for one environment at a time. Use **Billing** for the combined usage and actual Volt charges.
@@ -77,6 +77,6 @@ Hosting charges can take your business's Volt balance below zero. If it stays ne
 
 1. Check the suspension notice under **Apps**. The notice confirms whether suspension caused the 503.
 2. Choose **Top up Volt** and bring the balance back to zero or above. Scalev restores the active releases automatically.
-3. Allow time for access to return. Check the app URL and run `scalev health --env production`. Check the **Schedule** tab for skipped jobs before running anything manually.
+3. Allow time for access to return. Check the app URL and run `scalev apps health --env production`. Check the **Schedule** tab for skipped jobs before running anything manually.
 
 An active Durable Object can keep running for up to five minutes after suspension. If its alarm fires while the app is suspended, Scalev moves the alarm forward by a day. The alarm keeps its new time when access returns.

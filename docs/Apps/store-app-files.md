@@ -47,13 +47,13 @@ For feedback only, ask Apps AI a question about the image. Your app stays as it 
 Install the latest Scalev CLI with `npm install -g @scalev/cli@latest`. From a linked project directory, upload a file of up to 10 MiB:
 
 ```sh
-scalev files upload ./cover.png --json
+scalev apps files upload ./cover.png --json
 ```
 
 The upload goes to Preview storage. The result includes the file's `key`, in the form `uploads/<sha256>/<file name>`. Read the file in your code with that key, for example `await this.env.FILES.get(key)` inside `App`. Add `--content-type` to set the MIME type yourself. To copy the file to Production storage, pass the same key:
 
 ```sh
-scalev files copy-to-production "$FILE_KEY" --json
+scalev apps files copy-to-production "$FILE_KEY" --json
 ```
 
 You can copy only files uploaded through Apps AI or the CLI. Files your app writes itself, such as `articles/...` in the example below, stay in the environment that wrote them.
@@ -64,7 +64,7 @@ The private draft has read-only access to uploads from Apps AI and the CLI throu
 
 This example stores one attachment per article: a cover image, a PDF, or any other file up to 2 MiB. An editor uploads it with an HTTP `PUT` and reads it back with a `GET`. Both requests need an editor token from the `CMS_EDITOR_TOKEN` secret. In a browser-based CMS, use your existing editor session and article permissions instead.
 
-Start with `scalev init --template sqlite` in an empty directory, run `npm install`, and replace `src/worker.js` with:
+Start with `scalev apps init --template sqlite` in an empty directory, run `npm install`, and replace `src/worker.js` with:
 
 ```js
 import { DurableObject } from "cloudflare:workers";
@@ -157,15 +157,15 @@ Use `Cache-Control: private, no-store` for drafts, private attachments, and resp
 2. Add the editor token with separate Preview and Production values. You can also use **Settings → Secrets** in the dashboard. See [Use server-side secrets in an app](/docs/hosted-app-secrets).
 
    ```sh
-   scalev secrets set CMS_EDITOR_TOKEN --separate
+   scalev apps secrets set CMS_EDITOR_TOKEN --separate
    ```
 
-3. Deploy to Preview with `scalev deploy`, and note the Preview URL it prints.
-4. Preview is private, so get a Preview token for `curl`. `scalev preview token` uses your Scalev login. Set `APP_URL` to your Preview URL.
+3. Deploy to Preview with `scalev apps deploy`, and note the Preview URL it prints.
+4. Preview is private, so get a Preview token for `curl`. `scalev apps preview token` uses your Scalev login. Set `APP_URL` to your Preview URL.
 
 ```sh
 APP_URL=https://YOUR-PREVIEW-HOST
-PREVIEW_TOKEN=$(scalev preview token)
+PREVIEW_TOKEN=$(scalev apps preview token)
 ```
 
 5. Upload a file and download it again. Set `CMS_EDITOR_TOKEN` to the Preview value of the editor token. The commands read the headers from standard input, so the tokens stay out of your shell history.
@@ -182,7 +182,7 @@ cmp cover.png downloaded.png
 
 The Preview token lasts one hour. During that hour your app still checks the editor token and returns HTTP 401 if it is missing. Try a PDF or CSV with its matching content type too. Production uses separate storage. Upload the article's attachment there using the Production URL and token.
 
-Locally, `scalev dev` keeps files in a separate store under `.scalev/`. This example returns 401 under `scalev dev` because only hosted environments receive your secrets. Use hosted Preview for the authenticated steps.
+Locally, `scalev apps dev` keeps files in a separate store under `.scalev/`. This example returns 401 under `scalev apps dev` because only hosted environments receive your secrets. Use hosted Preview for the authenticated steps.
 
 
 For periodic cleanup, use a [scheduled job](/docs/schedule-background-jobs) and the target environment’s `env.FILES`. Check the keys in Preview before removing any Production data.

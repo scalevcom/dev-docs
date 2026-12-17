@@ -34,7 +34,7 @@ When you want someone else to try the draft, deploy it to Preview and share it w
 
 ## Build on your computer
 
-You need Node.js 22 or later, and the latest Scalev CLI.
+You need Node.js 22 or later and the latest Scalev CLI. Run `scalev` to see the available domains. Apps commands start with `scalev apps`. To edit a landing page or checkout, use [Scalev Pages](/docs/landing-pages-cli).
 
 ```sh
 npm install -g @scalev/cli@latest
@@ -42,12 +42,12 @@ npm install -g @scalev/cli@latest
 
 ### Start a new app
 
-Run `scalev login` in an empty folder to choose or create a project by name.
+Run `scalev apps setup` in an empty folder to choose or create a project by name.
 
 ```sh
 mkdir my-app
 cd my-app
-scalev login
+scalev apps setup
 ```
 
 1. Sign in through the browser and approve the businesses you want the CLI to access.
@@ -59,18 +59,18 @@ The CLI creates the starter files and links the folder. Install the dependencies
 
 ```sh
 npm install
-scalev dev
+scalev apps dev
 ```
 
 Open `http://localhost:8792`. The app runs on your computer until you [deploy to Preview](/docs/deploy-a-hosted-app).
 
-Already signed in? Run `scalev link` to choose or create a project. You can enter `0` at a menu to stop. Once you've selected a business, the CLI remembers it even if you skip project setup. Use `scalev login --no-project` to sign in only. Signing in again keeps an existing folder linked to the same project.
+To go straight to a new project, run `scalev apps create`. To connect this folder to an existing app, run `scalev apps link`. You can enter `0` at a menu to stop. Once you've selected a business, the CLI remembers it even if you skip project setup. Use `scalev login` to sign in only. Signing in again keeps an existing folder linked to the same project.
 
 For a step-by-step example, [build a CRUD app](/docs/build-a-crud-app) with the SQLite template. You'll add a browser form and four API routes to create, read, update, and delete tasks.
 
 ### Use an existing codebase
 
-Run `scalev login` from the root of your codebase, or `scalev link` if you're already signed in. Choose or create a project. The CLI keeps your source files and existing build settings. When prompted, let the CLI create `scalev.json`. Set the build command and output paths for your app, keeping the fields the CLI added.
+Run `scalev apps setup` from the root of your codebase. Choose or create a project. The CLI keeps your source files and existing build settings. When prompted, let the CLI create `scalev.json`. Set the build command and output paths for your app, keeping the fields the CLI added.
 
 For example, a project that builds into `dist` and uses a Worker can use these settings.
 
@@ -100,13 +100,13 @@ When you deploy, the CLI builds on your computer and uploads the result: at most
 
 ### Script setup
 
-Interactive prompts run in a terminal. JSON mode and non-interactive sessions skip the menus. For scripts with a known target, `scalev login --business BUSINESS_ID` signs in to that business through the browser and returns control to the script. Use `scalev init --template static` to create starter files separately. In a folder with `scalev.json`, use `scalev link --project PROJECT_ID` to select a known project or `scalev link --name "Editorial CMS"` to create one. For unattended deployments, use a [restricted API key](/docs/deploy-a-hosted-app).
+Interactive prompts run in a terminal. JSON mode and non-interactive sessions skip the menus. For scripts with a known target, `scalev login --business BUSINESS_ID` signs in to that business through the browser and returns control to the script. Use `scalev apps init --template static` to create starter files separately. In a folder with `scalev.json`, use `scalev apps link --project PROJECT_ID` to select a known project or `scalev apps create --name "Editorial CMS"` to create one. For unattended deployments, use a [restricted API key](/docs/deploy-a-hosted-app).
 
 ### Use a coding agent
 
 The project page's **Coding agent & CLI** card has a prompt to copy into Claude Code, Codex, Cursor, or another coding agent. It has this project's CLI commands and tells the agent to install the `scalev-apps` skill.
 
-The skill teaches a coding agent how to build, test, and deploy a Scalev app: choosing a stack, the rules in [How Scalev serves requests](#how-scalev-serves-requests), the CLI, Preview, and GitHub Actions. The CLI installs the bundled Apps skill during guided setup or when you run `scalev init`, `scalev link`, or `scalev git clone`. It goes in `.claude/skills/scalev-apps` for Claude Code and `.agents/skills/scalev-apps` for Codex, Cursor, and other agents, with a `.gitignore` that keeps it out of your repository. Run `scalev skill update` to refresh installed skills and keep your current CLI version. Add `--global` to install or update skills in your home directory.
+The skill teaches a coding agent how to build, test, and deploy a Scalev app: choosing a stack, the rules in [How Scalev serves requests](#how-scalev-serves-requests), the CLI, Preview, and GitHub Actions. The CLI installs the bundled Apps skill during guided setup or when you run `scalev apps init`, `scalev apps link`, or `scalev apps git clone`. It goes in `.claude/skills/scalev-apps` for Claude Code and `.agents/skills/scalev-apps` for Codex, Cursor, and other agents, with a `.gitignore` that keeps it out of your repository. Run `scalev skill update` to refresh installed skills and keep your current CLI version. Add `--global` to install or update skills in your home directory.
 
 | Task | Command |
 | --- | --- |
@@ -123,12 +123,12 @@ Named installs and updates use the public skills at [scalevcom/skills](https://g
 
 ## Work on the same source with Git
 
-To work on existing source, including Apps AI's commits, start in an empty folder. Run `scalev login` or, if you're signed in, `scalev link`. Select the project by name and choose **Clone existing source with Git**. The CLI clones into the current folder and links it to the project.
+To work on existing source, including Apps AI's commits, start in an empty folder. Run `scalev apps setup`. Select the project by name and choose **Clone existing source with Git**. The CLI clones into the current folder and links it to the project.
 
 If the source is already on your computer, [link the existing codebase](#use-an-existing-codebase) first. From that Git repository, add the Scalev remote and push.
 
 ```sh
-scalev git remote add
+scalev apps git remote add
 git push -u scalev HEAD:main
 ```
 
@@ -148,7 +148,7 @@ Before you connect:
 
 - `scalev.json` must be at the root of the repository.
 - An empty repository is filled with the project's current source. Scalev imports an existing repository into an empty project. If both already have commits, one history must be a direct continuation of the other.
-- If a GitHub Actions workflow runs `scalev deploy` or `scalev publish` on every push, change its trigger to `workflow_dispatch`, or remove it. Complete this step before connecting the repository. To keep Preview current on every push, use [automatic Preview](/docs/deploy-a-hosted-app#deploy-to-preview-automatically) instead.
+- If a GitHub Actions workflow runs `scalev apps deploy` or `scalev apps publish` on every push, change its trigger to `workflow_dispatch`, or remove it. Complete this step before connecting the repository. To keep Preview current on every push, use [automatic Preview](/docs/deploy-a-hosted-app#deploy-to-preview-automatically) instead.
 
 While GitHub is connected, push to GitHub. The Scalev remote stops accepting pushes. Apps AI reads the GitHub branch before each request. If the branch moves during a request, or branch protection blocks the commit, Apps AI commits to a `scalev/ai-...` branch and opens a pull request for you to review.
 
@@ -245,7 +245,7 @@ export default {
 - **Taking Production offline** stops your objects too: their alarms stop running your code, and their WebSockets close. Publishing again brings them back with their data.
 - **In the Apps AI draft**, a branch can have up to 1,000 objects across all classes.
 
-`scalev dev` runs your Durable Objects on your computer along with `App`, SQLite, and file storage. To start from a working example, run `scalev init --template durable-objects`, or follow [Build a real-time app with Durable Objects](/docs/build-a-real-time-app-with-durable-objects).
+`scalev apps dev` runs your Durable Objects on your computer along with `App`, SQLite, and file storage. To start from a working example, run `scalev apps init --template durable-objects`, or follow [Build a real-time app with Durable Objects](/docs/build-a-real-time-app-with-durable-objects).
 
 ## How Scalev serves requests
 
@@ -334,7 +334,7 @@ Scalev removes these headers from your app's responses: `Clear-Site-Data`, `Stri
 Preview is private. Scalev checks access before a request reaches your code. This covers every request, including files and API calls.
 
 - **Preview checks access before running your code.** HTTP 401 with the `X-Scalev-Preview: locked` header and Scalev's access page means the caller needs Preview access. Point webhooks and external server integrations at Production.
-- **Coding agents and scripts use the CLI.** `scalev preview open` opens Preview in a browser, and `scalev preview fetch PATH` calls it. Both use your Scalev login, so nobody types an access code. See [Open Preview from the CLI](/docs/deploy-a-hosted-app#open-preview-from-the-cli).
+- **Coding agents and scripts use the CLI.** `scalev apps preview open` opens Preview in a browser, and `scalev apps preview fetch PATH` calls it. Both use your Scalev login, so nobody types an access code. See [Open Preview from the CLI](/docs/deploy-a-hosted-app#open-preview-from-the-cli).
 - **Browser access lasts one hour.** After that, `fetch` calls from a page that's already open get HTTP 401 and the access page. Reloading the page asks for access again.
 - **Scalev handles Preview credentials.** Scalev removes its access cookie and the `X-Scalev-Preview-Access` header before forwarding the request. Your app receives only the cookies it set.
 - **`preview_code` is reserved.** Scalev removes this query parameter before your code runs. Choose a different name for your app's parameters.
@@ -342,7 +342,7 @@ Preview is private. Scalev checks access before a request reaches your code. Thi
 
 ### WebSockets
 
-Your app can accept WebSocket connections on Preview and Production. Answer the upgrade request inside a Durable Object, as described in [Scale with your own Durable Objects](#scale-with-your-own-durable-objects). Each connection counts as one hosting request when it opens. On Preview, the access check covers the handshake: a page that has Preview access can connect, and a script sends the token from `scalev preview token` in the `X-Scalev-Preview-Access` header.
+Your app can accept WebSocket connections on Preview and Production. Answer the upgrade request inside a Durable Object, as described in [Scale with your own Durable Objects](#scale-with-your-own-durable-objects). Each connection counts as one hosting request when it opens. On Preview, the access check covers the handshake: a page that has Preview access can connect, and a script sends the token from `scalev apps preview token` in the `X-Scalev-Preview-Access` header.
 
 ### Other rules
 
