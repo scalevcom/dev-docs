@@ -13,6 +13,8 @@ The Apps dashboard is in Indonesian. This page shows each label as it appears, w
 
 ## Create a project
 
+Working on your computer? [Start in the terminal](#build-on-your-computer) to create the project as you sign in. To start in the dashboard instead, follow these steps.
+
 1. Open **Apps** and choose **Buat project** (Create project).
 2. Enter a **Nama project** (Project name) and create the project.
 
@@ -38,30 +40,39 @@ You need Node.js 22 or later, and the latest Scalev CLI.
 npm install -g @scalev/cli@latest
 ```
 
-You also need two IDs from the project page. **ID project** (Project ID) is in the **Informasi project** (Project information) card. Your business ID is part of the login command under **Pengaturan coding agent dan CLI** (Coding agent and CLI setup).
-
 ### Start a new app
 
-Run these commands in an empty folder, with your own IDs:
+Run `scalev login` in an empty folder. You can create the project here without looking up any IDs.
 
 ```sh
-scalev login --business BUSINESS_ID
-scalev init --template static
+mkdir my-app
+cd my-app
+scalev login
+```
+
+1. Sign in through the browser and approve the businesses you want the CLI to access.
+2. Go back to the terminal. If you approved one business, the CLI selects it automatically. If you approved several, type the number next to the business you want.
+3. Choose **Create a new project** and enter a name, or select an existing project by name.
+4. For a new app, choose **Static website** for a browser app, **Server with SQLite** for an API and a database, or **Real-time app with Durable Objects** for a chat with one Durable Object per room.
+
+The CLI creates the starter files and links the folder. Install the dependencies and run the app locally.
+
+```sh
 npm install
-scalev link --project PROJECT_ID
 scalev dev
 ```
 
-- `scalev login` opens your browser to sign in.
-- `scalev init` creates a starter app. Use `--template static` for a website or browser app, `--template sqlite` for an app with a server-side API and a SQLite database, or `--template durable-objects` for a real-time chat that keeps each room in its own Durable Object.
-- `scalev link` connects the folder to your project. To create a new project from the folder instead, run `scalev link --name "Editorial CMS"`.
-- `scalev dev` runs the app on your computer, by default at `http://localhost:8792`.
+Open `http://localhost:8792`. The app runs on your computer until you [deploy to Preview](/docs/deploy-a-hosted-app).
+
+Already signed in? Run `scalev link` to choose or create a project. You can enter `0` at a menu to stop. Once you've selected a business, the CLI remembers it even if you skip project setup. Use `scalev login --no-project` to sign in only. Signing in again keeps an existing folder linked to the same project.
 
 For a step-by-step example, [build a CRUD app](/docs/build-a-crud-app) with the SQLite template. You'll add a browser form and four API routes to create, read, update, and delete tasks.
 
 ### Use an existing codebase
 
-Add a `scalev.json` file at the root of your project:
+Run `scalev login` from the root of your codebase, or `scalev link` if you're already signed in. Choose or create a project. The CLI keeps your source files and existing build settings. If there's no `scalev.json`, confirm that it can add one. Set the build command and output paths for your app, keeping the fields the CLI added.
+
+For example, a project that builds into `dist` and uses a Worker can use these settings.
 
 ```json
 {
@@ -83,15 +94,19 @@ Add a `scalev.json` file at the root of your project:
 | `durableObjects` | Optional. Your own Durable Object classes, as binding names mapped to classes the worker file exports, such as `{ "ROOMS": "ChatRoom" }`. |
 | `compatibilityDate` | Optional. The Cloudflare Workers compatibility date. Defaults to `2026-05-23`. |
 
-`scalev link` adds the project and business to the file. Commit `scalev.json` so your team and CI deploy the same project.
+Linking adds the project and business to the file. Commit `scalev.json` so your team and CI deploy the same project.
 
 When you deploy, the CLI builds on your computer and uploads the result: at most 20 MiB and 5,000 files. It skips dotfiles, `node_modules`, `AGENTS.md`, and `CLAUDE.md`. It refuses symbolic links and database or key files (`.sqlite`, `.db`, `.pem`, `.key`).
+
+### Script setup
+
+Interactive prompts run in a terminal. JSON mode and non-interactive sessions skip the menus. For scripts with a known target, `scalev login --business BUSINESS_ID` signs in through the browser without project setup. Use `scalev init --template static` to create starter files separately. In a folder with `scalev.json`, use `scalev link --project PROJECT_ID` to select a known project or `scalev link --name "Editorial CMS"` to create one. For unattended deployments, use a [restricted API key](/docs/deploy-a-hosted-app).
 
 ### Use a coding agent
 
 The project page's **Coding agent & CLI** card has a prompt to copy into Claude Code, Codex, Cursor, or another coding agent. It has this project's CLI commands and tells the agent to install the `scalev-apps` skill.
 
-The skill teaches a coding agent how to build, test, and deploy a Scalev app: choosing a stack, the rules in [How Scalev serves requests](#how-scalev-serves-requests), the CLI, Preview, and GitHub Actions. The CLI installs the bundled Apps skill when you run `scalev init`, `scalev link`, or `scalev git clone`. It goes in `.claude/skills/scalev-apps` for Claude Code and `.agents/skills/scalev-apps` for Codex, Cursor, and other agents, with a `.gitignore` that keeps it out of your repository. Use `scalev skill update` to refresh installed skills without updating the CLI. Add `--global` to install or update skills in your home directory.
+The skill teaches a coding agent how to build, test, and deploy a Scalev app: choosing a stack, the rules in [How Scalev serves requests](#how-scalev-serves-requests), the CLI, Preview, and GitHub Actions. The CLI installs the bundled Apps skill during guided setup or when you run `scalev init`, `scalev link`, or `scalev git clone`. It goes in `.claude/skills/scalev-apps` for Claude Code and `.agents/skills/scalev-apps` for Codex, Cursor, and other agents, with a `.gitignore` that keeps it out of your repository. Use `scalev skill update` to refresh installed skills without updating the CLI. Add `--global` to install or update skills in your home directory.
 
 | Task | Command |
 | --- | --- |
@@ -108,22 +123,16 @@ Named installs and updates use the public skills at [scalevcom/skills](https://g
 
 ## Work on the same source with Git
 
-To get the project's source, including Apps AI's commits, log in and clone it:
+To work on existing source, including Apps AI's commits, start in an empty folder. Run `scalev login` or, if you're signed in, `scalev link`. Select the project by name and choose **Clone existing source with Git**. The CLI clones into the current folder and links it to the project.
+
+If the source is already on your computer, [link the existing codebase](#use-an-existing-codebase) first. From that Git repository, add the Scalev remote and push.
 
 ```sh
-scalev login --business BUSINESS_ID
-scalev git clone --project PROJECT_ID
-cd PROJECT_ID
-```
-
-If the source is already on your computer, for example from an older project that only has CLI uploads on Scalev, add the project as a remote inside that Git repository and push:
-
-```sh
-scalev git remote add --project PROJECT_ID
+scalev git remote add
 git push -u scalev HEAD:main
 ```
 
-The remote is `https://repo.scalev.app/git/PROJECT_ID.git`. The CLI sets up Git sign-in for that project, and pushing needs the **Apps Update** permission.
+The CLI sets up Git sign-in for the linked project. Pushing needs the **Apps Update** permission.
 
 Pushing a commit changes the draft only. Preview changes when you deploy, or on every commit if you turn on [automatic Preview](/docs/deploy-a-hosted-app#deploy-to-preview-automatically). Production changes only when you publish.
 

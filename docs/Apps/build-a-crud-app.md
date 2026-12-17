@@ -235,11 +235,10 @@ To check persistence, add another task. Stop the server with Ctrl+C, run `scalev
 
 ## Try it in a private Preview
 
-[Create a new Apps project](/docs/build-an-app#create-a-project) for the demo. Find your [business ID and project ID](/docs/build-an-app#build-on-your-computer) on the project page. Run the following commands in the `task-list` folder with your own IDs.
+In the `task-list` folder, run `scalev login`. Approve your business in the browser, return to the terminal, and choose **Create a new project**. Name it **Task List**. The CLI links the existing starter files. If you're already signed in, use `scalev link` instead.
 
 ```sh
-scalev login --business BUSINESS_ID
-scalev link --project PROJECT_ID
+scalev login
 scalev deploy
 scalev preview open
 ```

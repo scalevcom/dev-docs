@@ -62,7 +62,7 @@ Install the latest Scalev CLI with `npm install -g @scalev/cli@latest`. Check yo
 Log in with secrets access, or use a restricted API key with the scopes listed in the next section:
 
 ```sh
-scalev login --with-secrets --business BUSINESS_ID
+scalev login --with-secrets
 ```
 
 Then, in a linked project directory:

@@ -148,11 +148,10 @@ Never send `Cache-Control: public` for drafts, attachments, or anything that dep
 
 ### Try it in Preview
 
-1. Log in and link the project:
+1. From the app folder, sign in with secrets access. Approve your business in the browser and select or create a project in the terminal.
 
    ```sh
-   scalev login --with-secrets --business BUSINESS_ID
-   scalev link --project PROJECT_ID
+   scalev login --with-secrets
    ```
 
 2. Add the editor token with separate Preview and Production values. You can also use **Settings → Secrets** in the dashboard. See [Use server-side secrets in an app](/docs/hosted-app-secrets).

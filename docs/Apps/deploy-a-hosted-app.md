@@ -164,7 +164,7 @@ Open the **Monitoring** tab and choose **Preview** or **Production**.
 - **Log server** (Server logs) keeps the last 7 days of 5xx responses, uncaught exceptions, and `console.error` output, including errors on requests that returned HTTP 200. Logs are redacted: request paths are shortened to a pattern such as `/:param`, and console messages are replaced with a short description.
 - **Live** streams every request and console message while you watch. A session lasts 3 minutes, and a new deployment ends it. Busy apps can show gaps.
 
-Reading logs and using **Live** need the **Apps Logs Read** permission. With the CLI, log in with `scalev login --with-logs --business BUSINESS_ID`, or use an API key with `hosted_app:logs:read`:
+Reading logs and using **Live** need the **Apps Logs Read** permission. With the CLI, log in with `scalev login --with-logs --no-project`, or use an API key with `hosted_app:logs:read`:
 
 ```sh
 scalev metrics --env production --range 24h

@@ -27,13 +27,11 @@ You need:
 
 ## Create the app
 
-Run these commands in an empty folder, with your business ID from the Apps page:
+In an empty folder, run `scalev login`. Approve your business in the browser. In the terminal, choose **Create a new project**, enter **Chat** and pick **Real-time app with Durable Objects**.
 
 ```sh
-scalev login --business BUSINESS_ID
-scalev init --template durable-objects
+scalev login
 npm install
-scalev link --name "Chat"
 scalev dev
 ```
 
