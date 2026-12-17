@@ -61,7 +61,16 @@ curl --fail-with-body -H "Authorization: Bearer $SCALEV_API_KEY" \
   "https://api.scalev.com/v3/hosted-apps/usage?month=2026-11"
 ```
 
-Find your `project_id` in `projects`. Each meter reports the amount used, the full free allowance and the billable excess in its own units. The app's `charges` list shows only days that cost Volt, newest first. The top-level `volt_charged` covers the whole business. The `suspended` flag always describes the current state.
+Match the app’s `app_id` in the `apps` array to the `app.id` returned by [Read an app](/reference/gethostedapp). In a linked folder, you can check the same values with the CLI.
+
+```sh
+scalev apps get --json | jq -r '.app.id'
+scalev apps usage --json --month 2026-11 | jq '.apps[] | {app_id, name, volt_charged}'
+```
+
+Existing integrations can keep reading `project`, `projects` and `project_id`. Each pair contains the same data.
+
+Each meter reports the amount used, the full free allowance and the billable excess in its own units. The app's `charges` list shows only days that cost Volt, newest first. The top-level `volt_charged` covers the whole business. The `suspended` flag always describes the current state.
 
 ## When does Scalev deduct Volt?
 

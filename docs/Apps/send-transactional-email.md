@@ -69,6 +69,16 @@ scalev email logs
 scalev email webhooks listen --forward-to http://localhost:3000/email
 ```
 
+To follow a single app from its linked folder, use the app ID in both commands.
+
+```sh
+APP_ID=$(scalev apps get --json | jq -r '.app.id')
+scalev email logs --app "$APP_ID"
+scalev email webhooks listen --app "$APP_ID" --forward-to http://localhost:3000/email
+```
+
+Use the `app_id` query parameter on `GET /v3/emails` and `GET /v3/email-events` for the same filter. Read `app_id` on a message and `data.app_id` on an event. The value is `null` for business email sent directly through the API. Existing clients can keep using `project_id`. When sending both names, supply the same ID.
+
 The listener polls `GET /v3/email-events` and forwards unsigned event JSON to a local HTTP endpoint. Use `--after-id` to resume. For MCP, search for `sendEmail` or `sendEmailBatch` and supply a top-level `idempotency_key` alongside `body`. Send real messages only with the user's explicit authorization.
 
 ## Delivery events

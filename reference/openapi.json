@@ -302,7 +302,18 @@
           },
           {
             "in": "query",
+            "name": "app_id",
+            "description": "Filter by app ID. When sending both app_id and project_id, use the same ID.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "in": "query",
             "name": "project_id",
+            "deprecated": true,
+            "description": "Compatibility alias for app_id.",
             "schema": {
               "type": "string",
               "format": "uuid"
@@ -602,7 +613,18 @@
           },
           {
             "in": "query",
+            "name": "app_id",
+            "description": "Filter by app ID. When sending both app_id and project_id, use the same ID.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "in": "query",
             "name": "project_id",
+            "deprecated": true,
+            "description": "Compatibility alias for app_id.",
             "schema": {
               "type": "string",
               "format": "uuid"
@@ -1015,7 +1037,7 @@
           "Apps"
         ],
         "summary": "Read monthly Apps hosting usage and Volt charges",
-        "description": "Read hosting usage for all apps in the selected business with `hosted_app:read`.\nEach app's hosted Preview and Production share its allowances. Monthly counters\naccumulate over completed UTC days. Storage reflects the latest measured day in the\nmonth. The current day may be missing until the next day. This report excludes\nApps AI editing costs and doesn't return prices or exchange rates.\n\nFor example, with a restricted API key in `SCALEV_API_KEY`, run\n\n```sh\ncurl --fail-with-body -H \"Authorization: Bearer $SCALEV_API_KEY\" \"https://api.scalev.com/v3/hosted-apps/usage?month=2026-11\"\n```\n",
+        "description": "Read hosting usage for all apps in the selected business with `hosted_app:read`.\nFind each app by `app_id` in the `apps` array. Hosted Preview and Production\nshare the app’s allowances. Monthly counters\naccumulate over completed UTC days. Storage reflects the latest measured day in the\nmonth. The current day may be missing until the next day. This report excludes\nApps AI editing costs and doesn't return prices or exchange rates.\n\nFor example, with a restricted API key in `SCALEV_API_KEY`, run\n\n```sh\ncurl --fail-with-body -H \"Authorization: Bearer $SCALEV_API_KEY\" \"https://api.scalev.com/v3/hosted-apps/usage?month=2026-11\"\n```\n",
         "externalDocs": {
           "description": "Apps hosting and Volt",
           "url": "https://dev.scalev.com/docs/apps-hosting-billing"
@@ -1057,6 +1079,7 @@
                     "month",
                     "volt_charged",
                     "suspended",
+                    "apps",
                     "projects"
                   ],
                   "properties": {
@@ -1074,6 +1097,14 @@
                       "description": "Current business suspension state even when requesting a previous month."
                     },
                     "projects": {
+                      "type": "array",
+                      "deprecated": true,
+                      "description": "Compatibility alias for apps.",
+                      "items": {
+                        "$ref": "#/components/schemas/HostedAppMonthlyUsage"
+                      }
+                    },
+                    "apps": {
                       "type": "array",
                       "description": "Active apps and archived apps with usage in the requested month.",
                       "items": {
@@ -1179,7 +1210,7 @@
         ],
         "operationId": "getHostedApp",
         "summary": "Read an app",
-        "description": "Returns the app and its 20 most recent deployments, newest first.\n\nShow the linked app and its deployment history with\n\n```sh\nscalev apps logs --json\n```\n",
+        "description": "Read the app in `app` and its 20 most recent deployments in `deployments`, newest first.\nEach deployment’s `app_id` matches `app.id`.\n\nShow the linked app and its deployment history with\n\n```sh\nscalev apps get --json\n```\n",
         "security": [
           {
             "bearerAuth": []
@@ -1211,9 +1242,23 @@
               "application/json": {
                 "schema": {
                   "type": "object",
+                  "required": [
+                    "app",
+                    "project",
+                    "deployments"
+                  ],
                   "properties": {
-                    "project": {
+                    "app": {
                       "$ref": "#/components/schemas/HostedApp"
+                    },
+                    "project": {
+                      "deprecated": true,
+                      "description": "Compatibility alias for app.",
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/HostedApp"
+                        }
+                      ]
                     },
                     "deployments": {
                       "type": "array",
@@ -2113,6 +2158,7 @@
                   "type": "object",
                   "required": [
                     "id",
+                    "app_id",
                     "project_id",
                     "size",
                     "sha256",
@@ -2123,9 +2169,15 @@
                       "type": "string",
                       "format": "uuid"
                     },
-                    "project_id": {
+                    "app_id": {
                       "type": "string",
                       "format": "uuid"
+                    },
+                    "project_id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "deprecated": true,
+                      "description": "Compatibility alias for app_id."
                     },
                     "size": {
                       "type": "integer"
@@ -2609,6 +2661,7 @@
                   "type": "object",
                   "required": [
                     "id",
+                    "app_id",
                     "project_id",
                     "size",
                     "sha256",
@@ -2619,9 +2672,15 @@
                       "type": "string",
                       "format": "uuid"
                     },
-                    "project_id": {
+                    "app_id": {
                       "type": "string",
                       "format": "uuid"
+                    },
+                    "project_id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "deprecated": true,
+                      "description": "Compatibility alias for app_id."
                     },
                     "size": {
                       "type": "integer"
@@ -28315,9 +28374,15 @@
             "type": "string",
             "format": "uuid"
           },
-          "project_id": {
+          "app_id": {
             "type": "string",
             "format": "uuid"
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid",
+            "deprecated": true,
+            "description": "Compatibility alias for app_id."
           },
           "artifact_id": {
             "type": "string",
@@ -28410,6 +28475,7 @@
       "HostedAppMonthlyUsage": {
         "type": "object",
         "required": [
+          "app_id",
           "project_id",
           "name",
           "archived",
@@ -28418,9 +28484,15 @@
           "usage"
         ],
         "properties": {
-          "project_id": {
+          "app_id": {
             "type": "string",
             "format": "uuid"
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid",
+            "deprecated": true,
+            "description": "Compatibility alias for app_id."
           },
           "name": {
             "type": "string"
@@ -55975,10 +56047,17 @@
               "to": {
                 "type": "string"
               },
-              "project_id": {
+              "app_id": {
                 "type": "string",
                 "format": "uuid",
                 "nullable": true
+              },
+              "project_id": {
+                "type": "string",
+                "format": "uuid",
+                "nullable": true,
+                "deprecated": true,
+                "description": "Compatibility alias for app_id."
               },
               "reason": {
                 "type": "string",
@@ -56050,10 +56129,17 @@
               "to": {
                 "type": "string"
               },
-              "project_id": {
+              "app_id": {
                 "type": "string",
                 "format": "uuid",
                 "nullable": true
+              },
+              "project_id": {
+                "type": "string",
+                "format": "uuid",
+                "nullable": true,
+                "deprecated": true,
+                "description": "Compatibility alias for app_id."
               },
               "environment": {
                 "type": "string"
