@@ -14,6 +14,7 @@ This repository is the Git source for [dev.scalev.com](https://dev.scalev.com), 
 
 ```sh
 python3 scripts/sync_openapi_reference.py --check
+python3 scripts/sync_cli_reference.py --check
 python3 scripts/validate_docs.py
 ```
 
@@ -27,3 +28,14 @@ The following site-wide settings are managed in the ReadMe dashboard and are not
 
 - In **Appearance → Navigation**, leave page icons off, show Discussions, and add Status after Changelog as a **Link URL** to `https://status.scalev.com`.
 - In **Appearance → Changelog**, use the **Continuous** layout so each repo-managed post displays its opening summary.
+
+## CLI command reference
+
+Regenerate the Apps and Pages tables from a matching CLI release and the API reference. The generator preserves the surrounding guide text.
+
+```sh
+scalev help --all --json | python3 scripts/sync_cli_reference.py --catalog -
+scalev help --all --json | python3 scripts/sync_cli_reference.py --catalog - --check
+```
+
+You can also pass the JSON file from a candidate build to `--catalog`. CI checks the published method, path and summary against `reference/openapi.json` without installing a CLI.

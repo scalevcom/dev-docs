@@ -20,6 +20,19 @@ scalev
 
 With pnpm, use `pnpm add -g @scalev/cli@latest`. To run a command without a global install, try `npx @scalev/cli@latest apps --help`.
 
+## Find a command
+
+Run `scalev help` for an overview or `scalev help --all` to list every public command. Narrow the list by domain and group.
+
+```sh
+scalev help apps
+scalev help pages phone
+scalev help apps list
+scalev apps list --help
+```
+
+The last two commands show the same usage and API details. You can also use `-h`. Help works before sign-in and reads the API reference bundled with your installed release. For an agent or script, use `scalev help pages phone verify --json` to inspect one command or `scalev help --all --json` to read the catalog. The `commands` array includes usage, a summary and the API operations each command can use. Each operation includes its HTTP method, path, operation ID and full API description. Local commands have no API operations.
+
 ## Sign in and choose a business
 
 ```sh
@@ -90,7 +103,7 @@ scalev skill install scalev-pages
 scalev skill update
 ```
 
-Add `--global` to install or update skills in your home directory. When you update an older Pages skill, the CLI backs up the old directory outside the skills folder and reports the backup path. A connected MCP client can discover the current names with `list_skills`.
+Add `--global` to install or update skills in your home directory. If you have `scalev-landing-pages`, first install the latest CLI with `npm install -g @scalev/cli@latest` and then run `scalev skill update`. The latest CLI recognizes both names. When you update an older Pages skill, the CLI backs up the old directory outside the skills folder and reports the backup path. A connected MCP client can discover the current names with `list_skills`.
 
 ## Update the CLI
 
