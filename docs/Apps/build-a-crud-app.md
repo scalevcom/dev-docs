@@ -15,7 +15,7 @@ You'll start with the Scalev CLI's SQLite template and replace two files. Scalev
 
 ## Start with the SQLite template
 
-Use Node.js 22 or later. You can run the entire example locally before creating a Scalev project.
+Use Node.js 22 or later. You can run the entire example locally before creating a Scalev app.
 
 ```sh
 npm install -g @scalev/cli@latest
@@ -117,7 +117,7 @@ Each `?` takes a separate argument to `sql.exec`. That keeps the SQL statement i
 
 ## Add the browser form
 
-Replace `index.html` at the root of the project. The page uses the ID from the API for **Save** and **Delete**. It puts each title in an input's `value` so the browser treats it as plain text.
+Replace `index.html` at the root of the app. The page uses the ID from the API for **Save** and **Delete**. It puts each title in an input's `value` so the browser treats it as plain text.
 
 ```html
 <!doctype html>
@@ -211,7 +211,7 @@ The page builds URLs relative to `document.baseURI` so you can use the same code
 
 ## Try all four actions
 
-From the project folder, start the local server.
+From the app folder, start the local server.
 
 ```sh
 scalev apps dev
@@ -226,7 +226,7 @@ Open [http://localhost:8792](http://localhost:8792). A new database shows **Add 
    curl http://localhost:8792/api/tasks
    ```
 
-   In a fresh project, you'll see `[{"id":1,"title":"Print 100 invitations"}]`.
+   In a fresh app, you'll see `[{"id":1,"title":"Print 100 invitations"}]`.
 
 3. **Update** — Change the title to `Print 150 invitations` and choose **Save**. Refresh the other tab. The title changes and the ID stays the same.
 4. **Delete** — Choose **Delete** and refresh the other tab. The list is empty again.
@@ -235,7 +235,7 @@ To check persistence, add another task. Stop the server with Ctrl+C, run `scalev
 
 ## Try it in a private Preview
 
-In the `task-list` folder, run `scalev apps setup`. Approve your business in the browser, return to the terminal, and choose **Create a new project**. Name it **Task List**. The CLI links the existing starter files. If you're already signed in, use `scalev apps link` instead.
+In the `task-list` folder, run `scalev apps setup`. Approve your business in the browser, return to the terminal, and choose **Create a new app**. Name it **Task List**. The CLI links the existing starter files. If you're already signed in, use `scalev apps link` instead.
 
 ```sh
 scalev apps setup

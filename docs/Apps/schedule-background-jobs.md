@@ -11,7 +11,7 @@ Use a managed job to sync inventory, produce a daily report or clean up expired 
 
 ## Create a daily report
 
-Use the latest Scalev CLI (`npm install -g @scalev/cli@latest`). Put the following in `scalev.json`. Keep your existing project ID, build command and assets if you have them. This example runs at 08:00 Jakarta time, only after you publish to Production. Restrict real email, inventory writes and other customer-facing changes to Production unless the testing environment uses isolated services.
+Use the latest Scalev CLI (`npm install -g @scalev/cli@latest`). Put the following in `scalev.json`. Keep your existing app ID, build command and assets if you have them. This example runs at 08:00 Jakarta time, only after you publish to Production. Restrict real email, inventory writes and other customer-facing changes to Production unless the testing environment uses isolated services.
 
 ```json
 {
@@ -60,7 +60,7 @@ Each hosted run, automatic or manual, can use up to 2 seconds of CPU time and 1,
 
 ## Choose when it runs
 
-Give every entry a unique `name` of up to 64 letters, digits, underscores or hyphens starting with a letter. `handler` must name an exported function in the Worker entry. Each environment supports five schedules per project.
+Give every entry a unique `name` of up to 64 letters, digits, underscores or hyphens starting with a letter. `handler` must name an exported function in the Worker entry. Each environment supports five schedules per app.
 
 Use a five-field cron expression with minute, hour, day of month, month and day of week. `*/15 * * * *` runs at minutes 0, 15, 30 and 45. Occurrences must be at least five minutes apart, including across an hour boundary. For example, `*/7 * * * *` includes minute 56 and then minute 0 only four minutes later. The default time zone is UTC. Set `timezone` to an IANA name such as `Asia/Jakarta`. A local time skipped by daylight saving is missed. A repeated time runs once.
 
@@ -102,6 +102,6 @@ Use `--json` for scripts. Reuse the same idempotency key for a lost manual respo
 ## Troubleshoot a run
 
 - **Missing or paused**. Check the selected environment and artifact. Publishing and rolling back use the chosen build. Pauses survive a redeploy by name. Removing a job stops it. Recent history remains available by name via the API or CLI. A failed deployment keeps the previous release.
-- **Skipped**. An overlapping or missed job is skipped. Check your plan, the suspension notice under **Apps**, and the deployment state. Taking Production offline stops Production jobs. Moving a project to **Sampah** stops jobs in both environments. After a plan downgrade you can still read history and pause jobs.
+- **Skipped**. An overlapping or missed job is skipped. Check your plan, the suspension notice under **Apps**, and the deployment state. Taking Production offline stops Production jobs. Moving an app to **Sampah** stops jobs in both environments. After a plan downgrade you can still read history and pause jobs.
 - **Failed or timed out**. Check the last seven days in the **Schedule** tab. Follow **Log server** with `hosted_app:logs:read`. Verify the correct environment's secrets. Check the [execution limits](/docs/deploy-a-hosted-app#limits) for CPU time, subrequests and elapsed time.
 - **Uncertain**. Verify any external effects before another manual run. Scalev runs each occurrence at most once and proceeds directly to the next scheduled time.

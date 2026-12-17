@@ -20,13 +20,13 @@ An app can also be a place to publish. For example, a cooking school could have 
 - **Apps AI.** Describe what you want in the dashboard. Apps AI writes the code and shows you a private draft to try. Each request uses Volt.
 - **Your own code.** You or your developer build the app on a computer with any coding tools, then deploy it with the Scalev CLI.
 
-You can use both on the same project. Apps AI saves its work as Git commits, so a developer can pull a change made in Apps AI, continue it locally, and push it back.
+You can use both on the same app. Apps AI saves its work as Git commits, so a developer can pull a change made in Apps AI, continue it locally, and push it back.
 
 Apps hosts static sites, browser apps built with frameworks such as React or Vue, and apps with a server-side API that runs on Cloudflare Workers. See [supported languages and frameworks](/docs/build-an-app#supported-languages-and-frameworks).
 
 ## How do changes reach my customers?
 
-Every project moves a change through three stages, so you can test it before customers see it.
+Every app moves a change through three stages, so you can test it before customers see it.
 
 | Stage | Who can open it | When it changes |
 | --- | --- | --- |
@@ -38,12 +38,12 @@ While customers use Production, you can keep working on your next change in Prev
 
 ## What does hosting cost?
 
-Every app includes hosting for a certain amount of traffic, database use and file storage. Preview and Production share those amounts. Extra usage costs Volt, and your app keeps serving visitors. Open **Billing** on the project page to see hosting and Apps AI charges separately. See [Apps hosting and Volt](/docs/apps-hosting-billing) for the allowances and a worked example.
+Every app includes hosting for a certain amount of traffic, database use and file storage. Preview and Production share those amounts. Extra usage costs Volt, and your app keeps serving visitors. Open **Billing** on the app page to see hosting and Apps AI charges separately. See [Apps hosting and Volt](/docs/apps-hosting-billing) for the allowances and a worked example.
 
 ## What do I need?
 
-- An active Lite, Basic, Pro, or Ultimate plan. Lite includes 1 active project, Basic 3, Pro 5, and Ultimate 10. If you [move to Free](/docs/deploy-a-hosted-app#if-you-move-to-free), you keep read-only access and your published apps go offline.
-- Apps turned on for your business. The **Apps** page shows how many active projects your business can have.
+- An active Lite, Basic, Pro, or Ultimate plan. Lite includes 1 active app, Basic 3, Pro 5, and Ultimate 10. If you [move to Free](/docs/deploy-a-hosted-app#if-you-move-to-free), you keep read-only access and your published apps go offline.
+- Apps turned on for your business. The **Apps** page shows how many active apps your business can have.
 - A role with Apps permissions. See [Give your team access](/docs/deploy-a-hosted-app#give-your-team-access).
 
 ## What are OAuth Apps?

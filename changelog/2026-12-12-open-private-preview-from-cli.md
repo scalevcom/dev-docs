@@ -7,7 +7,7 @@ privacy:
   view: public
 ---
 
-**Coding agents, scripts, and CI jobs can now open a private Apps Preview with your Scalev login or API key, without the project's access code.**
+**Coding agents, scripts, and CI jobs can now open a private Apps Preview with your Scalev login or API key, through an authenticated session.**
 
 CLI 0.7.0 adds three commands. `scalev preview open` opens Preview in your browser with a link that works once, `scalev preview fetch PATH` calls a page or API route and prints the response, and `scalev preview token` prints a one-hour token for the `X-Scalev-Preview-Access` header. They need the `hosted_app:deploy` scope, which CLI logins already have. See [Open Preview from the CLI](/docs/deploy-a-hosted-app#open-preview-from-the-cli).
 

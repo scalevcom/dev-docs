@@ -29,7 +29,7 @@ def section(command):
             return 'Apps builds and deployments'
         if words[2] in ('schedules', 'metrics', 'logs', 'health'):
             return 'Apps schedules and monitoring'
-        return 'Apps projects and usage'
+        return 'App management and usage'
     if group == 'pages':
         return {
             'phone': 'Page phone verification',

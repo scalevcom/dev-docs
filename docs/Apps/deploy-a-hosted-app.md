@@ -7,7 +7,7 @@ metadata:
   robots: index
 ---
 
-Every project has two hosted environments. **Preview** is for testing and feedback. **Production** is what your customers use. This page covers moving a version through them and running the app once it's live. To create a project and write code, see [Build an app](/docs/build-an-app).
+Every app has two hosted environments. **Preview** is for testing and feedback. **Production** is what your customers use. This page covers moving a version through them and running the app once it's live. To create an app and write code, see [Build an app](/docs/build-an-app).
 
 The Apps dashboard is in Indonesian. This page shows each label as it appears, with its meaning in parentheses.
 
@@ -19,7 +19,7 @@ The Apps dashboard is in Indonesian. This page shows each label as it appears, w
 
 | | Preview | Production |
 | --- | --- | --- |
-| Address | `https://preview-PROJECT_ID.scalev.app` | `https://NAME.scalev.app`, your own domain, or both |
+| Address | `https://preview-APP_ID.scalev.app` | `https://NAME.scalev.app`, your own domain, or both |
 | Who can open it | Members with **Apps Deploy**, and anyone you share the Preview link or access code with. Your app can also require sign-in. | Your customers |
 | When it changes | When you deploy a version to Preview, or on every commit with automatic Preview | Only when you publish a Preview build |
 
@@ -29,16 +29,16 @@ While a deployment is in progress, that environment answers HTTP 503 with "Appli
 
 ## Share a Preview
 
-Preview is private. Members with **Apps Deploy** get automatic access through **Buka Preview** (Open Preview) on the project page or the Preview link in Apps AI.
+Preview is private. Members with **Apps Deploy** get automatic access through **Buka Preview** (Open Preview) on the app page or the Preview link in Apps AI.
 
-To let someone else in, open the project in **Apps** and choose **Bagikan Preview** (Share Preview) in the **Preview** card. Then send one of these:
+To let someone else in, open the app in **Apps** and choose **Bagikan Preview** (Share Preview) in the **Preview** card. Then send one of these:
 
 - **Link Preview** (Preview link), which opens Preview right away.
 - The Preview URL, with the **Kode akses** (access code) sent separately.
 
 Viewing or resetting the access code needs the **Apps Deploy** permission.
 
-A share link carries the access code in the `preview_code` query parameter, for example `https://preview-PROJECT_ID.scalev.app/catalog?preview_code=CODE`. Scalev removes the parameter before loading the app. Treat the link like the code itself: anyone who has it can open Preview until you reset the code.
+A share link carries the access code in the `preview_code` query parameter, for example `https://preview-APP_ID.scalev.app/catalog?preview_code=CODE`. Scalev removes the parameter before loading the app. Treat the link like the code itself: anyone who has it can open Preview until you reset the code.
 
 Each browser gets one hour of access from the moment it gets in. Refreshing the page or opening another tab keeps the original expiry. After the hour, the next page load asks for access again, and requests from a page that's already open, such as `fetch` calls, get HTTP 401. Use Production for incoming webhooks and other external server integrations. See [Preview only](/docs/build-an-app#preview-only).
 
@@ -46,7 +46,7 @@ To revoke access, choose **Ganti kode akses** (Reset access code) in the same di
 
 ### Open Preview from the CLI
 
-Coding agents, scripts, and test runners open Preview with the latest Scalev CLI. The CLI authenticates automatically using your Scalev login or a `SCALEV_API_KEY` with `hosted_app:deploy`. Run these in the linked project folder:
+Coding agents, scripts, and test runners open Preview with the latest Scalev CLI. The CLI authenticates automatically using your Scalev login or a `SCALEV_API_KEY` with `hosted_app:deploy`. Run these in the linked app folder:
 
 | Command | What it does |
 | --- | --- |
@@ -56,7 +56,7 @@ Coding agents, scripts, and test runners open Preview with the latest Scalev CLI
 
 ```sh
 scalev apps preview fetch /api/items --fail
-curl --fail -H "X-Scalev-Preview-Access: $(scalev apps preview token)" "https://preview-PROJECT_ID.scalev.app/api/items"
+curl --fail -H "X-Scalev-Preview-Access: $(scalev apps preview token)" "https://preview-APP_ID.scalev.app/api/items"
 ```
 
 A browser test runner such as Playwright can open the `login_url` from `scalev apps preview open / --json` and then browse normally. Send the token header only on individual requests to the Preview address. A page-wide header also sends the token to every other site the page loads.
@@ -65,22 +65,22 @@ A browser test runner such as Playwright can open the `login_url` from `scalev a
 
 You can deploy to Preview from the dashboard, from Apps AI, or with the CLI. Each deployment gets a build number, such as **v7**, that the rest of the dashboard uses.
 
-- **Latest source.** On the project page or in Apps AI, choose **Buat Preview** (Create Preview) the first time, then **Perbarui Preview** (Update Preview).
+- **Latest source.** On the app page or in Apps AI, choose **Buat Preview** (Create Preview) the first time, then **Perbarui Preview** (Update Preview).
 - **Any version.** Open **Riwayat** (History) → **Versi** (Versions). The list shows every commit on the default branch and every CLI upload, newest first, with its build number or **Belum di-deploy** (Awaiting first deployment). Choose **Deploy ke Preview** (Deploy to Preview) next to the version you want. Choose **Tampilkan versi sebelumnya** (Show earlier versions) to see older ones.
-- **From your computer.** In a linked project directory, run `scalev apps deploy`. The CLI builds on your computer, uploads the result, and prints the Preview URL. Add `--json` to get `preview_url` and `deployment_id` in the output. `scalev apps preview` prints the URL of the current Preview build. To open or call Preview, see [Open Preview from the CLI](#open-preview-from-the-cli).
+- **From your computer.** In a linked app directory, run `scalev apps deploy`. The CLI builds on your computer, uploads the result, and prints the Preview URL. Add `--json` to get `preview_url` and `deployment_id` in the output. `scalev apps preview` prints the URL of the current Preview build. To open or call Preview, see [Open Preview from the CLI](#open-preview-from-the-cli).
 
 Builds from the CLI show up in **Versi** as **Upload dari CLI** (Upload from the CLI).
 
 ### Deploy to Preview automatically
 
-Turn on **Deploy otomatis ke Preview** (Deploy to Preview automatically) on the project page. Then every new commit on the default branch deploys to Preview: Apps AI commits, pushes to the Scalev remote, and pushes to a connected GitHub repository.
+Turn on **Deploy otomatis ke Preview** (Deploy to Preview automatically) on the app page. Then every new commit on the default branch deploys to Preview: Apps AI commits, pushes to the Scalev remote, and pushes to a connected GitHub repository.
 
 - Scalev waits a few seconds, so a burst of commits deploys once, as the newest commit.
 - Each commit gets a single automatic Preview build.
 - For CLI uploads, run `scalev apps deploy` to update Preview.
 - Production changes only when you publish.
 
-Turning it on or off requires both **Apps Update** and **Apps Deploy**. In the API, set `auto_preview` with [Update an Apps project](/reference/renamehostedapp).
+Turning it on or off requires both **Apps Update** and **Apps Deploy**. In the API, set `auto_preview` with [Update an app](/reference/renamehostedapp).
 
 ## Publish to Production
 
@@ -121,7 +121,7 @@ Use an API key to deploy from GitHub Actions or another CI service.
 2. Store it in your CI secrets and expose it to the deploy step as `SCALEV_API_KEY`. While this variable is set, the CLI uses the key and refuses `scalev auth login`.
 3. Commit `scalev.json` and your build files.
 
-On the project page, **Deploy dengan GitHub Actions** (Deploy with GitHub Actions) shows a ready-made workflow. The core of it, using the commit SHA as the idempotency key:
+On the app page, **Deploy dengan GitHub Actions** (Deploy with GitHub Actions) shows a ready-made workflow. The core of it, using the commit SHA as the idempotency key:
 
 ```sh
 npm ci
@@ -137,9 +137,9 @@ Connecting a GitHub repository requires removing any deploy-on-push trigger from
 
 ## Choose the Production addresses
 
-A published app gets a Scalev address based on the project's name when you created it, such as `print-quote.scalev.app`. The address stays the same when you rename the project.
+A published app gets a Scalev address based on the app's name when you created it, such as `print-quote.scalev.app`. The address stays the same when you rename the app.
 
-To serve the app on your own hostname, such as `catalog.example.com`, use the **Domain** section on the project page. You need the **Apps Deploy** permission to see it.
+To serve the app on your own hostname, such as `catalog.example.com`, use the **Domain** section on the app page. You need the **Apps Deploy** permission to see it.
 
 1. Add the hostname as a domain with the **Apps** purpose. Choose **Tambah domain Apps** (Add Apps domain) here, or add it in your business's domain settings.
 2. Add the DNS records Scalev shows: an ownership TXT record at `_scalev-apps.YOUR_HOSTNAME` and a CNAME to the target shown. Wait until the domain is verified and its certificate is ready.
@@ -181,16 +181,16 @@ If a deployment fails, choose **Detail** next to it in **Riwayat** to see the er
 
 ## Give your team access
 
-Grant Apps permissions in your business's role settings. For example, someone who reviews projects needs **Apps List** and **Apps Read**. Add **Apps Update** for someone who builds with Apps AI or Git, and **Apps Deploy** for someone who releases. For API calls, Scalev checks both the credential’s scopes and the current permissions of the member who created the API key or authorized the OAuth app.
+Grant Apps permissions in your business's role settings. For example, someone who reviews apps needs **Apps List** and **Apps Read**. Add **Apps Update** for someone who builds with Apps AI or Git, and **Apps Deploy** for someone who releases. For API calls, Scalev checks both the credential’s scopes and the current permissions of the member who created the API key or authorized the OAuth app.
 
 | Permission | What it allows | API scope |
 | --- | --- | --- |
-| **Apps List** | See the Apps menu and the project list | `hosted_app:list` |
-| **Apps Read** | Open a project: details, Preview status, versions, history, health, metrics, and Git details | `hosted_app:read` |
-| **Apps Create** | Create projects | `hosted_app:create` |
-| **Apps Update** | Rename a project, edit with Apps AI, clone and push with Git, and upload files to Preview | `hosted_app:update` |
+| **Apps List** | See the Apps menu and the app list | `hosted_app:list` |
+| **Apps Read** | Open an app: details, Preview status, versions, history, health, metrics, and Git details | `hosted_app:read` |
+| **Apps Create** | Create apps | `hosted_app:create` |
+| **Apps Update** | Rename an app, edit with Apps AI, clone and push with Git, and upload files to Preview | `hosted_app:update` |
 | **Apps Deploy** | Deploy, publish, roll back, take Production offline, retry, copy files to Production, open Preview and view or reset its access code, and manage domains | `hosted_app:deploy` |
-| **Apps Delete** | Delete and restore projects in the dashboard | Dashboard only |
+| **Apps Delete** | Delete and restore apps in the dashboard | Dashboard only |
 | **Apps Logs Read** | Read server logs and use **Live** | `hosted_app:logs:read` |
 | **Apps Secrets Read** | See secret names and status | `hosted_app:secrets:read` |
 | **Apps Secrets Preview Write** | Set Preview secret values | `hosted_app:secrets:preview:write` |
@@ -202,7 +202,7 @@ Request secret scopes explicitly with `scalev auth login --with-secrets`.
 
 | Limit | Value |
 | --- | --- |
-| Active projects per business | Lite 1, Basic 3, Pro 5, Ultimate 10. The **Apps** page shows your actual limit. |
+| Active apps per business | Lite 1, Basic 3, Pro 5, Ultimate 10. The **Apps** page shows your actual limit. |
 | Included hosting requests | 100,000 per app per UTC calendar month across hosted Preview and Production. Additional requests use Volt. |
 | CPU time per HTTP request | 1 second |
 | Subrequests per HTTP request | 250. Calls to your own Durable Objects are exempt. |
@@ -216,11 +216,11 @@ Request secret scopes explicitly with `scalev auth login --with-secrets`.
 | Live session | 3 minutes |
 | Custom hostnames per app | 1 |
 
-The app keeps serving requests above its allowance. Open **Billing** for the project's usage and daily Volt charges, including database and file usage. See [Apps hosting and Volt](/docs/apps-hosting-billing) for all five allowances and how to restore access if a negative balance leads to suspension.
+The app keeps serving requests above its allowance. Open **Billing** for the app's usage and daily Volt charges, including database and file usage. See [Apps hosting and Volt](/docs/apps-hosting-billing) for all five allowances and how to restore access if a negative balance leads to suspension.
 
 ## If you switch to a lower paid plan
 
-Your existing projects stay available and published apps stay online. The dashboard and CLI share the same project limit. For example, if you have three projects and switch to Lite, you can keep editing all three. To create another project, you need an available slot. Only active projects count toward the limit.
+Your existing apps stay available and published apps stay online. The dashboard and CLI share the same app limit. For example, if you have three apps and switch to Lite, you can keep editing all three. To create another app, you need an available slot. Only active apps count toward the limit.
 
 ## If you move to Free
 
@@ -228,20 +228,20 @@ Apps becomes read-only on Free.
 
 - Every published app is taken out of Production. Preview keeps serving its last build, and members with **Apps Deploy** can still open it and view or reset its access code.
 - Builds that were waiting fail, and automatic Preview stops.
-- You can still open projects and read logs, metrics, and secret names. You can also take Production offline, move projects to Sampah, delete secrets, remove domains, and disconnect GitHub.
+- You can still open apps and read logs, metrics, and secret names. You can also take Production offline, move apps to Sampah, delete secrets, remove domains, and disconnect GitHub.
 
 Creating, editing, deploying, publishing, and uploading return `403 apps_not_allowed` until you upgrade. After upgrading, publish each app when you're ready.
 
-## Delete or restore a project
+## Delete or restore an app
 
-In **Apps**, open the project and go to **Settings → Hapus project**. Take Production offline first and wait for any active deployment or Apps AI request to finish. Choose **Lanjut ke verifikasi**, then enter the code from your account email or authenticator app and choose **Pindahkan ke Sampah**.
+In **Apps**, open the app and go to **Settings → Hapus app**. Take Production offline first and wait for any active deployment or Apps AI request to finish. Choose **Lanjut ke verifikasi**, then enter the code from your account email or authenticator app and choose **Pindahkan ke Sampah**.
 
-The project leaves the active list and frees its slot immediately. Preview and scheduled tasks stop. Your code, secrets, files, databases, and release history stay available for recovery for **24 hours**. **Sampah** can hold any number of projects.
+The app leaves the active list and frees its slot immediately. Preview and scheduled tasks stop. Your code, secrets, files, databases, and release history stay available for recovery for **24 hours**. **Sampah** can hold any number of apps.
 
-To undo deletion, choose **Sampah** in the **Apps** toolbar and choose **Pulihkan** before the displayed deadline. You need an eligible plan and a free active project slot. If all slots are in use, move another project to **Sampah** first. Restoring brings back the existing Preview. Publish Production separately.
+To undo deletion, choose **Sampah** in the **Apps** toolbar and choose **Pulihkan** before the displayed deadline. You need an eligible plan and a free active app slot. If all slots are in use, move another app to **Sampah** first. Restoring brings back the existing Preview. Publish Production separately.
 
-After the deadline, recovery closes and Scalev permanently removes project data from its active systems. Cleanup retries if a provider is unavailable. This includes the Scalev Git remote, Apps AI conversations, deployments, secrets, and both environments' databases and uploaded files. Your GitHub repository, local clones, domain registration, and independent billing records remain. Provider logs and backups follow their retention periods.
+After the deadline, recovery closes and Scalev permanently removes app data from its active systems. Cleanup retries if a provider is unavailable. This includes the Scalev Git remote, Apps AI conversations, deployments, secrets, and both environments' databases and uploaded files. Your GitHub repository, local clones, domain registration, and independent billing records remain. Provider logs and backups follow their retention periods.
 
-Use the dashboard with the **Apps Delete** permission to delete or restore a project.
+Use the dashboard with the **Apps Delete** permission to delete or restore an app.
 
-To integrate with Apps directly, start with [List Apps projects](/reference/listhostedapps) in the API reference.
+To integrate with Apps directly, start with [List apps](/reference/listhostedapps) in the API reference.

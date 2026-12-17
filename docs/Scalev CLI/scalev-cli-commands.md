@@ -13,7 +13,7 @@ Use `scalev help GROUP COMMAND` for details on your installed version. For examp
 - Use `--json` for structured output where supported. Use `--profile NAME` for a saved session or `--business ID` to target one connected business on a business request. Follow the [automation guide](/docs/scalev-cli-automation) for CI and page runtime credentials.
 - Commands such as `apps deploy` and `pages push` can write changes without `--yes`. Check the target and permissions first.
 
-Jump to [Apps](#apps-projects-and-usage), [Pages](#pages-and-saved-displays), [auth](#accounts-and-sessions), [email](#transactional-email) or [skill](#agent-skills).
+Jump to [Apps](#app-management-and-usage), [Pages](#pages-and-saved-displays), [auth](#accounts-and-sessions), [email](#transactional-email) or [skill](#agent-skills).
 
 ## General commands
 
@@ -35,24 +35,24 @@ Jump to [Apps](#apps-projects-and-usage), [Pages](#pages-and-saved-displays), [a
 | `scalev auth scopes` | List the active business permissions. |
 | `scalev auth logout [--profile NAME]` | Revoke the profile tokens and remove the local session. |
 
-## Apps projects and usage
+## App management and usage
 
 | Command and options | What it does |
 | --- | --- |
-| `scalev apps setup` | Sign in, select or create a project and install the Apps skill. |
-| `scalev apps list` | List Apps projects |
+| `scalev apps setup` | Sign in, select or create an app and install the Apps skill. |
+| `scalev apps list` | List apps |
 | `scalev apps usage [--month YYYY-MM]` | Read monthly Apps hosting usage and Volt charges |
-| `scalev apps get [PROJECT]` | Read an Apps project |
-| `scalev apps create [--name NAME]` | Create an Apps project |
-| `scalev apps link [--project ID]` | Link this folder to an existing project and install the Apps skill. |
-| `scalev apps update [PROJECT] [--name NAME] [--auto-preview true\|false]` | Rename an Apps project or change auto-deploy Preview |
-| `scalev apps rename [PROJECT] --name NAME` | Rename an Apps project. |
-| `scalev apps versions [PROJECT] [--limit 1-50] [--cursor CURSOR]` | List versions |
+| `scalev apps get [APP_ID]` | Read an app |
+| `scalev apps create [--name NAME]` | Create an app |
+| `scalev apps link [--app ID]` | Link this folder to an existing app and install the Apps skill. |
+| `scalev apps update [APP_ID] [--name NAME] [--auto-preview true\|false]` | Rename an app or change auto-deploy Preview |
+| `scalev apps rename [APP_ID] --name NAME` | Rename an app. |
+| `scalev apps versions [APP_ID] [--limit 1-50] [--cursor CURSOR]` | List versions |
 | `scalev apps init [--template static\|sqlite\|durable-objects]` | Initialize a local app and install the Apps skill. |
 | `scalev apps dev` | Run the linked source locally. |
-| `scalev apps git clone --project ID [--directory DIR]` | Clone project source and install the Apps skill. |
-| `scalev apps git info [--project ID]` | Read the project's Git remote |
-| `scalev apps git remote add [--project ID]` | Add the project remote to a local Git repository. |
+| `scalev apps git clone --app ID [--directory DIR]` | Clone app source and install the Apps skill. |
+| `scalev apps git info [--app ID]` | Read the app's Git remote |
+| `scalev apps git remote add [--app ID]` | Add the app remote to a local Git repository. |
 
 ## Apps builds and deployments
 
@@ -67,9 +67,9 @@ Jump to [Apps](#apps-projects-and-usage), [Pages](#pages-and-saved-displays), [a
 | `scalev apps publish --deployment ID [--idempotency-key KEY]` | Publish the selected Preview deployment to Production. |
 | `scalev apps rollback --deployment ID [--idempotency-key KEY]` | Restore a previous Production deployment. |
 | `scalev apps unpublish [--idempotency-key KEY]` | Take the Production release offline. |
-| `scalev apps deployments get ID [--project PROJECT]` | Read a deployment |
-| `scalev apps deployments diagnostics ID [--project PROJECT]` | Read deployment diagnostics |
-| `scalev apps deployments retry ID --yes [--project PROJECT]` | Retry a failed deployment |
+| `scalev apps deployments get ID [--app APP_ID]` | Read a deployment |
+| `scalev apps deployments diagnostics ID [--app APP_ID]` | Read deployment diagnostics |
+| `scalev apps deployments retry ID --yes [--app APP_ID]` | Retry a failed deployment |
 
 ## Apps secrets and files
 
@@ -203,12 +203,12 @@ Jump to [Apps](#apps-projects-and-usage), [Pages](#pages-and-saved-displays), [a
 | Command and options | What it does |
 | --- | --- |
 | `scalev email send (--to ADDRESS --subject SUBJECT [--text TEXT] [--html FILE] [--from SENDER] [--reply-to ADDRESS] [--scheduled-at ISO] \| --batch FILE) [--idempotency-key KEY]` | Send or schedule a transactional email |
-| `scalev email logs [ID] [--project ID] [--status STATUS] [--recipient ADDRESS] [--since ISO] [--page-size N] [--cursor TOKEN]` | List transactional emails from the last 30 days |
+| `scalev email logs [ID] [--app ID] [--status STATUS] [--recipient ADDRESS] [--since ISO] [--page-size N] [--cursor TOKEN]` | List transactional emails from the last 30 days |
 | `scalev email cancel ID` | Cancel a scheduled email |
 | `scalev email domains list [--page-size N] [--cursor TOKEN]` | List business sender identities shared with Mailev |
 | `scalev email domains add DOMAIN [--name NAME]` | Add a business sender domain |
 | `scalev email domains verify ID` | Recheck sender verification and Mailketing DKIM |
-| `scalev email webhooks listen [--forward-to URL] [--after-id ID] [--since ISO] [--cursor TOKEN] [--project ID] [--recipient ADDRESS] [--page-size N] [--once]` | Listen for email events and optionally forward them to a local HTTP server. |
+| `scalev email webhooks listen [--forward-to URL] [--after-id ID] [--since ISO] [--cursor TOKEN] [--app ID] [--recipient ADDRESS] [--page-size N] [--once]` | Listen for email events and optionally forward them to a local HTTP server. |
 
 ## Agent skills
 
