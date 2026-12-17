@@ -151,7 +151,7 @@ Use `Cache-Control: private, no-store` for drafts, private attachments, and resp
 1. From the app folder, sign in with secrets access. Approve your business in the browser and select or create a project in the terminal.
 
    ```sh
-   scalev login --with-secrets
+   scalev auth login --with-secrets
    ```
 
 2. Add the editor token with separate Preview and Production values. You can also use **Settings → Secrets** in the dashboard. See [Use server-side secrets in an app](/docs/hosted-app-secrets).

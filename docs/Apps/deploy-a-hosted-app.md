@@ -118,7 +118,7 @@ Each environment stores uploaded files separately from builds. Before you publis
 Use an API key to deploy from GitHub Actions or another CI service.
 
 1. As the business owner, create a restricted API key with `hosted_app:read` and `hosted_app:deploy`. Apps accepts only owner-issued keys.
-2. Store it in your CI secrets and expose it to the deploy step as `SCALEV_API_KEY`. While this variable is set, the CLI uses the key and refuses `scalev login`.
+2. Store it in your CI secrets and expose it to the deploy step as `SCALEV_API_KEY`. While this variable is set, the CLI uses the key and refuses `scalev auth login`.
 3. Commit `scalev.json` and your build files.
 
 On the project page, **Deploy dengan GitHub Actions** (Deploy with GitHub Actions) shows a ready-made workflow. The core of it, using the commit SHA as the idempotency key:
@@ -164,7 +164,7 @@ Open the **Monitoring** tab and choose **Preview** or **Production**.
 - **Log server** (Server logs) keeps the last 7 days of 5xx responses, uncaught exceptions, and `console.error` output, including errors on requests that returned HTTP 200. Logs are redacted: request paths are shortened to a pattern such as `/:param`, and console messages are replaced with a short description.
 - **Live** streams every request and console message while you watch. A session lasts 3 minutes, and a new deployment ends it. Busy apps can show gaps.
 
-Reading logs and using **Live** need the **Apps Logs Read** permission. With the CLI, log in with `scalev login --with-logs`, or use an API key with `hosted_app:logs:read`:
+Reading logs and using **Live** need the **Apps Logs Read** permission. With the CLI, log in with `scalev auth login --with-logs`, or use an API key with `hosted_app:logs:read`:
 
 ```sh
 scalev apps metrics --env production --range 24h
@@ -196,7 +196,7 @@ Grant Apps permissions in your business's role settings. For example, someone wh
 | **Apps Secrets Preview Write** | Set Preview secret values | `hosted_app:secrets:preview:write` |
 | **Apps Secrets Production Write** | Set Production secret values | `hosted_app:secrets:production:write` |
 
-Apps accepts API keys and OAuth tokens only when the business owner issued them. Request secret scopes explicitly with `scalev login --with-secrets`.
+Apps accepts API keys and OAuth tokens only when the business owner issued them. Request secret scopes explicitly with `scalev auth login --with-secrets`.
 
 ## Limits
 

@@ -55,10 +55,12 @@ Read a timeline with `GET /v3/emails/{id}` or list messages with `GET /v3/emails
 
 ## Work from the CLI or MCP
 
-Use your Scalev account and select the same business. Identity management uses the business's email identity permissions. The email identity limit follows the plan's custom domain limit with a separate count. Free includes zero custom sender slots. Deleting an identity in the dashboard affects every project and Mailev.
+For a first run, see [Test transactional email](/docs/scalev-cli-workflows#test-transactional-email). Use `scalev auth whoami` to check your sign-in address. The [email commands](/docs/scalev-cli-commands#transactional-email) send and manage business messages.
+
+Select the same business in the CLI and MCP. Identity management uses the business's email identity permissions. The email identity limit follows the plan's custom domain limit with a separate count. Free includes zero custom sender slots. Deleting an identity in the dashboard affects every project and Mailev.
 
 ```sh
-scalev login --with-email
+scalev auth login --with-email
 scalev email domains list
 scalev email domains add mail.example.org --name Bookings
 scalev email domains verify ID

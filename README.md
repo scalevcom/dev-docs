@@ -14,6 +14,7 @@ This repository is the Git source for [dev.scalev.com](https://dev.scalev.com), 
 
 ```sh
 python3 scripts/sync_openapi_reference.py --check
+python3 scripts/sync_cli_reference.py --check
 python3 scripts/validate_docs.py
 ```
 
@@ -27,3 +28,14 @@ The following site-wide settings are managed in the ReadMe dashboard and are not
 
 - In **Appearance → Navigation**, leave page icons off, show Discussions, and add Status after Changelog as a **Link URL** to `https://status.scalev.com`.
 - In **Appearance → Changelog**, use the **Continuous** layout so each repo-managed post displays its opening summary.
+
+## CLI command reference
+
+Scalev CLI has a dedicated category in `docs/Scalev CLI/`. Edit guide prose and navigation directly. Generate the syntax tables in `scalev-cli-commands.md` and the HTTP request tables in `scalev-cli-reference.md` from the same CLI build. The generator keeps the surrounding guide text.
+
+```sh
+scalev help --all --json | python3 scripts/sync_cli_reference.py --catalog -
+scalev help --all --json | python3 scripts/sync_cli_reference.py --catalog - --check
+```
+
+You can also pass a JSON file from a candidate build to `--catalog`. The full check compares command usage, command summaries and mappings, and verifies operation IDs, API summaries and descriptions against `reference/openapi.json`. If API text differs, sync the corresponding public OpenAPI source before regenerating. The docs-only CI check validates API links, methods, paths, summaries and Apps and Pages route coverage without installing a CLI. Run the full catalog check for changes to CLI commands or their options.
