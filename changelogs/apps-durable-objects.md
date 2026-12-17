@@ -16,4 +16,4 @@ Until now, every request that wasn't a file went to one `App` object, so every v
 
 Update with `npm install -g @scalev/cli@latest`, and run `scalev init --template durable-objects` for a chat app that uses all of this. See [Scale with your own Durable Objects](/docs/build-an-app#scale-with-your-own-durable-objects) and the new cookbook, [Build a real-time app with Durable Objects](/docs/build-a-real-time-app-with-durable-objects).
 
-`APP` is now a reserved secret name. A project that already has an `APP` secret keeps it, and its `App` class isn't bound as `env.APP` until you delete that secret.
+`APP` is now a reserved secret name. An app that already has an `APP` secret keeps it, and its `App` class isn't bound as `env.APP` until you delete that secret.
