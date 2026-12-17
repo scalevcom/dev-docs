@@ -69,18 +69,18 @@ Then, in a linked project directory:
 
 | Task | Command |
 | --- | --- |
-| Create a secret with one value for both environments | `scalev secrets set OPENAI_API_KEY --same` |
-| Create a secret with separate values | `scalev secrets set OPENAI_API_KEY --separate` |
-| Replace only the Preview value | `scalev secrets set OPENAI_API_KEY --env preview` |
-| Replace only the Production value | `scalev secrets set OPENAI_API_KEY --env production` |
-| Replace both with different values | `scalev secrets set OPENAI_API_KEY --env both --separate` |
-| List names and status | `scalev secrets list --json` |
-| Delete from both environments | `scalev secrets delete OPENAI_API_KEY` (add `--yes` in scripts) |
+| Create a secret with one value for both environments | `scalev apps secrets set OPENAI_API_KEY --same` |
+| Create a secret with separate values | `scalev apps secrets set OPENAI_API_KEY --separate` |
+| Replace only the Preview value | `scalev apps secrets set OPENAI_API_KEY --env preview` |
+| Replace only the Production value | `scalev apps secrets set OPENAI_API_KEY --env production` |
+| Replace both with different values | `scalev apps secrets set OPENAI_API_KEY --env both --separate` |
+| List names and status | `scalev apps secrets list --json` |
+| Delete from both environments | `scalev apps secrets delete OPENAI_API_KEY` (add `--yes` in scripts) |
 
 The CLI hides the values you type. In automation, `--stdin` reads one value from standard input. With `--separate --stdin`, send a JSON object with `preview` and `production` strings. Pipe the value in, so it stays out of command arguments and shell history:
 
 ```sh
-node -e 'process.stdout.write(process.env.NEW_PREVIEW_KEY)' | scalev secrets set OPENAI_API_KEY --env preview --stdin
+node -e 'process.stdout.write(process.env.NEW_PREVIEW_KEY)' | scalev apps secrets set OPENAI_API_KEY --env preview --stdin
 ```
 
 ## Manage secrets with the API

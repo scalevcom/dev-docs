@@ -50,16 +50,16 @@ Coding agents, scripts, and test runners open Preview with the latest Scalev CLI
 
 | Command | What it does |
 | --- | --- |
-| `scalev preview open [PATH]` | Opens Preview in your browser with a link that works once, within 5 minutes. Add `--json` to print `login_url` for a test runner. |
-| `scalev preview fetch PATH` | Calls Preview and prints the response body. The HTTP status goes to standard error. Add `--method`, `--data '…'` or `--data @FILE`, `--header "Name: value"`, `--include`, `--fail`, or `--json`. |
-| `scalev preview token` | Prints a token that opens Preview for one hour when sent in the `X-Scalev-Preview-Access` header. Add `--json` for the URL, header name, and expiry. |
+| `scalev apps preview open [PATH]` | Opens Preview in your browser with a link that works once, within 5 minutes. Add `--json` to print `login_url` for a test runner. |
+| `scalev apps preview fetch PATH` | Calls Preview and prints the response body. The HTTP status goes to standard error. Add `--method`, `--data '…'` or `--data @FILE`, `--header "Name: value"`, `--include`, `--fail`, or `--json`. |
+| `scalev apps preview token` | Prints a token that opens Preview for one hour when sent in the `X-Scalev-Preview-Access` header. Add `--json` for the URL, header name, and expiry. |
 
 ```sh
-scalev preview fetch /api/items --fail
-curl --fail -H "X-Scalev-Preview-Access: $(scalev preview token)" "https://preview-PROJECT_ID.scalev.app/api/items"
+scalev apps preview fetch /api/items --fail
+curl --fail -H "X-Scalev-Preview-Access: $(scalev apps preview token)" "https://preview-PROJECT_ID.scalev.app/api/items"
 ```
 
-A browser test runner such as Playwright can open the `login_url` from `scalev preview open / --json` and then browse normally. Send the token header only on individual requests to the Preview address. A page-wide header also sends the token to every other site the page loads.
+A browser test runner such as Playwright can open the `login_url` from `scalev apps preview open / --json` and then browse normally. Send the token header only on individual requests to the Preview address. A page-wide header also sends the token to every other site the page loads.
 
 ## Deploy to Preview
 
@@ -67,7 +67,7 @@ You can deploy to Preview from the dashboard, from Apps AI, or with the CLI. Eac
 
 - **Latest source.** On the project page or in Apps AI, choose **Buat Preview** (Create Preview) the first time, then **Perbarui Preview** (Update Preview).
 - **Any version.** Open **Riwayat** (History) → **Versi** (Versions). The list shows every commit on the default branch and every CLI upload, newest first, with its build number or **Belum di-deploy** (Awaiting first deployment). Choose **Deploy ke Preview** (Deploy to Preview) next to the version you want. Choose **Tampilkan versi sebelumnya** (Show earlier versions) to see older ones.
-- **From your computer.** In a linked project directory, run `scalev deploy`. The CLI builds on your computer, uploads the result, and prints the Preview URL. Add `--json` to get `preview_url` and `deployment_id` in the output. `scalev preview` prints the URL of the current Preview build. To open or call Preview, see [Open Preview from the CLI](#open-preview-from-the-cli).
+- **From your computer.** In a linked project directory, run `scalev apps deploy`. The CLI builds on your computer, uploads the result, and prints the Preview URL. Add `--json` to get `preview_url` and `deployment_id` in the output. `scalev apps preview` prints the URL of the current Preview build. To open or call Preview, see [Open Preview from the CLI](#open-preview-from-the-cli).
 
 Builds from the CLI show up in **Versi** as **Upload dari CLI** (Upload from the CLI).
 
@@ -77,7 +77,7 @@ Turn on **Deploy otomatis ke Preview** (Deploy to Preview automatically) on the 
 
 - Scalev waits a few seconds, so a burst of commits deploys once, as the newest commit.
 - Each commit gets a single automatic Preview build.
-- For CLI uploads, run `scalev deploy` to update Preview.
+- For CLI uploads, run `scalev apps deploy` to update Preview.
 - Production changes only when you publish.
 
 Turning it on or off requires both **Apps Update** and **Apps Deploy**. In the API, set `auto_preview` with [Update an Apps project](/reference/renamehostedapp).
@@ -94,24 +94,24 @@ With the CLI:
 
 | Command | What it does |
 | --- | --- |
-| `scalev publish --deployment DEPLOYMENT_ID` | Publishes that Preview build. |
-| `scalev deploy --publish` | Builds once, deploys to Preview, then publishes the same build. With `--json`, the output has `preview`, `production`, `preview_url`, and `published_url`. If publishing fails after Preview succeeds, run `scalev publish` with the Preview deployment ID. |
+| `scalev apps publish --deployment DEPLOYMENT_ID` | Publishes that Preview build. |
+| `scalev apps deploy --publish` | Builds once, deploys to Preview, then publishes the same build. With `--json`, the output has `preview`, `production`, `preview_url`, and `published_url`. If publishing fails after Preview succeeds, run `scalev apps publish` with the Preview deployment ID. |
 
 To publish only the build you reviewed, capture its deployment ID when you deploy. This example uses `jq`. Open the Preview URL it prints before you run the last line:
 
 ```sh
-preview=$(scalev deploy --json)
+preview=$(scalev apps deploy --json)
 printf '%s\n' "$preview" | jq -r .preview_url
 deployment_id=$(printf '%s\n' "$preview" | jq -er .deployment_id)
-scalev publish --deployment "$deployment_id"
+scalev apps publish --deployment "$deployment_id"
 ```
 
 Each environment stores uploaded files separately from builds. Before you publish a change that uses a file uploaded through Apps AI or the CLI, [copy the file to Production](/docs/store-app-files#add-a-file-with-apps-ai).
 
 ## Roll back or take Production offline
 
-- **Roll back.** In **Riwayat**, choose **Rollback** next to an earlier build. With the CLI, run `scalev rollback --deployment DEPLOYMENT_ID`. Any ready build can be the target. Production's data and secrets stay as they are.
-- **Take Production offline.** Choose **Nonaktifkan Production** (Deactivate Production), or run `scalev unpublish`. Production stops serving the app. Its [Durable Objects](/docs/build-an-app#scale-with-your-own-durable-objects) stop too: their alarms stop running your code, and their WebSockets close. Data stays. Preview keeps working, and you can publish again later.
+- **Roll back.** In **Riwayat**, choose **Rollback** next to an earlier build. With the CLI, run `scalev apps rollback --deployment DEPLOYMENT_ID`. Any ready build can be the target. Production's data and secrets stay as they are.
+- **Take Production offline.** Choose **Nonaktifkan Production** (Deactivate Production), or run `scalev apps unpublish`. Production stops serving the app. Its [Durable Objects](/docs/build-an-app#scale-with-your-own-durable-objects) stop too: their alarms stop running your code, and their WebSockets close. Data stays. Preview keeps working, and you can publish again later.
 
 ## Deploy from CI
 
@@ -126,12 +126,12 @@ On the project page, **Deploy dengan GitHub Actions** (Deploy with GitHub Action
 ```sh
 npm ci
 npm install --global @scalev/cli@latest
-scalev deploy --publish --idempotency-key "$GITHUB_SHA" --json
+scalev apps deploy --publish --idempotency-key "$GITHUB_SHA" --json
 ```
 
 If a run is interrupted, run the same command again in the same working directory with the same key. The CLI resumes the same operation.
 
-To test Preview from CI before you publish, use the same key with `scalev preview fetch` or `scalev preview token`. See [Open Preview from the CLI](#open-preview-from-the-cli).
+To test Preview from CI before you publish, use the same key with `scalev apps preview fetch` or `scalev apps preview token`. See [Open Preview from the CLI](#open-preview-from-the-cli).
 
 Connecting a GitHub repository requires removing any deploy-on-push trigger from your workflow. Use [automatic Preview](#deploy-to-preview-automatically) for new commits or start the workflow manually with `workflow_dispatch`.
 
@@ -154,7 +154,7 @@ Rules for custom domains:
 
 Two switches choose which addresses serve Production: **Domain bawaan Scalev** (Scalev domain) and **Domain sendiri** (Own domain). Turning both off keeps the release published and disables public access through both addresses. When you **Disconnect** a custom domain that was switched on, the Scalev address switches back on. Preview keeps its own address.
 
-To see the live Production URL from a linked directory, run `scalev health --env production --json`.
+To see the live Production URL from a linked directory, run `scalev apps health --env production --json`.
 
 ## Monitor an environment
 
@@ -164,20 +164,20 @@ Open the **Monitoring** tab and choose **Preview** or **Production**.
 - **Log server** (Server logs) keeps the last 7 days of 5xx responses, uncaught exceptions, and `console.error` output, including errors on requests that returned HTTP 200. Logs are redacted: request paths are shortened to a pattern such as `/:param`, and console messages are replaced with a short description.
 - **Live** streams every request and console message while you watch. A session lasts 3 minutes, and a new deployment ends it. Busy apps can show gaps.
 
-Reading logs and using **Live** need the **Apps Logs Read** permission. With the CLI, log in with `scalev login --with-logs --no-project`, or use an API key with `hosted_app:logs:read`:
+Reading logs and using **Live** need the **Apps Logs Read** permission. With the CLI, log in with `scalev login --with-logs`, or use an API key with `hosted_app:logs:read`:
 
 ```sh
-scalev metrics --env production --range 24h
-scalev health --env preview
-scalev logs --env production
-scalev logs --env production --follow
+scalev apps metrics --env production --range 24h
+scalev apps health --env preview
+scalev apps logs --env production
+scalev apps logs --env production --follow
 ```
 
-In Production, the **Cache hit rate** card shows how often a lookup served a cached response. Run `scalev metrics --env production --range 24h --json` to see `summary.cache` and the breakdown in each time interval. The rate divides hits by all lookups (hits, stores and misses). Bypasses are counted separately. If every request bypassed the cache, the rate is null. Scalev includes the field only when it measures at least one cache decision. Cache hits count toward your hosting allowance.
+In Production, the **Cache hit rate** card shows how often a lookup served a cached response. Run `scalev apps metrics --env production --range 24h --json` to see `summary.cache` and the breakdown in each time interval. The rate divides hits by all lookups (hits, stores and misses). Bypasses are counted separately. If every request bypassed the cache, the rate is null. Scalev includes the field only when it measures at least one cache decision. Cache hits count toward your hosting allowance.
 
 `--range` accepts `1h`, `24h`, or `7d`. Filter logs with `--status 5xx`, `--severity error`, or `--q TEXT`.
 
-If a deployment fails, choose **Detail** next to it in **Riwayat** to see the error, or run `scalev logs --deployment DEPLOYMENT_ID`. A deployment can be ready while its address is still unreachable, for example while a new domain's certificate is issued. `scalev health` checks the address itself.
+If a deployment fails, choose **Detail** next to it in **Riwayat** to see the error, or run `scalev apps logs --deployment DEPLOYMENT_ID`. A deployment can be ready while its address is still unreachable, for example while a new domain's certificate is issued. `scalev apps health` checks the address itself.
 
 ## Give your team access
 

@@ -79,18 +79,18 @@ Multiply by the number of environments. Each dispatch, including a manual run, f
 
 ## Test and manage jobs
 
-Start with `scalev schedules run daily-report --local`. It uses local storage and zero hosting requests. External services your code calls may still make real changes. Use test credentials. [Deploy the app](/docs/deploy-a-hosted-app) and select the environment in the **Schedule** tab. Only Production will list this example. Choose **Pause** to stop automatic runs or **Resume** to restart at the next scheduled time. **Run now** runs the job once and leaves its pause state unchanged.
+Start with `scalev apps schedules run daily-report --local`. It uses local storage and zero hosting requests. External services your code calls may still make real changes. Use test credentials. [Deploy the app](/docs/deploy-a-hosted-app) and select the environment in the **Schedule** tab. Only Production will list this example. Choose **Pause** to stop automatic runs or **Resume** to restart at the next scheduled time. **Run now** runs the job once and leaves its pause state unchanged.
 
 The following commands are independent. Choose the action and environment you intend.
 
 ```sh
-scalev schedules run daily-report --local
-scalev schedules list --env preview
-scalev schedules list --env production --json
-scalev schedules pause daily-report --env production
-scalev schedules run daily-report --env production --idempotency-key report-check-1
-scalev schedules history daily-report --env production --json
-scalev schedules resume daily-report --env production
+scalev apps schedules run daily-report --local
+scalev apps schedules list --env preview
+scalev apps schedules list --env production --json
+scalev apps schedules pause daily-report --env production
+scalev apps schedules run daily-report --env production --idempotency-key report-check-1
+scalev apps schedules history daily-report --env production --json
+scalev apps schedules resume daily-report --env production
 ```
 
 Use `--json` for scripts. Reuse the same idempotency key for a lost manual response within seven days. A fresh key represents a new action. For external changes use a business identifier such as an invoice number and billing date to prevent a second charge even across separate runs.

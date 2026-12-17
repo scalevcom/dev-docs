@@ -8,7 +8,7 @@ metadata:
 ---
 HTML Mode ships a landing page as plain HTML, CSS, and JavaScript instead of Builder components. You write the document, Scalev hosts it, and `window.Scalev` gives the page its data and checkout methods.
 
-You can create the page two ways. Use the dashboard when a person writes or generates the HTML and wants a preview before publishing. Use the [Landing Pages API](/docs/landing-pages-api) when your own backend generates pages.
+Use the [Scalev CLI](/docs/landing-pages-cli) to edit HTML locally and save a draft. Use the dashboard when a person writes or generates the HTML and wants a preview before publishing. Use the [Landing Pages API](/docs/landing-pages-api) when your own backend generates pages.
 
 ## Choose a page type
 
