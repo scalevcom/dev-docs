@@ -186,7 +186,9 @@ Your server code has:
 
 Scalev provides only the listed bindings. Additional bindings such as D1, KV, Queues, and Workers AI stay undefined even when declared in `wrangler.toml` or `wrangler.jsonc`. Declare Durable Objects in `scalev.json`, keep data in SQLite, and keep files in `FILES`.
 
-Each request can use up to 50 ms of CPU time and make up to 50 subrequests, such as `fetch` calls. Calls to your own Durable Objects are exempt from the subrequest limit. CPU time measures active processing and excludes network waits. See [Limits](/docs/deploy-a-hosted-app#limits) for the other limits.
+Each hosted HTTP request can use up to 1 second of CPU time and 250 subrequests, such as `fetch` calls. CPU time measures active processing. Calls to your own Durable Objects are exempt from the subrequest limit.
+
+[Managed jobs](/docs/schedule-background-jobs) have separate [execution limits](/docs/deploy-a-hosted-app#limits). Each automatic or manual run gets up to 2 seconds of CPU time and 1,000 subrequests, with a 60-second deadline.
 
 ### Scale with your own Durable Objects
 

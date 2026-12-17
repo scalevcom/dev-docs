@@ -231,7 +231,7 @@ if (!(await env.LIMITS.getByName(ip).take(20, 60_000))) {
 }
 ```
 
-Calls to your own Durable Objects are exempt from the 50-subrequest limit.
+Calls to your own Durable Objects are exempt from the [250-subrequest limit per HTTP request](/docs/deploy-a-hosted-app#limits).
 
 ### Show who's online
 

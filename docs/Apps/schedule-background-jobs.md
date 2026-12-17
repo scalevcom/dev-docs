@@ -56,6 +56,8 @@ export async function dailyReport(event, env) {
 
 The handler receives `event.name`, a unique `event.runId`, `event.scheduledTime` as an ISO UTC timestamp, `event.environment` (`preview`, `production` or `local`) and `event.trigger` (`scheduled` or `manual`). Use `env.APP` for the default object or your own declared namespace, for example `env.ROOMS.getByName("lobby")`. Each hosted environment supplies its own SQLite data, `env.FILES` and [secrets](/docs/hosted-app-secrets). Await all work. Keep the handler private. Store credentials in secrets and keep them out of source code and logs.
 
+Each hosted run, automatic or manual, can use up to 2 seconds of CPU time and 1,000 subrequests. The 60-second deadline includes network waits. For example, a 10-second wait for a supplier API uses 10 seconds of elapsed time. CPU time measures active processing.
+
 ## Choose when it runs
 
 Give every entry a unique `name` of up to 64 letters, digits, underscores or hyphens starting with a letter. `handler` must name an exported function in the Worker entry. Each environment supports five schedules per project.
@@ -101,5 +103,5 @@ Use `--json` for scripts. Reuse the same idempotency key for a lost manual respo
 
 - **Missing or paused**. Check the selected environment and artifact. Publishing and rolling back use the chosen build. Pauses survive a redeploy by name. Removing a job stops it. Recent history remains available by name via the API or CLI. A failed deployment keeps the previous release.
 - **Skipped**. An overlapping or missed job is skipped. Check your plan, the suspension notice under **Apps**, and the deployment state. Taking Production offline stops Production jobs. Moving a project to **Sampah** stops jobs in both environments. After a plan downgrade you can still read history and pause jobs.
-- **Failed or timed out**. Check the last seven days in the **Schedule** tab. Follow **Log server** with `hosted_app:logs:read`. Verify the correct environment's secrets. Limit each execution to 50 ms CPU, 50 subrequests and 60 seconds elapsed.
+- **Failed or timed out**. Check the last seven days in the **Schedule** tab. Follow **Log server** with `hosted_app:logs:read`. Verify the correct environment's secrets. Check the [execution limits](/docs/deploy-a-hosted-app#limits) for CPU time, subrequests and elapsed time.
 - **Uncertain**. Verify any external effects before another manual run. Scalev runs each occurrence at most once and proceeds directly to the next scheduled time.
