@@ -34,7 +34,7 @@ When you want someone else to try the draft, deploy it to Preview and share it w
 
 ## Build on your computer
 
-You need Node.js 22 or later and the latest [Scalev CLI](/docs/scalev-cli). Run `scalev` to see the available domains. Apps commands start with `scalev apps`. To edit a landing page or checkout, use [Scalev Pages](/docs/landing-pages-cli).
+You need Node.js 22 or later and the latest [Scalev CLI](/docs/scalev-cli). Run `scalev help` to list command groups or `scalev help apps` to see Apps commands. Apps commands start with `scalev apps`. To edit a landing page or checkout, use [Scalev Pages](/docs/landing-pages-cli).
 
 ```sh
 npm install -g @scalev/cli@latest

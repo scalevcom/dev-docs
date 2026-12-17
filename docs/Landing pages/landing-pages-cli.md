@@ -24,7 +24,7 @@ Sign in through your browser if prompted. Choose a business if you approved seve
 - For an existing page, choose its name and slug, then select a saved version. The CLI marks the latest and published versions and saves the HTML to `index.html`. Keep the page ID and latest display ID from the suggested commands.
 - For a new page, enter a name and URL slug. Edit `index.html` and `page.json`. Run `scalev pages create --file page.json --html index.html` to save an unpublished draft. For a checkout, configure the store and items first.
 
-If you already use Apps, run `scalev auth login` to authorize both domains. Run `scalev` for the full list of domains or `scalev pages --help` for page commands.
+If you already use Apps, run `scalev auth login` to authorize both Apps and Pages. Run `scalev help` to list command groups or `scalev help pages` for page commands.
 
 ## Use a known business or automate setup
 

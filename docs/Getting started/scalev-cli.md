@@ -6,7 +6,7 @@ hidden: false
 metadata:
   robots: index
 ---
-Use Scalev CLI to work from a terminal or a coding agent. Start with `scalev` to see the available domains. Put the domain before the action, as in `scalev apps list` or `scalev pages list`.
+Use Scalev CLI to work from a terminal or a coding agent. Run `scalev` for a getting-started guide. Put the command group before the action, as in `scalev apps list` or `scalev pages list`.
 
 ## Install and check the CLI
 
@@ -22,16 +22,20 @@ With pnpm, use `pnpm add -g @scalev/cli@latest`. To run a command without a glob
 
 ## Find a command
 
-Run `scalev help` for an overview or `scalev help --all` to list every public command. Narrow the list by domain and group.
+Run `scalev help` to see only the command groups. Add a group name to list its commands. Use `scalev help --all` for the full catalog, including standalone commands like `scalev update`.
 
 ```sh
+scalev help
 scalev help apps
+scalev help pages
 scalev help pages phone
 scalev help apps list
 scalev apps list --help
 ```
 
-The last two commands show the same usage and API details. You can also use `-h`. Help works before sign-in and reads the API reference bundled with your installed release. For an agent or script, use `scalev help pages phone verify --json` to inspect one command or `scalev help --all --json` to read the catalog. The `commands` array includes usage, a summary and the API operations each command can use. Each operation includes its HTTP method, path, operation ID and full API description. Local commands have no API operations.
+The last two commands show the same usage and API details. You can also use `-h`. Help works before sign-in and reads the API reference bundled with your installed release.
+
+For an agent or script, `scalev help --json` returns a `groups` array with names and descriptions. Use `scalev help apps --json` to inspect the Apps commands, `scalev help pages phone verify --json` for one command or `scalev help --all --json` for the full catalog. The `commands` array includes usage, a summary and the API operations each command can use. Each operation includes its HTTP method, path, operation ID and full API description. Local commands have no API operations.
 
 ## Sign in and choose a business
 
@@ -44,7 +48,7 @@ scalev pages list
 
 Approve the businesses and permissions in your browser. Return to the terminal to select a business if you approved several. Signing in leaves the current folder alone. Use `--no-open` to open the sign-in URL yourself on the same computer.
 
-A general login asks for both Apps and Pages. You can limit access to one domain by starting with `scalev apps setup` or `scalev pages setup` in a fresh profile. If you previously approved only Apps or only Pages, run `scalev auth login` again to grant the missing permissions. Updating the CLI leaves existing grants unchanged.
+A general login asks for both Apps and Pages. To authorize just Apps or just Pages, start with `scalev apps setup` or `scalev pages setup` in a fresh profile. If you previously approved only Apps or only Pages, run `scalev auth login` again to grant the missing permissions. Updating the CLI leaves existing grants unchanged.
 
 Add only the options you need to `scalev auth login`. Include all optional permissions you still need when you sign in again.
 
@@ -80,10 +84,11 @@ The default profile is `production`. Use `--profile NAME` on each command or set
 
 Switching businesses leaves an Apps folder linked to its original project and business in `scalev.json`. Use `scalev apps link` to change that link deliberately. For a different business, you can also start in a fresh folder.
 
-## Choose a domain
+## Choose a command group
 
 | Goal | Start here | Learn more |
 | --- | --- | --- |
+| Check your account or switch businesses | `scalev auth` and `scalev auth switch` | [Manage a session](#manage-a-session) |
 | Find a project, clone source or build an app | `scalev apps list` and `scalev apps setup` | [Build an app](/docs/build-an-app) |
 | Edit a landing page or checkout | `scalev pages list` and `scalev pages setup` | [Landing pages with the CLI](/docs/landing-pages-cli) |
 | Send transactional email | `scalev email --help` | [Send transactional email](/docs/send-transactional-email) |
@@ -95,7 +100,7 @@ Pages authoring supports **HTML Mode only**. Builder mode is deprecated. The [Ap
 
 Use `--json` for structured output. Check the exit code and keep errors and progress on stderr separate from stdout. Use `scalev auth status --json` to check `signed_in`. In CI, supply a scoped [API key](/docs/authentication-with-api-key) as `SCALEV_API_KEY` through the environment. The key takes priority over a saved session and belongs to one business. Unset it before browser login, switching or logout. Never paste credentials into chat, terminal arguments or source files.
 
-Domain setup installs the corresponding skill. To install or refresh skills in an existing folder, run the commands you need.
+Both `scalev apps setup` and `scalev pages setup` install the corresponding skill. To install or refresh skills in an existing folder, run the commands you need.
 
 ```sh
 scalev skill install scalev-apps
@@ -119,6 +124,7 @@ Interactive sessions check npm at most once per day for each installed version a
 
 ## Troubleshoot a command
 
-- **Unknown command**. Run `scalev apps --help` or `scalev pages --help`. Use `scalev apps link` to link a project. If a documented command is missing, update the CLI.
+- **Missing command group**. If you run `scalev list`, the CLI suggests `scalev apps list`, `scalev pages list` and `scalev skill list`. Run the command you intended.
+- **Unknown command**. Run `scalev help` to find a command group, then try `scalev help apps` or `scalev help pages`. Use `scalev apps link` to link a project. If a documented command is missing, update the CLI.
 - **Wrong business**. Check `scalev auth`, the active profile, `SCALEV_API_KEY` and any existing `scalev.json` link before changing anything.
 - **Missing permissions**. Inspect `scalev auth scopes` and ask the business owner to confirm access. For browser sessions, sign in again with the options you need.
