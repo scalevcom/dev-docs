@@ -173,9 +173,7 @@ Your server code has:
 
 Other Cloudflare bindings such as D1, KV, Queues, and Workers AI aren't available. Scalev ignores bindings declared in `wrangler.toml` or `wrangler.jsonc`, so names like `this.env.DB` are undefined. Declare Durable Objects in `scalev.json`, keep data in SQLite, and keep files in `FILES`.
 
-Each hosted HTTP request can use up to 1 second of CPU time and make up to 250 subrequests, such as `fetch` calls. Calls to your own Durable Objects don't count as subrequests. Waiting for a network response doesn't use CPU time.
-
-[Managed jobs](/docs/schedule-background-jobs) have separate [execution limits](/docs/deploy-a-hosted-app#limits). Each automatic or manual run gets up to 2 seconds of CPU time and 1,000 subrequests, with a 60-second deadline.
+Each request can use up to 50 ms of CPU time and make up to 50 subrequests, such as `fetch` calls. Calls to your own Durable Objects don't count as subrequests, and time spent waiting on the network doesn't count as CPU time. See [Limits](/docs/deploy-a-hosted-app#limits) for the other limits.
 
 ### Scale with your own Durable Objects
 

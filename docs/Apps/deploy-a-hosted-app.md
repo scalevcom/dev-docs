@@ -204,9 +204,8 @@ Apps accepts API keys and OAuth tokens only when the business owner issued them.
 | --- | --- |
 | Projects per business during the pilot | 3, not counting archived projects |
 | Hosting requests | 100,000 per business per calendar month (UTC), across Preview and Production of all its apps. Every request counts, including static files. A WebSocket counts once, when it connects. Scalev's own health checks don't. |
-| CPU time per HTTP request | 1 second |
-| Subrequests per HTTP request | 250. Calls to your own Durable Objects don't count. |
-| [Managed job](/docs/schedule-background-jobs) per automatic or manual run | 2 seconds of CPU time, 1,000 subrequests and 60 seconds of elapsed time. Each dispatch uses four hosting requests. |
+| CPU time per request | 50 ms |
+| Subrequests per request | 50. Calls to your own Durable Objects don't count. |
 | Durable Object storage | 10 GB of SQLite per object |
 | Durable Objects in an Apps AI draft | 1,000 per branch |
 | CLI deployment | 20 MiB and 5,000 files |
