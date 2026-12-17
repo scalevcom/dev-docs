@@ -55,6 +55,8 @@ def main() -> int:
             fail(errors, f"{relative}: missing title")
         if not re.search(r"^excerpt:\s*.+$", frontmatter, re.MULTILINE):
             fail(errors, f"{relative}: missing excerpt")
+        if re.search(r"(?:npm install|pnpm add|npx) [^\n]*?@scalev/cli(?!@latest\b)", text):
+            fail(errors, f"{relative}: use @scalev/cli@latest in installation commands")
         if MINTLIFY_TAGS.search(text):
             fail(errors, f"{relative}: contains a Mintlify-only component")
         if re.search(r"(?<![A-Za-z0-9_-])/en(?:/|\b)", text):

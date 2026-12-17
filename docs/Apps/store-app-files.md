@@ -44,7 +44,7 @@ You can also ask Apps AI about an image without changing your app. For example, 
 
 ## Upload a file with the CLI
 
-The `files` commands need Scalev CLI 0.5.0 or later. From a linked project directory, upload a file of up to 10 MiB:
+Install the latest Scalev CLI with `npm install -g @scalev/cli@latest`. From a linked project directory, upload a file of up to 10 MiB:
 
 ```sh
 scalev files upload ./cover.png --json
@@ -162,7 +162,7 @@ Never send `Cache-Control: public` for drafts, attachments, or anything that dep
    ```
 
 3. Deploy to Preview with `scalev deploy`, and note the Preview URL it prints.
-4. Preview is private, so get a Preview token for `curl`. `scalev preview token` uses your Scalev login (CLI 0.7.0 or later). Set `APP_URL` to your Preview URL.
+4. Preview is private, so get a Preview token for `curl`. `scalev preview token` uses your Scalev login. Set `APP_URL` to your Preview URL.
 
 ```sh
 APP_URL=https://YOUR-PREVIEW-HOST
@@ -183,7 +183,7 @@ cmp cover.png downloaded.png
 
 The Preview token lasts one hour. Within it, a request without the editor token gets HTTP 401 from your app. Try a PDF or CSV with its matching content type too. When you publish, Production starts with no attachment for the article, because its storage is separate. Upload one there with the Production URL and token.
 
-Locally, `scalev dev` in CLI 0.5.0 or later keeps files in a separate store under `.scalev/`. Hosted secrets aren't available locally, so this example returns 401 under `scalev dev`. Use hosted Preview for the authenticated steps.
+Locally, `scalev dev` keeps files in a separate store under `.scalev/`. Hosted secrets aren't available locally, so this example returns 401 under `scalev dev`. Use hosted Preview for the authenticated steps.
 
 
 For periodic cleanup, use a [scheduled job](/docs/schedule-background-jobs) and the target environment’s `env.FILES`. Check the keys in Preview before removing any Production data.

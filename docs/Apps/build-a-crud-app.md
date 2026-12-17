@@ -18,7 +18,7 @@ You'll start with the Scalev CLI's SQLite template and replace two files. Scalev
 Use Node.js 22 or later. You can run the entire example locally before creating a Scalev project.
 
 ```sh
-npm install -g @scalev/cli
+npm install -g @scalev/cli@latest
 mkdir task-list
 cd task-list
 scalev init --template sqlite

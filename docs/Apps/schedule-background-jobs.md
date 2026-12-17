@@ -11,7 +11,7 @@ Use a managed job to sync inventory, produce a daily report or clean up expired 
 
 ## Create a daily report
 
-With `@scalev/cli` 0.9.0 or later, put the following in `scalev.json`. Keep your existing project ID, build command and assets if you have them. This example runs at 08:00 Jakarta time, only after you publish to Production. Restrict real email, inventory writes and other customer-facing changes to Production unless the testing environment uses isolated services.
+Use the latest Scalev CLI (`npm install -g @scalev/cli@latest`). Put the following in `scalev.json`. Keep your existing project ID, build command and assets if you have them. This example runs at 08:00 Jakarta time, only after you publish to Production. Restrict real email, inventory writes and other customer-facing changes to Production unless the testing environment uses isolated services.
 
 ```json
 {
