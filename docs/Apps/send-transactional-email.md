@@ -7,7 +7,7 @@ metadata:
   robots: index
 ---
 
-Use the server-side `EMAIL` binding in a Worker fetch handler, in a scheduled handler, or as `this.env.EMAIL` during the main App Durable Object's fetch. Scalev supplies the business, project and environment. Never put provider credentials in project secrets. Authenticate the initiating user, check the recipient belongs to the action and rate-limit public forms. Keep the same idempotency key when retrying the same request.
+Use the server-side `EMAIL` binding in a Worker fetch handler, in a scheduled handler, or as `this.env.EMAIL` during the main App Durable Object's fetch. Scalev supplies the business, project and environment. Scalev manages provider credentials. Keep them out of project secrets. Authenticate the initiating user, check the recipient belongs to the action and rate-limit public forms. Keep the same idempotency key when retrying the same request.
 
 ```js
 const receipt = await env.EMAIL.send({
@@ -20,12 +20,12 @@ const receipt = await env.EMAIL.send({
 
 Render your own HTML. Supply `html`, `text` or both. Optional fields are `replyTo`, `from` and `scheduledAt` (a future ISO timestamp within seven days in Production). Send to one recipient at a time. Save the returned `id` to connect subsequent delivery events. A queued message can still bounce.
 
-- Local development simulates acceptance without external delivery. Hosted Preview and the editor capture messages in **Apps → your project → Email → Preview** for 24 hours. No provider receives them and they cost nothing. Omit scheduling in Preview.
+- Local development simulates delivery on your computer. Hosted Preview and the editor capture messages in **Apps → your project → Email → Preview** for 24 hours. Test messages stay inside Scalev and cost zero credits and zero Volt. Use immediate delivery in Preview.
 - Production sends real mail. Omit `from` to use `noreply@send.scalev.app`, limited to 25 real recipients per business per UTC day across all projects and API keys. Each real recipient uses one available SES credit or 4 Volt, unless billing is exempt.
 - To use `Bookings <hello@mail.example.org>`, add and verify `mail.example.org` in **Apps → your project → Email**. The same identity works across Mailev and every Apps project in the business. The verified sender allowance starts at 1,000 recipients per business per UTC day.
-- Use `delivered@scalev.test`, `bounced@scalev.test` and `complained@scalev.test` for free simulations. Inspect the timeline in logs. Simulations leave suppression lists unchanged and do not trigger real callbacks.
+- Use `delivered@scalev.test`, `bounced@scalev.test` and `complained@scalev.test` for free simulations. Inspect the timeline in logs. Simulations keep suppression lists intact and isolate test events from Production callbacks.
 
-Export a named handler from your main server module to receive your own project's Production events. Acknowledge duplicate event IDs without repeating side effects. Use `event.data.id` for the email ID.
+Export a named handler from your main server module to receive your own project's Production events. Apply side effects once per event ID and acknowledge each duplicate. Use `event.data.id` for the email ID.
 
 ```js
 export async function onEmailEvent(event, env) {
@@ -35,11 +35,11 @@ export async function onEmailEvent(event, env) {
 }
 ```
 
-The handler receives events only for the project and environment that sent the email. Each invocation counts as one [hosting request](/docs/apps-hosting-billing). Email delivery charges are separate. Your business can also subscribe to email events through regular webhooks. Never use email opens as proof of identity.
+The handler receives events only for the project and environment that sent the email. Each invocation counts as one [hosting request](/docs/apps-hosting-billing). Email delivery charges are separate. Your business can also subscribe to email events through regular webhooks. Use an authenticated session to verify identity. Treat email opens as engagement signals only.
 
 ## Send from your own server
 
-Your business must have **Apps** enabled to use the email API. Use a restricted API key with the `email:send` scope. Direct API requests belong to the business and require no project ID. Use `scalev email logs` or `GET /v3/emails` for those messages. The Email tab in Apps shows only the selected project’s messages. This example simulates delivery.
+Your business must have **Apps** enabled to use the email API. Use a restricted API key with the `email:send` scope. Scalev routes direct API requests to the business associated with your key. Use `scalev email logs` or `GET /v3/emails` for those messages. The Email tab in Apps shows only the selected project’s messages. This example simulates delivery.
 
 ```sh
 curl --fail-with-body https://api.scalev.com/v3/emails \
@@ -67,7 +67,7 @@ scalev email logs
 scalev email webhooks listen --forward-to http://localhost:3000/email
 ```
 
-The listener polls `GET /v3/email-events` and forwards unsigned event JSON to a local HTTP endpoint. Use `--after-id` to resume. For MCP, search for `sendEmail` or `sendEmailBatch` and supply a top-level `idempotency_key` alongside `body`. Never send a real message without the user's authorization.
+The listener polls `GET /v3/email-events` and forwards unsigned event JSON to a local HTTP endpoint. Use `--after-id` to resume. For MCP, search for `sendEmail` or `sendEmailBatch` and supply a top-level `idempotency_key` alongside `body`. Send real messages only with the user's explicit authorization.
 
 ## Delivery events
 

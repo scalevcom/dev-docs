@@ -23,13 +23,13 @@ The Apps dashboard is in Indonesian. This page shows each label as it appears, w
 | Who can open it | Members with **Apps Deploy**, and anyone you share the Preview link or access code with. Your app can also require sign-in. | Your customers |
 | When it changes | When you deploy a version to Preview, or on every commit with automatic Preview | Only when you publish a Preview build |
 
-Each environment has its own SQLite data, uploaded files, and secret values. Publishing copies code, not data: Production keeps its own data when you publish a new build.
+Each environment has its own SQLite data, uploaded files, and secret values. Publishing promotes the code and preserves Production's data.
 
 While a deployment is in progress, that environment answers HTTP 503 with "Application update in progress" until the new build is ready. Publishing briefly interrupts Production in the same way.
 
 ## Share a Preview
 
-Preview is private. Members with the **Apps Deploy** permission open it with **Buka Preview** (Open Preview) on the project page or the Preview link in Apps AI, without typing anything.
+Preview is private. Members with **Apps Deploy** get automatic access through **Buka Preview** (Open Preview) on the project page or the Preview link in Apps AI.
 
 To let someone else in, open the project in **Apps** and choose **Bagikan Preview** (Share Preview) in the **Preview** card. Then send one of these:
 
@@ -40,17 +40,17 @@ Viewing or resetting the access code needs the **Apps Deploy** permission.
 
 A share link carries the access code in the `preview_code` query parameter, for example `https://preview-PROJECT_ID.scalev.app/catalog?preview_code=CODE`. Scalev removes the parameter before loading the app. Treat the link like the code itself: anyone who has it can open Preview until you reset the code.
 
-Each browser gets one hour of access from the moment it gets in. Refreshing the page or opening another tab keeps the original expiry. After the hour, the next page load asks for access again, and requests from a page that's already open, such as `fetch` calls, get HTTP 401. Webhooks and other requests from outside servers can't reach Preview. See [Preview only](/docs/build-an-app#preview-only).
+Each browser gets one hour of access from the moment it gets in. Refreshing the page or opening another tab keeps the original expiry. After the hour, the next page load asks for access again, and requests from a page that's already open, such as `fetch` calls, get HTTP 401. Use Production for incoming webhooks and other external server integrations. See [Preview only](/docs/build-an-app#preview-only).
 
 To revoke access, choose **Ganti kode akses** (Reset access code) in the same dialog. Old links, codes, and CLI tokens stop working at once, and anyone using Preview has to get in again. Deploying another build keeps the current access code.
 
 ### Open Preview from the CLI
 
-Coding agents, scripts, and test runners open Preview with the latest Scalev CLI. The CLI uses your Scalev login, or a `SCALEV_API_KEY` with `hosted_app:deploy`, so it never needs the access code. Run these in the linked project folder:
+Coding agents, scripts, and test runners open Preview with the latest Scalev CLI. The CLI authenticates automatically using your Scalev login or a `SCALEV_API_KEY` with `hosted_app:deploy`. Run these in the linked project folder:
 
 | Command | What it does |
 | --- | --- |
-| `scalev preview open [PATH]` | Opens Preview in your browser with a link that works once, within 5 minutes. With `--json`, it prints `login_url` instead of opening a browser. |
+| `scalev preview open [PATH]` | Opens Preview in your browser with a link that works once, within 5 minutes. Add `--json` to print `login_url` for a test runner. |
 | `scalev preview fetch PATH` | Calls Preview and prints the response body. The HTTP status goes to standard error. Add `--method`, `--data '…'` or `--data @FILE`, `--header "Name: value"`, `--include`, `--fail`, or `--json`. |
 | `scalev preview token` | Prints a token that opens Preview for one hour when sent in the `X-Scalev-Preview-Access` header. Add `--json` for the URL, header name, and expiry. |
 
@@ -59,15 +59,15 @@ scalev preview fetch /api/items --fail
 curl --fail -H "X-Scalev-Preview-Access: $(scalev preview token)" "https://preview-PROJECT_ID.scalev.app/api/items"
 ```
 
-A browser test runner such as Playwright can open the `login_url` from `scalev preview open / --json` and then browse normally. Send the token header only to the Preview address. Don't set it as a page-wide browser header, because the browser would send it to every other site the page loads.
+A browser test runner such as Playwright can open the `login_url` from `scalev preview open / --json` and then browse normally. Send the token header only on individual requests to the Preview address. A page-wide header also sends the token to every other site the page loads.
 
 ## Deploy to Preview
 
 You can deploy to Preview from the dashboard, from Apps AI, or with the CLI. Each deployment gets a build number, such as **v7**, that the rest of the dashboard uses.
 
 - **Latest source.** On the project page or in Apps AI, choose **Buat Preview** (Create Preview) the first time, then **Perbarui Preview** (Update Preview).
-- **Any version.** Open **Riwayat** (History) → **Versi** (Versions). The list shows every commit on the default branch and every CLI upload, newest first, with its build number or **Belum di-deploy** (Never deployed). Choose **Deploy ke Preview** (Deploy to Preview) next to the version you want. Choose **Tampilkan versi sebelumnya** (Show earlier versions) to see older ones.
-- **From your computer.** In a linked project directory, run `scalev deploy`. The CLI builds on your computer, uploads the result, and prints the Preview URL. Add `--json` to get `preview_url` and `deployment_id` in the output. `scalev preview` prints the Preview URL without deploying. To open or call Preview, see [Open Preview from the CLI](#open-preview-from-the-cli).
+- **Any version.** Open **Riwayat** (History) → **Versi** (Versions). The list shows every commit on the default branch and every CLI upload, newest first, with its build number or **Belum di-deploy** (Awaiting first deployment). Choose **Deploy ke Preview** (Deploy to Preview) next to the version you want. Choose **Tampilkan versi sebelumnya** (Show earlier versions) to see older ones.
+- **From your computer.** In a linked project directory, run `scalev deploy`. The CLI builds on your computer, uploads the result, and prints the Preview URL. Add `--json` to get `preview_url` and `deployment_id` in the output. `scalev preview` prints the URL of the current Preview build. To open or call Preview, see [Open Preview from the CLI](#open-preview-from-the-cli).
 
 Builds from the CLI show up in **Versi** as **Upload dari CLI** (Upload from the CLI).
 
@@ -76,15 +76,15 @@ Builds from the CLI show up in **Versi** as **Upload dari CLI** (Upload from the
 Turn on **Deploy otomatis ke Preview** (Deploy to Preview automatically) on the project page. Then every new commit on the default branch deploys to Preview: Apps AI commits, pushes to the Scalev remote, and pushes to a connected GitHub repository.
 
 - Scalev waits a few seconds, so a burst of commits deploys once, as the newest commit.
-- Commits that already have a Preview build aren't deployed again.
-- CLI uploads don't trigger it. Use `scalev deploy` for those.
-- Production never changes automatically.
+- Each commit gets a single automatic Preview build.
+- For CLI uploads, run `scalev deploy` to update Preview.
+- Production changes only when you publish.
 
 Turning it on or off requires both **Apps Update** and **Apps Deploy**. In the API, set `auto_preview` with [Update an Apps project](/reference/renamehostedapp).
 
 ## Publish to Production
 
-Publishing makes Production serve one exact Preview build. Changes made after that build aren't included.
+Publishing makes Production serve the exact Preview build you select. Deploy later changes to Preview before publishing them.
 
 - **The current Preview.** On the Production card, choose **Publish v7** (the button shows the build number).
 - **An earlier build.** In **Riwayat**, choose **Publish** next to the build.
@@ -106,7 +106,7 @@ deployment_id=$(printf '%s\n' "$preview" | jq -er .deployment_id)
 scalev publish --deployment "$deployment_id"
 ```
 
-Uploaded files live in storage, not in the build. Before you publish a change that uses a file uploaded through Apps AI or the CLI, [copy the file to Production](/docs/store-app-files#add-a-file-with-apps-ai).
+Each environment stores uploaded files separately from builds. Before you publish a change that uses a file uploaded through Apps AI or the CLI, [copy the file to Production](/docs/store-app-files#add-a-file-with-apps-ai).
 
 ## Roll back or take Production offline
 
@@ -115,9 +115,9 @@ Uploaded files live in storage, not in the build. Before you publish a change th
 
 ## Deploy from CI
 
-You can deploy from GitHub Actions or another CI service with an API key instead of a browser login.
+Use an API key to deploy from GitHub Actions or another CI service.
 
-1. As the business owner, create a restricted API key with `hosted_app:read` and `hosted_app:deploy`. Keys created by other members can't use Apps.
+1. As the business owner, create a restricted API key with `hosted_app:read` and `hosted_app:deploy`. Apps accepts only owner-issued keys.
 2. Store it in your CI secrets and expose it to the deploy step as `SCALEV_API_KEY`. While this variable is set, the CLI uses the key and refuses `scalev login`.
 3. Commit `scalev.json` and your build files.
 
@@ -129,15 +129,15 @@ npm install --global @scalev/cli@latest
 scalev deploy --publish --idempotency-key "$GITHUB_SHA" --json
 ```
 
-If a run is interrupted, run the same command again in the same working directory with the same key. The CLI resumes the operation instead of starting a new one.
+If a run is interrupted, run the same command again in the same working directory with the same key. The CLI resumes the same operation.
 
 To test Preview from CI before you publish, use the same key with `scalev preview fetch` or `scalev preview token`. See [Open Preview from the CLI](#open-preview-from-the-cli).
 
-If you connect a GitHub repository to the project, Scalev doesn't allow a workflow that deploys on every push. Use [automatic Preview](#deploy-to-preview-automatically) instead, or run the workflow manually with `workflow_dispatch`.
+Connecting a GitHub repository requires removing any deploy-on-push trigger from your workflow. Use [automatic Preview](#deploy-to-preview-automatically) for new commits or start the workflow manually with `workflow_dispatch`.
 
 ## Choose the Production addresses
 
-A published app gets a Scalev address based on the project's name when you created it, such as `print-quote.scalev.app`. Renaming the project doesn't change it.
+A published app gets a Scalev address based on the project's name when you created it, such as `print-quote.scalev.app`. The address stays the same when you rename the project.
 
 To serve the app on your own hostname, such as `catalog.example.com`, use the **Domain** section on the project page. You need the **Apps Deploy** permission to see it.
 
@@ -148,11 +148,11 @@ To serve the app on your own hostname, such as `catalog.example.com`, use the **
 Rules for custom domains:
 
 - One app can use one custom hostname, and a hostname can serve one app.
-- An app uses the whole hostname. You can't connect a path such as `example.com/catalog`.
+- Each app uses an entire hostname. To keep your store on `example.com`, give your app a dedicated subdomain such as `catalog.example.com`.
 - Apps domains count toward your plan's custom domain limit. Domains that serve your Scalev store or landing pages keep serving them.
-- You manage domains in the dashboard. The CLI and API don't connect domains.
+- Connect and manage domains exclusively in the dashboard.
 
-Two switches choose which addresses serve Production: **Domain bawaan Scalev** (Scalev domain) and **Domain sendiri** (Own domain). If you turn both off, the app stays published but has no public address. When you **Disconnect** a custom domain that was switched on, the Scalev address switches back on. None of this changes the Preview address.
+Two switches choose which addresses serve Production: **Domain bawaan Scalev** (Scalev domain) and **Domain sendiri** (Own domain). Turning both off keeps the release published and disables public access through both addresses. When you **Disconnect** a custom domain that was switched on, the Scalev address switches back on. Preview keeps its own address.
 
 To see the live Production URL from a linked directory, run `scalev health --env production --json`.
 
@@ -173,7 +173,7 @@ scalev logs --env production
 scalev logs --env production --follow
 ```
 
-In Production, the **Cache hit rate** card shows how often a lookup served a cached response. Run `scalev metrics --env production --range 24h --json` to see `summary.cache` and the breakdown in each time interval. The rate divides hits by all lookups (hits, stores and misses). Bypasses are counted separately. If every request bypassed the cache, the rate is null. When there are no measured cache decisions, the field is absent. Cache hits count toward your hosting allowance.
+In Production, the **Cache hit rate** card shows how often a lookup served a cached response. Run `scalev metrics --env production --range 24h --json` to see `summary.cache` and the breakdown in each time interval. The rate divides hits by all lookups (hits, stores and misses). Bypasses are counted separately. If every request bypassed the cache, the rate is null. Scalev includes the field only when it measures at least one cache decision. Cache hits count toward your hosting allowance.
 
 `--range` accepts `1h`, `24h`, or `7d`. Filter logs with `--status 5xx`, `--severity error`, or `--q TEXT`.
 
@@ -196,7 +196,7 @@ Grant Apps permissions in your business's role settings. For example, someone wh
 | **Apps Secrets Preview Write** | Set Preview secret values | `hosted_app:secrets:preview:write` |
 | **Apps Secrets Production Write** | Set Production secret values | `hosted_app:secrets:production:write` |
 
-Apps accepts API keys and OAuth tokens only when the business owner issued them. The default OAuth consent doesn't include the secret scopes.
+Apps accepts API keys and OAuth tokens only when the business owner issued them. Request secret scopes explicitly with `scalev login --with-secrets`.
 
 ## Limits
 
@@ -205,7 +205,7 @@ Apps accepts API keys and OAuth tokens only when the business owner issued them.
 | Active projects per business | Lite 1, Basic 3, Pro 5, Ultimate 10. The **Apps** page shows your actual limit. |
 | Included hosting requests | 100,000 per app per UTC calendar month across hosted Preview and Production. Additional requests use Volt. |
 | CPU time per request | 50 ms |
-| Subrequests per request | 50. Calls to your own Durable Objects don't count. |
+| Subrequests per request | 50. Calls to your own Durable Objects are exempt. |
 | Durable Object storage | 10 GB of SQLite per object |
 | Durable Objects in an Apps AI draft | 1,000 per branch |
 | CLI deployment | 20 MiB and 5,000 files |
@@ -219,7 +219,7 @@ The app keeps serving requests above its allowance. Open **Billing** for the pro
 
 ## If you switch to a lower paid plan
 
-Your existing projects stay available and published apps stay online. The dashboard and CLI share the same project limit. For example, if you have three projects and switch to Lite, you can keep editing all three. To create another project, you need an available slot. Archived projects don’t count toward the limit.
+Your existing projects stay available and published apps stay online. The dashboard and CLI share the same project limit. For example, if you have three projects and switch to Lite, you can keep editing all three. To create another project, you need an available slot. Only active projects count toward the limit.
 
 ## If you move to Free
 
@@ -229,7 +229,7 @@ Apps becomes read-only on Free.
 - Builds that were waiting fail, and automatic Preview stops.
 - You can still open projects and read logs, metrics, and secret names. You can also take Production offline, archive projects, delete secrets, remove domains, and disconnect GitHub.
 
-Creating, editing, deploying, publishing, and uploading return `403 apps_not_allowed` until you upgrade. Upgrading doesn't publish your apps again automatically. Publish them when you're ready.
+Creating, editing, deploying, publishing, and uploading return `403 apps_not_allowed` until you upgrade. After upgrading, publish each app when you're ready.
 
 ## Archive a project
 

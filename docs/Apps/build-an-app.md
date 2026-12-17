@@ -20,7 +20,7 @@ Working on your computer? [Start in the terminal](#build-on-your-computer) to cr
 
 Check **Apps** for your business’s active project limit. Each project gets its own [hosting allowances](/docs/apps-hosting-billing).
 
-The project's Production address comes from its name when you create it. For example, "Print Quote" becomes `print-quote.scalev.app`. Renaming the project later doesn't change the address.
+The project's Production address comes from its name when you create it. For example, "Print Quote" becomes `print-quote.scalev.app`. The address stays the same when you rename the project.
 
 ## Build with Apps AI
 
@@ -28,7 +28,7 @@ On the project page, choose **Buka Apps AI** (Open Apps AI). Describe what you w
 
 - Each request that changes files saves one Git commit to the project's default branch, so you can pull Apps AI's work onto your computer later.
 - The **Billing** tab shows editing costs under **Volt untuk AI**. Hosting above the free allowances appears separately under **Volt untuk Hosting**.
-- The draft runs apart from Preview and Production. It can't read secrets, and it can read uploaded files but not write them.
+- The draft runs apart from Preview and Production. It has read-only access to uploaded files. Only hosted Preview and Production receive your app's secrets.
 
 When you want someone else to try the draft, deploy it to Preview and share it with **Bagikan Preview** (Share Preview). See [Share a Preview](/docs/deploy-a-hosted-app#share-a-preview).
 
@@ -42,7 +42,7 @@ npm install -g @scalev/cli@latest
 
 ### Start a new app
 
-Run `scalev login` in an empty folder. You can create the project here without looking up any IDs.
+Run `scalev login` in an empty folder to choose or create a project by name.
 
 ```sh
 mkdir my-app
@@ -70,7 +70,7 @@ For a step-by-step example, [build a CRUD app](/docs/build-a-crud-app) with the 
 
 ### Use an existing codebase
 
-Run `scalev login` from the root of your codebase, or `scalev link` if you're already signed in. Choose or create a project. The CLI keeps your source files and existing build settings. If there's no `scalev.json`, confirm that it can add one. Set the build command and output paths for your app, keeping the fields the CLI added.
+Run `scalev login` from the root of your codebase, or `scalev link` if you're already signed in. Choose or create a project. The CLI keeps your source files and existing build settings. When prompted, let the CLI create `scalev.json`. Set the build command and output paths for your app, keeping the fields the CLI added.
 
 For example, a project that builds into `dist` and uses a Worker can use these settings.
 
@@ -89,7 +89,7 @@ For example, a project that builds into `dist` and uses a Worker can use these s
 | `build` | The command that builds your app. |
 | `assets` | The folder your build writes static files to. Defaults to `dist`. |
 | `worker` | Optional. The entry file for server-side code. Leave it out for a static app. See [What your server code can use](#what-your-server-code-can-use). |
-| `handler` | Optional. `"app"`, the default, sends requests that aren't files to a Durable Object class named `App`. `"worker"` sends them to the worker file's default export. |
+| `handler` | Optional. `"app"`, the default, serves build files first and sends all other requests to a Durable Object class named `App`. `"worker"` sends them to the worker file's default export. |
 | `schedules` | Optional. [Schedule background jobs](/docs/schedule-background-jobs) with named Worker functions. New schedules start on deployment, including Preview by default. |
 | `durableObjects` | Optional. Your own Durable Object classes, as binding names mapped to classes the worker file exports, such as `{ "ROOMS": "ChatRoom" }`. |
 | `compatibilityDate` | Optional. The Cloudflare Workers compatibility date. Defaults to `2026-05-23`. |
@@ -100,13 +100,13 @@ When you deploy, the CLI builds on your computer and uploads the result: at most
 
 ### Script setup
 
-Interactive prompts run in a terminal. JSON mode and non-interactive sessions skip the menus. For scripts with a known target, `scalev login --business BUSINESS_ID` signs in through the browser without project setup. Use `scalev init --template static` to create starter files separately. In a folder with `scalev.json`, use `scalev link --project PROJECT_ID` to select a known project or `scalev link --name "Editorial CMS"` to create one. For unattended deployments, use a [restricted API key](/docs/deploy-a-hosted-app).
+Interactive prompts run in a terminal. JSON mode and non-interactive sessions skip the menus. For scripts with a known target, `scalev login --business BUSINESS_ID` signs in to that business through the browser and returns control to the script. Use `scalev init --template static` to create starter files separately. In a folder with `scalev.json`, use `scalev link --project PROJECT_ID` to select a known project or `scalev link --name "Editorial CMS"` to create one. For unattended deployments, use a [restricted API key](/docs/deploy-a-hosted-app).
 
 ### Use a coding agent
 
 The project page's **Coding agent & CLI** card has a prompt to copy into Claude Code, Codex, Cursor, or another coding agent. It has this project's CLI commands and tells the agent to install the `scalev-apps` skill.
 
-The skill teaches a coding agent how to build, test, and deploy a Scalev app: choosing a stack, the rules in [How Scalev serves requests](#how-scalev-serves-requests), the CLI, Preview, and GitHub Actions. The CLI installs the bundled Apps skill during guided setup or when you run `scalev init`, `scalev link`, or `scalev git clone`. It goes in `.claude/skills/scalev-apps` for Claude Code and `.agents/skills/scalev-apps` for Codex, Cursor, and other agents, with a `.gitignore` that keeps it out of your repository. Use `scalev skill update` to refresh installed skills without updating the CLI. Add `--global` to install or update skills in your home directory.
+The skill teaches a coding agent how to build, test, and deploy a Scalev app: choosing a stack, the rules in [How Scalev serves requests](#how-scalev-serves-requests), the CLI, Preview, and GitHub Actions. The CLI installs the bundled Apps skill during guided setup or when you run `scalev init`, `scalev link`, or `scalev git clone`. It goes in `.claude/skills/scalev-apps` for Claude Code and `.agents/skills/scalev-apps` for Codex, Cursor, and other agents, with a `.gitignore` that keeps it out of your repository. Run `scalev skill update` to refresh installed skills and keep your current CLI version. Add `--global` to install or update skills in your home directory.
 
 | Task | Command |
 | --- | --- |
@@ -141,14 +141,14 @@ Pushing a commit changes the draft only. Preview changes when you deploy, or on 
 If your team works in GitHub, you can make a GitHub repository the project's source instead.
 
 1. On the project page, in the **Source code** card, find **Connect GitHub (opsional)** (optional) and choose **Connect GitHub**.
-2. Sign in to GitHub. If the **Scalev Apps Source** GitHub App isn't installed on the account or organization that owns the repository yet, choose **Install di GitHub** (Install on GitHub) and give it access to the repository.
+2. Sign in to GitHub. To install the **Scalev Apps Source** GitHub App for the first time on the account or organization that owns the repository, choose **Install di GitHub** (Install on GitHub) and give it access to the repository.
 3. In **Pilih repository GitHub** (Choose a GitHub repository), choose **Connect** next to the repository. The list shows only private repositories you administer.
 
 Before you connect:
 
 - `scalev.json` must be at the root of the repository.
-- An empty repository is filled with the project's current source. A repository with existing history is imported, but its history must not have diverged from the project's.
-- If a GitHub Actions workflow runs `scalev deploy` or `scalev publish` on every push, change its trigger to `workflow_dispatch`, or remove it. Scalev doesn't connect a repository that deploys on push. To keep Preview current on every push, use [automatic Preview](/docs/deploy-a-hosted-app#deploy-to-preview-automatically) instead.
+- An empty repository is filled with the project's current source. Scalev imports an existing repository into an empty project. If both already have commits, one history must be a direct continuation of the other.
+- If a GitHub Actions workflow runs `scalev deploy` or `scalev publish` on every push, change its trigger to `workflow_dispatch`, or remove it. Complete this step before connecting the repository. To keep Preview current on every push, use [automatic Preview](/docs/deploy-a-hosted-app#deploy-to-preview-automatically) instead.
 
 While GitHub is connected, push to GitHub. The Scalev remote stops accepting pushes. Apps AI reads the GitHub branch before each request. If the branch moves during a request, or branch protection blocks the commit, Apps AI commits to a `scalev/ai-...` branch and opens a pull request for you to review.
 
@@ -164,7 +164,7 @@ Apps hosts static websites, browser apps, and web apps with a server-side API. Y
 | React, Vue, Svelte, Angular | Yes, as client-side builds | Build the frontend into static files, and set `assets` in `scalev.json` to the output folder. Vite works well. |
 | Next.js, Nuxt, Astro | Yes, as static exports | Export or prerender the site at build time. Features that need a server on every request, such as SSR or server actions, need a Worker implementation or a separate backend. |
 | JavaScript or TypeScript backend | Yes, on Cloudflare Workers | Set `worker` in `scalev.json` to an entry file. It exports a Durable Object class named `App` whose `fetch(request)` method handles API requests, or, with `"handler": "worker"`, a default export that sends each request to your own Durable Objects. Dependencies must run in the Workers runtime. |
-| Node.js servers such as Express, and Python/Django, PHP/Laravel, or Ruby on Rails | No | Host the backend elsewhere and call it from your frontend, or port its request handlers to a Worker. |
+| Node.js servers such as Express, and Python/Django, PHP/Laravel, or Ruby on Rails | External hosting required | Host the backend elsewhere and call it from your frontend, or port its request handlers to a Worker. |
 
 For example, a calculator can run entirely in the browser. A booking tool or editorial CMS can keep shared records in SQLite through `this.ctx.storage.sql` inside `App`, and call an external API with a [secret](/docs/hosted-app-secrets) such as `this.env.OPENAI_API_KEY`.
 
@@ -172,7 +172,7 @@ For example, a calculator can run entirely in the browser. A booking tool or edi
 
 Server code runs on Cloudflare Workers and keeps its data in Durable Objects. It comes in two shapes:
 
-- **One `App` object**, the default. Export a Durable Object class named `App`. Every request that isn't a file from your build goes to that one object, so every visitor shares its database. Start here for most apps.
+- **One `App` object**, the default. Export a Durable Object class named `App`. Scalev serves build files first and sends all other requests to that object. Every visitor shares its database. Start here for most apps.
 - **Your own Durable Objects**. Set `"handler": "worker"` and declare your classes under `durableObjects`. Requests go to the worker file's default export, which sends each one to the object it belongs to, such as one object per chat room, document, or customer. See [Scale with your own Durable Objects](#scale-with-your-own-durable-objects).
 
 Your server code has:
@@ -182,9 +182,9 @@ Your server code has:
 - **Secrets** through `env.SECRET_NAME`. See [Use server-side secrets in an app](/docs/hosted-app-secrets).
 - **Your Durable Objects** through the bindings you declare in `durableObjects`, and `App`, if you export it, through `env.APP`.
 
-Other Cloudflare bindings such as D1, KV, Queues, and Workers AI aren't available. Scalev ignores bindings declared in `wrangler.toml` or `wrangler.jsonc`, so names like `this.env.DB` are undefined. Declare Durable Objects in `scalev.json`, keep data in SQLite, and keep files in `FILES`.
+Scalev provides only the listed bindings. Additional bindings such as D1, KV, Queues, and Workers AI stay undefined even when declared in `wrangler.toml` or `wrangler.jsonc`. Declare Durable Objects in `scalev.json`, keep data in SQLite, and keep files in `FILES`.
 
-Each request can use up to 50 ms of CPU time and make up to 50 subrequests, such as `fetch` calls. Calls to your own Durable Objects don't count as subrequests, and time spent waiting on the network doesn't count as CPU time. See [Limits](/docs/deploy-a-hosted-app#limits) for the other limits.
+Each request can use up to 50 ms of CPU time and make up to 50 subrequests, such as `fetch` calls. Calls to your own Durable Objects are exempt from the subrequest limit. CPU time measures active processing and excludes network waits. See [Limits](/docs/deploy-a-hosted-app#limits) for the other limits.
 
 ### Scale with your own Durable Objects
 
@@ -234,14 +234,14 @@ export default {
 };
 ```
 
-- **Bindings.** Each name in `durableObjects` becomes a binding, such as `env.ROOMS`. Binding names use capital letters, digits, and underscores. `APP`, `VIBE_APP`, `ASSETS`, `AI`, `FILES`, and names that start with `SCALEV_` are reserved. A binding can't share its name with a secret.
+- **Bindings.** Each name in `durableObjects` becomes a binding, such as `env.ROOMS`. Binding names use capital letters, digits, and underscores. `APP`, `VIBE_APP`, `ASSETS`, `AI`, `FILES`, and names that start with `SCALEV_` are reserved. Give each binding and secret a distinct name.
 - **Objects.** `env.ROOMS.getByName(name)` returns the object for that name, and creates it the first time. `idFromName`, `newUniqueId`, `idFromString`, and `get` work too. Inside an object, `this.ctx.id.name` is its name.
 - **Data.** Every object has its own SQLite database, holding up to 10 GB. Deploying, publishing, and rolling back keep it.
 - **Calls.** Call an object's methods directly, like `post` above, or forward the request with `fetch`. Objects can call each other the same way.
 - **Recurring tasks.** Use [managed schedules](/docs/schedule-background-jobs) for periodic work across the app. Each object keeps its own alarm for object-specific events.
 - **Alarms.** `this.ctx.storage.setAlarm(time)` runs the object's `alarm()` method later, for reminders, cleanup, and retries. Each object has one alarm, so keep the next time you need and set the alarm to the earliest one.
-- **WebSockets.** Answer the upgrade inside an object with `this.ctx.acceptWebSocket(socket)`, and handle `webSocketMessage(socket, message)` and `webSocketClose`. The object can sleep between messages without dropping its connections.
-- **Removing a class.** If you remove a class from `durableObjects`, its objects answer HTTP 410 and keep their data. Add the class back, or roll back to a build that has it, and the data returns. You can't rename or delete a class and its data yet.
+- **WebSockets.** Answer the upgrade inside an object with `this.ctx.acceptWebSocket(socket)`, and handle `webSocketMessage(socket, message)` and `webSocketClose`. Connections stay open while the object sleeps between messages.
+- **Removing a class.** If you remove a class from `durableObjects`, its objects answer HTTP 410 and keep their data. Add the class back, or roll back to a build that has it, and the data returns. Scalev retains each class and its data under the original class name.
 - **Taking Production offline** stops your objects too: their alarms stop running your code, and their WebSockets close. Publishing again brings them back with their data.
 - **In the Apps AI draft**, a branch can have up to 1,000 objects across all classes.
 
@@ -256,10 +256,10 @@ Scalev serves each app on its own hostname. Before a request reaches your code, 
 | What you need | Where to read it |
 | --- | --- |
 | The visitor's IP address | The `cf-connecting-ip` request header. Cloudflare sets it and replaces any value the visitor sends. |
-| The visitor's location | [`request.cf`](https://developers.cloudflare.com/workers/runtime-apis/request/#incomingrequestcfproperties), for example `country`, `city`, `region`, `postalCode`, `timezone`, `latitude`, and `longitude`. A field Cloudflare can't determine is missing. |
+| The visitor's location | [`request.cf`](https://developers.cloudflare.com/workers/runtime-apis/request/#incomingrequestcfproperties), for example `country`, `city`, `region`, `postalCode`, `timezone`, `latitude`, and `longitude`. Cloudflare includes only the fields it can determine. |
 | The hostname and path | The request URL: `new URL(request.url)`. |
 
-Scalev removes `x-forwarded-*`, `forwarded`, `true-client-ip`, and the other `cf-*` request headers, so don't rely on them.
+Scalev removes `x-forwarded-*`, `forwarded`, `true-client-ip`, and the other `cf-*` request headers before your code runs.
 
 ```js
 import { DurableObject } from "cloudflare:workers";
@@ -280,7 +280,7 @@ Each app's cookies stay on its own hostname, apart from other apps and sites:
 
 - Scalev drops any `Domain` attribute from cookies your app sets.
 - In the browser, Scalev adds a prefix to the name of each cookie your app sets. Your server code still uses the original name: a cookie set as `cart=abc` comes back to your code as `cart=abc`.
-- Your server code receives only the cookies it set. Cookies set by browser JavaScript, such as Meta's `_fbp` and `_fbc`, don't reach it. If your server needs one of those values, send it in the request body.
+- Your server code receives only the cookies it set. For cookies set by browser JavaScript, such as Meta's `_fbp` and `_fbc`, send any values your server needs in the request body.
 - Browser JavaScript sees your server's cookies only under their prefixed names. Set and read cookies in server code, and mark session cookies `HttpOnly`.
 
 To delete a cookie, for example on sign-out, set it again with `Max-Age=0`. Scalev removes `Clear-Site-Data` headers.
@@ -291,16 +291,16 @@ Scalev sets `Cache-Control` on every response and replaces your app's own value.
 
 | Response | `Cache-Control` |
 | --- | --- |
-| A static file from your build, such as a script, stylesheet, font, image, audio, video, or PDF file outside `/api/` and `/cms/`, requested without your app's cookies or an `Authorization` header | `public, max-age=0, must-revalidate`. Browsers keep a copy and check that it's current on each visit. |
-| An image, audio, video, font, stylesheet, script, or PDF file that your server code returns with `Cache-Control: public, max-age=N` or `private, max-age=N`, such as an upload from `FILES`. The request must have no app cookies or `Authorization` header, and the response must set no cookie and vary only by `Accept-Encoding`. | `private, max-age=N`, at most one day (86,400 seconds). Send an `ETag` too, so the browser can check the file once the copy expires. With `public` or `s-maxage=N`, Scalev may also keep the file in a shared cache for up to an hour, so later visitors get it without running your code. Files over 10 MB aren't kept there. |
+| A static file from your build, such as a script, stylesheet, font, image, audio, video, or PDF file outside `/api/` and `/cms/`, requested anonymously (app cookies and the `Authorization` header both absent) | `public, max-age=0, must-revalidate`. Browsers keep a copy and check that it's current on each visit. |
+| An image, audio, video, font, stylesheet, script, or PDF file that your server code returns with `Cache-Control: public, max-age=N` or `private, max-age=N`, such as an upload from `FILES`. Use an anonymous request (app cookies and the `Authorization` header both absent). Omit `Set-Cookie` from the response and limit `Vary` to `Accept-Encoding`. | `private, max-age=N`, at most one day (86,400 seconds). Send an `ETag` too, so the browser can check the file once the copy expires. With `public` or `s-maxage=N`, Scalev can serve files up to 10 MB directly from a shared cache for up to an hour. |
 | Everything else, including HTML pages, JSON and other API responses, and any response that sets a cookie | `private, no-store` |
 
-Publishing, rolling back, or unpublishing starts a fresh shared cache. A file you delete or replace can still load from the shared cache for up to an hour, and from a browser that already has it until its `max-age` runs out. To change a file, serve the new version under a new key or URL instead of overwriting it. Send `private, max-age=N` for a file that only the visitor's browser may keep.
+Publishing, rolling back, or unpublishing starts a fresh shared cache. A file you delete or replace can still load from the shared cache for up to an hour, and from a browser that already has it until its `max-age` runs out. To change a file, give each version its own key or URL. Send `private, max-age=N` for a file that only the visitor's browser may keep.
 
 Two things often stop a file from being cached:
 
-- **The wrong content type.** Return the file's real `Content-Type`, such as `image/webp` or `font/woff2`. A file sent as `application/octet-stream`, or with no type, gets `private, no-store`. For a file from `FILES`, use the type stored with it: `object.httpMetadata.contentType`.
-- **Your app's cookies on file requests.** A request that carries any cookie your app set is never cached, in the browser or in the shared cache. Give sign-in and session cookies a `Path` that leaves out your file URLs, such as `Path=/admin`.
+- **The wrong content type.** Return the file's real `Content-Type`, such as `image/webp` or `font/woff2`. A file sent as `application/octet-stream`, or with the `Content-Type` header omitted, gets `private, no-store`. For a file from `FILES`, use the type stored with it: `object.httpMetadata.contentType`.
+- **Your app's cookies on file requests.** An app cookie makes the request bypass both browser and shared caching. Give sign-in and session cookies a `Path` that leaves out your file URLs, such as `Path=/admin`.
 
 #### Check that a file is cached
 
@@ -309,13 +309,13 @@ On Production, request the file twice with GET and read the `Server-Timing` resp
 | `Server-Timing` entry | Meaning |
 | --- | --- |
 | `scalev-cache;desc=store` | Your code ran and Scalev started a background cache write. A later hit confirms storage. |
-| `scalev-cache;desc=hit` | Scalev served the file from the shared cache without running your code. |
-| `scalev-cache;desc=miss` | Your code ran, and the response didn't qualify. Check the rules above. |
-| `scalev-cache;desc=bypass` | The request can't use the shared cache: it carried your app's cookies or an `Authorization` or `Range` header, or it wasn't a GET or HEAD request. |
+| `scalev-cache;desc=hit` | Scalev served the file directly from the shared cache. |
+| `scalev-cache;desc=miss` | Your code ran. Scalev skipped storage for this response. Check the rules above. |
+| `scalev-cache;desc=bypass` | Scalev bypassed the shared cache because the request included app cookies, `Authorization` or `Range`, or used a method other than GET or HEAD. |
 
-Each Cloudflare location keeps its own copy, so the first request through a location shows `store`. `curl -I` sends HEAD, which can be answered from the cache but never stores a file.
+Each Cloudflare location keeps its own copy, so the first request through a location shows `store`. `curl -I` sends HEAD, which can read a cached file. Use GET to populate the cache.
 
-For a miss or bypass, look for an additional `scalev-cache-reason` entry in `Server-Timing`. For example, `private` means the app requested browser-only caching, `missing-ttl` means it supplied no valid lifetime, and `cookie` means the request included an app cookie. `unsupported-type` and `oversized` describe the file response. A streamed response with no declared size can exceed the 10 MiB limit after a write starts.
+For a miss or bypass, look for an additional `scalev-cache-reason` entry in `Server-Timing`. For example, `private` means the app requested browser-only caching, `missing-ttl` means the cache needs a valid lifetime, and `cookie` means the request included an app cookie. `unsupported-type` and `oversized` describe the file response. A streamed response of unknown size can exceed the 10 MiB limit after a write starts.
 
 For a public blog image, use the same anonymous GET twice on each Production domain. Each hostname has its own cache. A browser-facing `private, max-age=60` can accompany a shared hit. Use `scalev-cache` to check the shared cache.
 
@@ -333,12 +333,12 @@ Scalev removes these headers from your app's responses: `Clear-Site-Data`, `Stri
 
 Preview is private. Scalev checks access before a request reaches your code. This covers every request, including files and API calls.
 
-- **Requests without access never reach your code.** They get HTTP 401 with an `X-Scalev-Preview: locked` header and Scalev's access page, so that 401 doesn't mean your app is broken. Webhooks and other requests from outside servers can't reach Preview, so point them at Production.
+- **Preview checks access before running your code.** HTTP 401 with the `X-Scalev-Preview: locked` header and Scalev's access page means the caller needs Preview access. Point webhooks and external server integrations at Production.
 - **Coding agents and scripts use the CLI.** `scalev preview open` opens Preview in a browser, and `scalev preview fetch PATH` calls it. Both use your Scalev login, so nobody types an access code. See [Open Preview from the CLI](/docs/deploy-a-hosted-app#open-preview-from-the-cli).
-- **Browser access lasts one hour.** After that, `fetch` calls from a page that's already open get HTTP 401 and the access page instead of your response. Reloading the page asks for access again.
-- **Scalev's access cookie and header stay out of your code.** Your code receives only the cookies it set, and never the `X-Scalev-Preview-Access` header.
-- **`preview_code` is reserved.** Scalev removes this query parameter before your code runs, so don't use a parameter with that name.
-- **No caching.** Every Preview response gets `Cache-Control: private, no-store`.
+- **Browser access lasts one hour.** After that, `fetch` calls from a page that's already open get HTTP 401 and the access page. Reloading the page asks for access again.
+- **Scalev handles Preview credentials.** Scalev removes its access cookie and the `X-Scalev-Preview-Access` header before forwarding the request. Your app receives only the cookies it set.
+- **`preview_code` is reserved.** Scalev removes this query parameter before your code runs. Choose a different name for your app's parameters.
+- **Preview responses are private.** Every Preview response gets `Cache-Control: private, no-store`.
 
 ### WebSockets
 
@@ -346,5 +346,5 @@ Your app can accept WebSocket connections on Preview and Production. Answer the 
 
 ### Other rules
 
-- **Service workers** are blocked. Registering one fails, so offline-capable PWAs don't work.
-- **Reserved paths.** Scalev uses `/.scalev/ready` to check that a deployment is ready, and `/.scalev/preview-unlock` for Preview access. Don't use these paths in your app.
+- **Apps run online.** Scalev blocks service worker registration, including offline PWA support.
+- **Reserved paths.** Scalev uses `/.scalev/ready` to check that a deployment is ready, and `/.scalev/preview-unlock` for Preview access. Choose distinct paths for your app.

@@ -25,7 +25,7 @@ scalev init --template sqlite
 npm install
 ```
 
-Keep the generated `scalev.json`. It points `worker` at `src/worker.js` and `assets` at `dist`, where Vite puts the built page. The default handler already routes requests that don't match a file to `App.fetch`. You don't need to provision a database or configure a binding.
+Keep the generated `scalev.json`. It points `worker` at `src/worker.js` and `assets` at `dist`, where Vite puts the built page. Scalev provisions the SQLite database and its binding. The default handler serves build files first and routes all other requests to `App.fetch`.
 
 ## Create the task API
 
@@ -174,7 +174,7 @@ Replace `index.html` at the root of the project. The page uses the ID from the A
     async function load() {
       const list = await api("GET", "api/tasks");
       tasks.replaceChildren();
-      message.textContent = list.length ? "" : "No tasks yet.";
+      message.textContent = list.length ? "" : "Add your first task.";
       for (const task of list) {
         const form = row.content.querySelector("form").cloneNode(true);
         form.querySelector("input").value = task.title;
@@ -217,7 +217,7 @@ From the project folder, start the local server.
 scalev dev
 ```
 
-Open [http://localhost:8792](http://localhost:8792). A new database shows **No tasks yet.**
+Open [http://localhost:8792](http://localhost:8792). A new database shows **Add your first task.**
 
 1. **Create** — Enter `Print 100 invitations` and choose **Add task**.
 2. **Read** — Open the same URL in a second tab. You should see the same task. To see what the browser received, run this command in another terminal.
