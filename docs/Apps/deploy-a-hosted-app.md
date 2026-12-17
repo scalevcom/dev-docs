@@ -202,7 +202,7 @@ Apps accepts API keys and OAuth tokens only when the business owner issued them.
 
 | Limit | Value |
 | --- | --- |
-| Active projects per business | Check the limit on the **Apps** page. |
+| Active projects per business | Lite 1, Basic 3, Pro 5, Ultimate 10. The **Apps** page shows your actual limit. |
 | Included hosting requests | 100,000 per app per UTC calendar month across hosted Preview and Production. Additional requests use Volt. |
 | CPU time per request | 50 ms |
 | Subrequests per request | 50. Calls to your own Durable Objects don't count. |
@@ -217,9 +217,13 @@ Apps accepts API keys and OAuth tokens only when the business owner issued them.
 
 The app keeps serving requests above its allowance. Open **Billing** for the project's usage and daily Volt charges, including database and file usage. See [Apps hosting and Volt](/docs/apps-hosting-billing) for all five allowances and how to restore access if a negative balance leads to suspension.
 
-## If your plan drops below Basic
+## If you switch to a lower paid plan
 
-Apps needs a Basic, Pro, or Ultimate plan. If your business moves to Free or Lite, Apps becomes read-only:
+Your existing projects stay available and published apps stay online. The dashboard and CLI share the same project limit. For example, if you have three projects and switch to Lite, you can keep editing all three. To create another project, you need an available slot. Archived projects don’t count toward the limit.
+
+## If you move to Free
+
+Apps becomes read-only on Free.
 
 - Every published app is taken out of Production. Preview keeps serving its last build, and members with **Apps Deploy** can still open it and view or reset its access code.
 - Builds that were waiting fail, and automatic Preview stops.
