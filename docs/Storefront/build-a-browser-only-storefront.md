@@ -8,7 +8,7 @@ metadata:
 ---
 Storefront API v3 lets you build your own storefront UI while Scalev handles catalog, carts, checkout, customer accounts, delivery locations, orders, and payment instructions. Use this as the complete A-Z implementation guide after you understand the [Storefront API overview](/docs/storefront-api-overview), [auth model](/docs/storefront-api-auth), [checkout flow](/docs/storefront-api-checkout-payments), and optional [advertising conversion events](/docs/storefront-api-advertising-conversion-events).
 
-A Storefront API storefront can be hosted as a static frontend, for example on Cloudflare Pages, Vercel, Netlify, or any CDN, without building a custom backend or same-origin proxy. The frontend calls `https://api.scalev.com` directly.
+Host your storefront as a static frontend on Cloudflare Pages, Vercel, Netlify, or another CDN. The browser calls the Storefront API directly at `https://api.scalev.com`.
 
 > **Call Storefront API v3 directly from the browser**
 >
@@ -440,4 +440,4 @@ An implementation is complete when it can:
 - list and view authenticated orders
 - send Meta, TikTok, and SnackVideo conversion events through Scalev
 - list subscriptions and render entitlement-gated courses when present
-- do all of the above from the frontend without a custom backend
+- run the entire flow directly from the browser

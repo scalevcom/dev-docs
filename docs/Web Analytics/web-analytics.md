@@ -18,7 +18,7 @@ Call the API from your backend with a [business API key](/docs/authentication-wi
 Authorization: Bearer <token>
 ```
 
-All reporting and filter-selection endpoints require `web_analytics:read`. You do not need operational product, page, or store list permissions to populate the analytics filters. Keep business credentials out of browser code; publishable storefront keys and customer access tokens cannot read these business reports.
+Grant `web_analytics:read` for reports and filter choices. This scope alone covers the product, page, and store options in analytics filters. Keep business credentials out of browser code; publishable storefront keys and customer access tokens cannot read these business reports.
 
 An API key selects its own business. With OAuth, use `b_uid` when your connection covers multiple businesses, following the normal business-selection rules. Do not send a numeric `business_id` to select another business.
 

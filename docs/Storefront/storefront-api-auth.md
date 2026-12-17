@@ -128,7 +128,7 @@ Example body:
 }
 ```
 
-If the store does not require OTP, the response is `200` with customer tokens:
+With OTP turned off, the store responds with `200` and customer tokens.
 
 ```json
 {

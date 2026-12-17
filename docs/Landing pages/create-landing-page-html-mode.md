@@ -40,7 +40,7 @@ Authored SEO and head entries override managed defaults. Editing SEO or language
 
 Opening an older page assembles its legacy code in memory. Inspection, preview, and export do not save a migration. The next content save writes the unified document. Existing published content stays unchanged until you publish the saved version.
 
-In **Product Page Studio**, an active original custom HTML template opens automatically in the same unified editor. You do not need a separate legacy import or test panel. Opening, previewing, and exporting leave the live page unchanged; **Save & Publish** saves the unified template and makes it live. An explicitly saved Builder or HTML Mode template takes precedence over the original fallback. The original source remains stored for compatibility, and existing product and bundle scripts retain their `#scalev[data-scalev]` data access after migration. New code should use the documented `Scalev.data.get()` accessor.
+In **Product Page Studio**, an active original custom HTML template opens automatically in the same unified editor. Preview and export the template in this editor. Your current page stays live until you publish. **Save & Publish** saves the unified template and makes it live. An explicitly saved Builder or HTML Mode template takes precedence over the original fallback. The original source remains stored for compatibility, and existing product and bundle scripts retain their `#scalev[data-scalev]` data access after migration. New code should use the documented `Scalev.data.get()` accessor.
 
 ### Preview behavior
 
@@ -71,7 +71,7 @@ curl -X POST https://api.scalev.com/v3/pages \
 
 `html_document` is the complete authored document. Add `page_display.form_display` with `store_id` and the selected items when the page must create orders. This example leaves out the analytics fields; send them as shown in [Landing Pages API](/docs/landing-pages-api), including when they are empty. That guide also covers the full payload and how to publish a new display.
 
-Existing integrations can continue sending complete `html_code`, `css_code`, and `js_code` payloads, with optional `additional_head_code`. You do not need to change an existing writer immediately. These fields remain accepted after a page has a unified version; the API assembles the legacy snapshot when saving. See [legacy request compatibility](/docs/landing-pages-api) before sending only some code sections.
+Existing integrations can continue sending complete `html_code`, `css_code`, and `js_code` payloads, with optional `additional_head_code`. The API continues to accept these fields after a page has a unified version and assembles the legacy snapshot when saving. See [legacy request compatibility](/docs/landing-pages-api) before sending only some code sections.
 
 ## Write the page code
 
