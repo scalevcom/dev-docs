@@ -33,7 +33,7 @@ The Git helper requests short-lived credentials automatically for Scalev Git whe
 | CLI command | HTTP request | API summary |
 | --- | --- | --- |
 | `scalev apps list` | [`GET /v3/hosted-apps`](/reference/listhostedapps) | List apps |
-| `scalev apps usage` | [`GET /v3/hosted-apps/usage`](/reference/gethostedappsusage) | Read monthly Apps hosting usage and Volt charges |
+| `scalev apps usage` | [`GET /v3/hosted-apps/usage`](/reference/gethostedappsusage) | Read Apps hosting rates, monthly usage and Volt charges |
 | `scalev apps get` | [`GET /v3/hosted-apps/{id}`](/reference/gethostedapp) | Read an app |
 | `scalev apps create` | [`POST /v3/hosted-apps`](/reference/createhostedapp) | Create an app |
 | `scalev apps update` | [`PATCH /v3/hosted-apps/{id}`](/reference/renamehostedapp) | Rename an app or change auto-deploy Preview |

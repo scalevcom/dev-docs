@@ -41,7 +41,7 @@ Jump to [Apps](#app-management-and-usage), [Pages](#pages-and-saved-displays), [
 | --- | --- |
 | `scalev apps setup` | Sign in, select or create an app and install the Apps skill. |
 | `scalev apps list` | List apps |
-| `scalev apps usage [--month YYYY-MM]` | Read monthly Apps hosting usage and Volt charges |
+| `scalev apps usage [--month YYYY-MM]` | Read Apps hosting rates, monthly usage and Volt charges |
 | `scalev apps get [APP_ID]` | Read an app |
 | `scalev apps create [--name NAME]` | Create an app |
 | `scalev apps link [--app ID]` | Link this folder to an existing app and install the Apps skill. |
