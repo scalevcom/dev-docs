@@ -60,7 +60,6 @@ Important app fields include:
 - optional `manage_url`
 - requested scopes
 - optional webhook settings
-- optional billing tags
 - optional IP allowlist
 
 Important rules:
@@ -168,9 +167,8 @@ On the Scalev authorize page, the merchant can review and approve:
 - the businesses they want to connect
 - the requested scopes
 - webhook permissions, if applicable
-- billing-tag approvals, if applicable
 
-The merchant can select multiple businesses in one OAuth approval when their membership in each business allows app authorization. Scalev records access separately for each selected business. The same approved scopes, webhook settings, and billing-tag approvals apply to every selected business in the current flow.
+The merchant can select multiple businesses in one OAuth approval when their membership in each business allows app authorization. Scalev records access separately for each selected business. The same approved scopes and webhook settings apply to every selected business in the current flow.
 
 After the merchant approves or denies access, Scalev redirects them to your registered `redirect_uri`.
 
@@ -338,7 +336,6 @@ This returns the merchant installation snapshot, including:
 - `granted_scopes`
 - `webhook_status`
 - `granted_webhook_events`
-- `approved_billing_tags`
 - `manage_launch_available`
 - `updated_at`
 
@@ -353,7 +350,6 @@ Example:
   "granted_scopes": ["order:list", "order:read"],
   "webhook_status": "active",
   "granted_webhook_events": ["payment.received", "shipment.status.updated"],
-  "approved_billing_tags": [],
   "manage_launch_available": true,
   "updated_at": "2026-04-01T06:10:12.345678Z"
 }
@@ -460,7 +456,7 @@ Important notes:
 2. Generate a new PKCE verifier and challenge for every install attempt.
 3. Validate `state` on every callback.
 4. Keep `client_secret`, access tokens, and refresh tokens on the server only.
-5. Use only the scopes, webhook events, and billing tags your app actually needs.
+5. Use only the scopes and webhook events your app actually needs.
 6. Treat `redirect_uri` as an exact-match value.
 7. Use `/v3/oauth/installation/status` when you need the authoritative merchant connection snapshot.
 8. Use `/v3/oauth/introspect` for runtime token diagnostics.
