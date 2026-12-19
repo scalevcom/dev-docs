@@ -1715,7 +1715,7 @@
             "description": "Change confirmed."
           },
           "400": {
-            "description": "Invalid name or values."
+            "description": "For `invalid_secret_name`, use 1 to 64 uppercase letters, digits, or underscores, starting with a letter. For `secret_name_reserved`, choose a name such as `ORDER_KEY`. Scalev reserves the `SCALEV_` prefix and the names `AI`, `APP`, `ASSETS`, `EMAIL`, `FILES`, and `VIBE_APP`. For `secret_name_unavailable`, choose a name distinct from the app’s bindings. Invalid values also return 400."
           },
           "403": {
             "description": "Member permission or explicit scope missing, or `apps_not_allowed` when the business is below the Basic plan."
@@ -1757,7 +1757,7 @@
             "description": "Change confirmed."
           },
           "400": {
-            "description": "Invalid name or values."
+            "description": "For `invalid_secret_name`, use 1 to 64 uppercase letters, digits, or underscores, starting with a letter. For `secret_name_reserved`, select an existing secret from the app’s list. Scalev reserves the `SCALEV_` prefix."
           },
           "403": {
             "description": "Member permission or explicit scope missing."
@@ -1872,7 +1872,7 @@
             "description": "Change confirmed."
           },
           "400": {
-            "description": "Invalid name or values."
+            "description": "For `invalid_secret_name`, use 1 to 64 uppercase letters, digits, or underscores, starting with a letter. For `secret_name_reserved`, choose a name such as `ORDER_KEY`. Scalev reserves the `SCALEV_` prefix and the names `AI`, `APP`, `ASSETS`, `EMAIL`, `FILES`, and `VIBE_APP`. For `secret_name_unavailable`, choose a name distinct from the app’s bindings. Invalid values also return 400."
           },
           "403": {
             "description": "Member permission or explicit scope missing, or `apps_not_allowed` when the business is below the Basic plan."
@@ -1958,7 +1958,7 @@
             "description": "Change confirmed."
           },
           "400": {
-            "description": "Invalid name or values."
+            "description": "For `invalid_secret_name`, use 1 to 64 uppercase letters, digits, or underscores, starting with a letter. For `secret_name_reserved`, choose a name such as `ORDER_KEY`. Scalev reserves the `SCALEV_` prefix and the names `AI`, `APP`, `ASSETS`, `EMAIL`, `FILES`, and `VIBE_APP`. For `secret_name_unavailable`, choose a name distinct from the app’s bindings. Invalid values also return 400."
           },
           "403": {
             "description": "Member permission or explicit scope missing, or `apps_not_allowed` when the business is below the Basic plan."
@@ -2044,7 +2044,7 @@
             "description": "Change confirmed."
           },
           "400": {
-            "description": "Invalid name or values."
+            "description": "For `invalid_secret_name`, use 1 to 64 uppercase letters, digits, or underscores, starting with a letter. For `secret_name_reserved`, choose a name such as `ORDER_KEY`. Scalev reserves the `SCALEV_` prefix and the names `AI`, `APP`, `ASSETS`, `EMAIL`, `FILES`, and `VIBE_APP`. For `secret_name_unavailable`, choose a name distinct from the app’s bindings. Invalid values also return 400."
           },
           "403": {
             "description": "Member permission or explicit scope missing, or `apps_not_allowed` when the business is below the Basic plan."
