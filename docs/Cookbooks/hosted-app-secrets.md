@@ -14,7 +14,7 @@ Use a secret for any credential your app's server code needs, such as an OpenAI 
 The Apps dashboard is in Indonesian. This page shows each label as it appears, with its meaning in parentheses.
 
 1. Open **Apps** and choose your app. On the **App** tab, find the **Secrets** section and choose **Tambah secret** (Add secret).
-2. Enter a name, such as `OPENAI_API_KEY`. A name starts with a capital letter and uses only capital letters, digits, and underscores, up to 64 characters. `AI`, `APP`, `ASSETS`, `FILES`, `VIBE_APP`, and names that start with `SCALEV_` are reserved. Give each secret a name distinct from [Durable Object bindings](/docs/build-an-app#scale-with-your-own-durable-objects) like `ROOMS`. A name conflict blocks deployments until you remove the conflicting secret.
+2. Enter a name, such as `OPENAI_API_KEY`. A name starts with a capital letter and uses only capital letters, digits, and underscores, up to 64 characters. Scalev reserves the `SCALEV_` prefix and the names `AI`, `APP`, `ASSETS`, `EMAIL`, `FILES`, and `VIBE_APP`. For an order key, use a name like `ORDER_KEY` and read it as `env.ORDER_KEY` or `this.env.ORDER_KEY` in your server code. Give each secret a name distinct from [Durable Object bindings](/docs/build-an-app#scale-with-your-own-durable-objects) like `ROOMS`. A name conflict blocks deployments until you remove the conflicting secret.
 3. Choose **Gunakan nilai yang sama** (Use the same value) for one value in both environments, or **Gunakan nilai berbeda** (Use different values) to enter a Preview value and a Production value.
 4. Save.
 
@@ -95,6 +95,8 @@ node -e 'process.stdout.write(process.env.NEW_PREVIEW_KEY)' | scalev apps secret
 | Delete a secret | `DELETE /v3/hosted-apps/{id}/secrets/{name}` | Both write scopes |
 
 Send the value as JSON: `shared` for one value applied to both environments, or `preview` and `production` fields. Creating a name that already exists returns `409 secret_exists`. If a response returns `503` with `secret_retry_preview`, `secret_retry_production`, or `secret_retry_both`, send the value again for the environments it names.
+
+For a `400` response, check `error_code`. For `secret_name_reserved`, choose a different name. For `secret_name_unavailable`, use a name distinct from the app’s bindings. For `invalid_secret_name`, follow the [name rules](#add-a-secret).
 
 Use a restricted API key or an OAuth token with the scopes listed above. Your role must also include the matching [Apps permissions](/docs/deploy-a-hosted-app#give-your-team-access).
 
