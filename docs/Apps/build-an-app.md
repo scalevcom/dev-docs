@@ -11,6 +11,8 @@ Every app keeps its source code in a Git repository that Scalev hosts for the ap
 
 The Apps dashboard is in Indonesian. This page shows each label as it appears, with its meaning in parentheses.
 
+For private business data, [use the Scalev API in Apps](/docs/use-the-scalev-api-in-apps). Choose a restricted key for your business or OAuth for other merchants.
+
 ## Create an app
 
 Working on your computer? [Start in the terminal](#build-on-your-computer) to create the app as you sign in. To start in the dashboard instead, follow these steps.
