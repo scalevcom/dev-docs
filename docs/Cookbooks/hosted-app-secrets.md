@@ -98,7 +98,9 @@ Send the value as JSON: `shared` for one value applied to both environments, or 
 
 For a `400` response, check `error_code`. For `secret_name_reserved`, choose a different name. For `secret_name_unavailable`, use a name distinct from the app’s bindings. For `invalid_secret_name`, follow the [name rules](#add-a-secret).
 
-Use a restricted API key or an OAuth token with the scopes listed above. Your role must also include the matching [Apps permissions](/docs/deploy-a-hosted-app#give-your-team-access).
+Use a restricted key with the scopes above. Full-access keys cover all API-key operations. OAuth requires the scopes and the authorizing member's current [Apps permissions](/docs/deploy-a-hosted-app#give-your-team-access).
+
+To [connect your app to Scalev](/docs/use-the-scalev-api-in-apps), open **Secrets** on the app page and choose **Hubungkan Scalev API**. Manage the shared `BUSINESS_API_KEY` through that connection. A manual secret with the same name stays under your control.
 
 The Scalev MCP server provides read-only access to secret names and status. Enter values in the dashboard, the CLI, or the API. [List secret names and status](/reference/listhostedappsecrets)
 

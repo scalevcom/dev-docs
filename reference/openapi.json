@@ -26,7 +26,7 @@
     },
     {
       "name": "Apps",
-      "description": "Apps, deployments, releases, monitoring and server-side secrets for hosted Preview and Production. Each action requires the corresponding Apps permission in the selected business. For OAuth tokens and API keys, the credential and the current role of the member who authorized the app or created the key must both allow the action.",
+      "description": "Apps, deployments, releases, monitoring and server-side secrets for hosted Preview and Production. Each action requires the corresponding Apps permission in the selected business. Restricted keys use their own scopes. Full-access keys cover all API-key operations, including logs and secret management. OAuth requires both the grant and the authorizing member's current permission.",
       "externalDocs": {
         "description": "Deploy and manage an app",
         "url": "https://dev.scalev.com/docs/deploy-a-hosted-app"
@@ -913,7 +913,7 @@
         ],
         "operationId": "listHostedApps",
         "summary": "List apps",
-        "description": "Lists apps belonging to this business. The authorizing member or\nAPI key creator must have `hosted_app:list` in this business.\n\nUsing a restricted API key supplied through the SCALEV_API_KEY environment variable, run\n\n```sh\ncurl --fail-with-body -X GET -H \"Authorization: Bearer $SCALEV_API_KEY\" \"https://api.scalev.com/v3/hosted-apps\"\n```\n",
+        "description": "Lists apps belonging to this business. Restricted keys need `hosted_app:list`.\nOAuth requires that scope and the authorizing member's matching permission.\n\nUsing a restricted API key supplied through the SCALEV_API_KEY environment variable, run\n\n```sh\ncurl --fail-with-body -X GET -H \"Authorization: Bearer $SCALEV_API_KEY\" \"https://api.scalev.com/v3/hosted-apps\"\n```\n",
         "security": [
           {
             "bearerAuth": []
@@ -997,7 +997,7 @@
             "description": "Invalid parameters"
           },
           "403": {
-            "description": "Apps access, member permission or required scope missing, or `apps_not_allowed` when the business is below the Basic plan."
+            "description": "Apps access, member permission or required scope missing, or `apps_not_allowed` when the business is below the Lite plan."
           },
           "404": {
             "description": "App or deployment unavailable"
@@ -1228,7 +1228,7 @@
             "description": "Invalid parameters"
           },
           "403": {
-            "description": "Apps access, member permission or required scope missing (`insufficient_scope` when changing `auto_preview` without `hosted_app:deploy`), or `apps_not_allowed` when the business is below the Basic plan."
+            "description": "Apps access, member permission or required scope missing (`insufficient_scope` when changing `auto_preview` without `hosted_app:deploy`), or `apps_not_allowed` when the business is below the Lite plan."
           },
           "404": {
             "description": "App or deployment unavailable"
@@ -1507,7 +1507,7 @@
             }
           },
           "403": {
-            "description": "Apps access, member permission or required scope missing, or `apps_not_allowed` when the business is below the Basic plan."
+            "description": "Apps access, member permission or required scope missing, or `apps_not_allowed` when the business is below the Lite plan."
           },
           "404": {
             "description": "App unavailable"
@@ -1574,6 +1574,10 @@
                           "name": {
                             "type": "string"
                           },
+                          "managed": {
+                            "type": "boolean",
+                            "description": "True for BUSINESS_API_KEY when Apps manages the Scalev API connection. Edit the connection in Apps → Secrets."
+                          },
                           "status": {
                             "type": "string",
                             "enum": [
@@ -1603,7 +1607,7 @@
             "description": "Invalid name or values."
           },
           "403": {
-            "description": "Member permission or explicit scope missing."
+            "description": "The credential or OAuth authorizing member lacks a required permission."
           },
           "404": {
             "description": "App or key unavailable."
@@ -1644,7 +1648,7 @@
           "Apps"
         ],
         "summary": "Add a key to Preview and Production",
-        "description": "The member must have the stated permissions and the credential must explicitly include those scopes. Values are write-only. Reserved platform binding names are rejected.\n\nWith the latest Scalev CLI, create the pair with two hidden prompts. Use `--same` instead to enter one value for both.\n\n```sh\nscalev apps secrets set OPENAI_API_KEY --separate\n```\n",
+        "description": "Restricted keys need every listed scope. Full-access keys include these scopes. OAuth also requires the authorizing member’s permission. Values are write-only. Manage a connected BUSINESS_API_KEY through the app’s Scalev API settings.\n\nWith the latest Scalev CLI, create the pair with two hidden prompts. Use `--same` instead to enter one value for both.\n\n```sh\nscalev apps secrets set OPENAI_API_KEY --separate\n```\n",
         "security": [
           {
             "bearerAuth": []
@@ -1718,13 +1722,13 @@
             "description": "For `invalid_secret_name`, use 1 to 64 uppercase letters, digits, or underscores, starting with a letter. For `secret_name_reserved`, choose a name such as `ORDER_KEY`. Scalev reserves the `SCALEV_` prefix and the names `AI`, `APP`, `ASSETS`, `EMAIL`, `FILES`, and `VIBE_APP`. For `secret_name_unavailable`, choose a name distinct from the app’s bindings. Invalid values also return 400."
           },
           "403": {
-            "description": "Member permission or explicit scope missing, or `apps_not_allowed` when the business is below the Basic plan."
+            "description": "The credential or OAuth authorizing member lacks a required permission, or `apps_not_allowed` when the business is below the Lite plan."
           },
           "404": {
             "description": "App or key unavailable."
           },
           "409": {
-            "description": "Key already exists."
+            "description": "Key already exists or belongs to a managed connection (secret_managed). Use Apps → Secrets to manage the connection."
           },
           "503": {
             "description": "Change unconfirmed. Inspect status and retry the indicated environment."
@@ -1737,7 +1741,7 @@
           "Apps"
         ],
         "summary": "Delete a key from Preview and Production",
-        "description": "The member must have the stated permissions and the credential must explicitly include those scopes. Values are write-only. Reserved platform binding names are rejected.\n\nWith the latest Scalev CLI, confirm the name when prompted to delete it from both environments.\n\n```sh\nscalev apps secrets delete OPENAI_API_KEY\n```\n",
+        "description": "Restricted keys need every listed scope. Full-access keys include these scopes. OAuth also requires the authorizing member’s permission. Values are write-only. Manage a connected BUSINESS_API_KEY through the app’s Scalev API settings.\n\nWith the latest Scalev CLI, confirm the name when prompted to delete it from both environments.\n\n```sh\nscalev apps secrets delete OPENAI_API_KEY\n```\n",
         "security": [
           {
             "bearerAuth": []
@@ -1760,13 +1764,13 @@
             "description": "For `invalid_secret_name`, use 1 to 64 uppercase letters, digits, or underscores, starting with a letter. For `secret_name_reserved`, select an existing secret from the app’s list. Scalev reserves the `SCALEV_` prefix."
           },
           "403": {
-            "description": "Member permission or explicit scope missing."
+            "description": "The credential or OAuth authorizing member lacks a required permission."
           },
           "404": {
             "description": "App or key unavailable."
           },
           "409": {
-            "description": "Key already exists."
+            "description": "Key already exists or belongs to a managed connection (secret_managed). Use Apps → Secrets to manage the connection."
           },
           "503": {
             "description": "Change unconfirmed. Inspect status and retry the indicated environment."
@@ -1801,7 +1805,7 @@
           "Apps"
         ],
         "summary": "Replace both environment values",
-        "description": "The member must have the stated permissions and the credential must explicitly include those scopes. Values are write-only. Reserved platform binding names are rejected.\n\nWith the latest Scalev CLI, run\n\n```sh\nscalev apps secrets set OPENAI_API_KEY --env both --separate\n```\n",
+        "description": "Restricted keys need every listed scope. Full-access keys include these scopes. OAuth also requires the authorizing member’s permission. Values are write-only. Manage a connected BUSINESS_API_KEY through the app’s Scalev API settings.\n\nWith the latest Scalev CLI, run\n\n```sh\nscalev apps secrets set OPENAI_API_KEY --env both --separate\n```\n",
         "security": [
           {
             "bearerAuth": []
@@ -1875,13 +1879,13 @@
             "description": "For `invalid_secret_name`, use 1 to 64 uppercase letters, digits, or underscores, starting with a letter. For `secret_name_reserved`, choose a name such as `ORDER_KEY`. Scalev reserves the `SCALEV_` prefix and the names `AI`, `APP`, `ASSETS`, `EMAIL`, `FILES`, and `VIBE_APP`. For `secret_name_unavailable`, choose a name distinct from the app’s bindings. Invalid values also return 400."
           },
           "403": {
-            "description": "Member permission or explicit scope missing, or `apps_not_allowed` when the business is below the Basic plan."
+            "description": "The credential or OAuth authorizing member lacks a required permission, or `apps_not_allowed` when the business is below the Lite plan."
           },
           "404": {
             "description": "App or key unavailable."
           },
           "409": {
-            "description": "Key already exists."
+            "description": "Key already exists or belongs to a managed connection (secret_managed). Use Apps → Secrets to manage the connection."
           },
           "503": {
             "description": "Change unconfirmed. Inspect status and retry the indicated environment."
@@ -1916,7 +1920,7 @@
           "Apps"
         ],
         "summary": "Replace the Preview value",
-        "description": "The member must have the stated permissions and the credential must explicitly include those scopes. Values are write-only. Reserved platform binding names are rejected.\n\nWith the latest Scalev CLI, run\n\n```sh\nscalev apps secrets set OPENAI_API_KEY --env preview\n```\n",
+        "description": "Restricted keys need every listed scope. Full-access keys include these scopes. OAuth also requires the authorizing member’s permission. Values are write-only. Manage a connected BUSINESS_API_KEY through the app’s Scalev API settings.\n\nWith the latest Scalev CLI, run\n\n```sh\nscalev apps secrets set OPENAI_API_KEY --env preview\n```\n",
         "security": [
           {
             "bearerAuth": []
@@ -1961,13 +1965,13 @@
             "description": "For `invalid_secret_name`, use 1 to 64 uppercase letters, digits, or underscores, starting with a letter. For `secret_name_reserved`, choose a name such as `ORDER_KEY`. Scalev reserves the `SCALEV_` prefix and the names `AI`, `APP`, `ASSETS`, `EMAIL`, `FILES`, and `VIBE_APP`. For `secret_name_unavailable`, choose a name distinct from the app’s bindings. Invalid values also return 400."
           },
           "403": {
-            "description": "Member permission or explicit scope missing, or `apps_not_allowed` when the business is below the Basic plan."
+            "description": "The credential or OAuth authorizing member lacks a required permission, or `apps_not_allowed` when the business is below the Lite plan."
           },
           "404": {
             "description": "App or key unavailable."
           },
           "409": {
-            "description": "Key already exists."
+            "description": "Key already exists or belongs to a managed connection (secret_managed). Use Apps → Secrets to manage the connection."
           },
           "503": {
             "description": "Change unconfirmed. Inspect status and retry the indicated environment."
@@ -2002,7 +2006,7 @@
           "Apps"
         ],
         "summary": "Replace the Production value",
-        "description": "The member must have the stated permissions and the credential must explicitly include those scopes. Values are write-only. Reserved platform binding names are rejected.\n\nWith the latest Scalev CLI, run\n\n```sh\nscalev apps secrets set OPENAI_API_KEY --env production\n```\n",
+        "description": "Restricted keys need every listed scope. Full-access keys include these scopes. OAuth also requires the authorizing member’s permission. Values are write-only. Manage a connected BUSINESS_API_KEY through the app’s Scalev API settings.\n\nWith the latest Scalev CLI, run\n\n```sh\nscalev apps secrets set OPENAI_API_KEY --env production\n```\n",
         "security": [
           {
             "bearerAuth": []
@@ -2047,13 +2051,13 @@
             "description": "For `invalid_secret_name`, use 1 to 64 uppercase letters, digits, or underscores, starting with a letter. For `secret_name_reserved`, choose a name such as `ORDER_KEY`. Scalev reserves the `SCALEV_` prefix and the names `AI`, `APP`, `ASSETS`, `EMAIL`, `FILES`, and `VIBE_APP`. For `secret_name_unavailable`, choose a name distinct from the app’s bindings. Invalid values also return 400."
           },
           "403": {
-            "description": "Member permission or explicit scope missing, or `apps_not_allowed` when the business is below the Basic plan."
+            "description": "The credential or OAuth authorizing member lacks a required permission, or `apps_not_allowed` when the business is below the Lite plan."
           },
           "404": {
             "description": "App or key unavailable."
           },
           "409": {
-            "description": "Key already exists."
+            "description": "Key already exists or belongs to a managed connection (secret_managed). Use Apps → Secrets to manage the connection."
           },
           "503": {
             "description": "Change unconfirmed. Inspect status and retry the indicated environment."
@@ -2250,7 +2254,7 @@
             "description": "Invalid parameters"
           },
           "403": {
-            "description": "Apps access, member permission or required scope missing, or `apps_not_allowed` when the business is below the Basic plan."
+            "description": "Apps access, member permission or required scope missing, or `apps_not_allowed` when the business is below the Lite plan."
           },
           "404": {
             "description": "App or deployment unavailable"
@@ -2399,7 +2403,7 @@
             "description": "Invalid file metadata"
           },
           "403": {
-            "description": "Apps access, member permission or required scope missing, or `apps_not_allowed` when the business is below the Basic plan."
+            "description": "Apps access, member permission or required scope missing, or `apps_not_allowed` when the business is below the Lite plan."
           },
           "404": {
             "description": "App unavailable"
@@ -2499,7 +2503,7 @@
             "description": "Invalid file key"
           },
           "403": {
-            "description": "Apps access, member permission or required scope missing, or `apps_not_allowed` when the business is below the Basic plan."
+            "description": "Apps access, member permission or required scope missing, or `apps_not_allowed` when the business is below the Lite plan."
           },
           "404": {
             "description": "App or Preview file unavailable"
@@ -2643,7 +2647,7 @@
             "description": "Invalid digest, size or app source"
           },
           "403": {
-            "description": "Apps access, member permission or required scope missing, or `apps_not_allowed` when the business is below the Basic plan."
+            "description": "Apps access, member permission or required scope missing, or `apps_not_allowed` when the business is below the Lite plan."
           },
           "404": {
             "description": "App unavailable"
@@ -2753,7 +2757,7 @@
             "description": "Invalid or expired permission, missing object or invalid artifact"
           },
           "403": {
-            "description": "Apps access, member permission or required scope missing, or `apps_not_allowed` when the business is below the Basic plan."
+            "description": "Apps access, member permission or required scope missing, or `apps_not_allowed` when the business is below the Lite plan."
           },
           "404": {
             "description": "App unavailable"
@@ -3073,7 +3077,7 @@
         ],
         "operationId": "deployHostedPreview",
         "summary": "Update Preview",
-        "description": "Capture the editor snapshot or select the uploaded CLI artifact. Set `publish` to promote a successful Preview.\n\nThe member deploying through the CLI must have `hosted_app:deploy` in this business. OAuth and API keys must also allow deployment.\n\nTo build an earlier version, pass its `commit` from List versions. It must be on the published history of the default branch, otherwise the request fails with `422 unknown_commit` and nothing is queued. Without `commit` or `artifact_id`, Preview builds the head of the default branch.\n\nBuild, upload and deploy a Preview from the linked directory. Add `--publish` to promote the same artifact after Preview succeeds.\n\n```sh\nscalev apps deploy --json\n```\n",
+        "description": "Capture the editor snapshot or select the uploaded CLI artifact. Set `publish` to promote a successful Preview.\n\nDeployment requires `hosted_app:deploy`. Scalev checks the API key’s current grant or the OAuth grant and authorizing member’s permission.\n\nTo build an earlier version, pass its `commit` from List versions. It must be on the published history of the default branch, otherwise the request fails with `422 unknown_commit` and nothing is queued. Without `commit` or `artifact_id`, Preview builds the head of the default branch.\n\nBuild, upload and deploy a Preview from the linked directory. Add `--publish` to promote the same artifact after Preview succeeds.\n\n```sh\nscalev apps deploy --json\n```\n",
         "security": [
           {
             "bearerAuth": []
@@ -3113,7 +3117,7 @@
             "description": "Invalid parameters"
           },
           "403": {
-            "description": "Apps access, member permission or required scope missing, or `apps_not_allowed` when the business is below the Basic plan."
+            "description": "Apps access, member permission or required scope missing, or `apps_not_allowed` when the business is below the Lite plan."
           },
           "404": {
             "description": "App or deployment unavailable"
@@ -3210,7 +3214,7 @@
             "description": "Invalid parameters"
           },
           "403": {
-            "description": "Apps access, member permission or required scope missing, or `apps_not_allowed` for publish and rollback when the business is below the Basic plan. Unpublish stays available."
+            "description": "Apps access, member permission or required scope missing, or `apps_not_allowed` for publish and rollback when the business is below the Lite plan. Unpublish stays available."
           },
           "404": {
             "description": "App or deployment unavailable"
@@ -3379,7 +3383,7 @@
             "description": "Invalid parameters"
           },
           "403": {
-            "description": "Apps access, member permission or required scope missing, or `apps_not_allowed` for publish and rollback when the business is below the Basic plan. Unpublish stays available."
+            "description": "Apps access, member permission or required scope missing, or `apps_not_allowed` for publish and rollback when the business is below the Lite plan. Unpublish stays available."
           },
           "404": {
             "description": "App or deployment unavailable"
@@ -3952,7 +3956,7 @@
         ],
         "operationId": "getHostedEnvironmentLogs",
         "summary": "Read retained server errors",
-        "description": "Returns redacted HTTP 5xx responses, console errors and Worker exceptions, including errors during an HTTP 200 response. Use the opaque cursor with the same interval and filters. API keys must explicitly grant hosted_app:logs:read.\nA row with `partial: true` describes a nested Durable Object call. A later read can return the outer HTTP request under the same ID. Prefer its timestamp, method, path, status and duration, and keep the combined error messages.\n\nFrom the linked app directory, run\n\n```sh\nscalev apps logs --env production --range 1h --severity error --json\n```\n",
+        "description": "Returns redacted HTTP 5xx responses, console errors and Worker exceptions, including errors during an HTTP 200 response. Use the opaque cursor with the same interval and filters. Restricted API keys must grant hosted_app:logs:read.\nA row with `partial: true` describes a nested Durable Object call. A later read can return the outer HTTP request under the same ID. Prefer its timestamp, method, path, status and duration, and keep the combined error messages.\n\nFrom the linked app directory, run\n\n```sh\nscalev apps logs --env production --range 1h --severity error --json\n```\n",
         "security": [
           {
             "bearerAuth": []
@@ -4081,7 +4085,7 @@
         ],
         "operationId": "createHostedEnvironmentLiveLogSession",
         "summary": "Open a temporary live server log stream",
-        "description": "Opens a read-only stream for this app and hosted environment. API keys must explicitly grant `hosted_app:logs:read`.\nFetch the returned HTTPS `url` using `Authorization: Bearer <token>` and `Accept: application/x-ndjson`. Keep the session token in memory only. An expired or disconnected stream requires a new session.\nEach newline-delimited JSON event has a `type`. `ready` opens the stream and may set `sampling_possible` to true, `request` contains a redacted `request` with the same fields as a retained log entry, `gap` reports `reason` (`sampled`, `disconnected`, or `backpressure`), and `end` closes the stream. All HTTP statuses and console levels are eligible. Sampling or interruption can leave gaps. Successful requests without exceptions or console errors are visible live only.\nFrames can arrive separately for an outer HTTP request and its Durable Object call, in either order. Group requests by `id` before filtering and retain distinct console level/message pairs across frames. A live request with `partial: true` contains only the Durable Object call. When an outer frame arrives, its HTTP metadata takes precedence. Replays may repeat previously received details.\n\nFollow new Production requests until you press Ctrl+C.\n\n```sh\nscalev apps logs --env production --follow\n```\n",
+        "description": "Opens a read-only stream for this app and hosted environment. Restricted API keys must grant `hosted_app:logs:read`.\nFetch the returned HTTPS `url` using `Authorization: Bearer <token>` and `Accept: application/x-ndjson`. Keep the session token in memory only. An expired or disconnected stream requires a new session.\nEach newline-delimited JSON event has a `type`. `ready` opens the stream and may set `sampling_possible` to true, `request` contains a redacted `request` with the same fields as a retained log entry, `gap` reports `reason` (`sampled`, `disconnected`, or `backpressure`), and `end` closes the stream. All HTTP statuses and console levels are eligible. Sampling or interruption can leave gaps. Successful requests without exceptions or console errors are visible live only.\nFrames can arrive separately for an outer HTTP request and its Durable Object call, in either order. Group requests by `id` before filtering and retain distinct console level/message pairs across frames. A live request with `partial: true` contains only the Durable Object call. When an outer frame arrives, its HTTP metadata takes precedence. Replays may repeat previously received details.\n\nFollow new Production requests until you press Ctrl+C.\n\n```sh\nscalev apps logs --env production --follow\n```\n",
         "security": [
           {
             "bearerAuth": []

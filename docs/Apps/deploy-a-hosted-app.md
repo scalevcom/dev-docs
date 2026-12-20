@@ -117,7 +117,7 @@ Each environment stores uploaded files separately from builds. Before you publis
 
 Use an API key to deploy from GitHub Actions or another CI service.
 
-1. Create a restricted API key with `hosted_app:read` and `hosted_app:deploy`. Your role needs **Apps Read** and **Apps Deploy** for the workflow to run.
+1. Create a restricted API key with `hosted_app:read` and `hosted_app:deploy`. Use a dedicated CI key. Your app's [runtime connection](/docs/use-the-scalev-api-in-apps) has its own key.
 2. Store it in your CI secrets and expose it to the deploy step as `SCALEV_API_KEY`. While this variable is set, the CLI uses the key and refuses `scalev auth login`.
 3. Commit `scalev.json` and your build files.
 
@@ -181,7 +181,9 @@ If a deployment fails, choose **Detail** next to it in **Riwayat** to see the er
 
 ## Give your team access
 
-Grant Apps permissions in your business's role settings. For example, someone who reviews apps needs **Apps List** and **Apps Read**. Add **Apps Update** for someone who builds with Apps AI or Git, and **Apps Deploy** for someone who releases. For API calls, Scalev checks both the credential’s scopes and the current permissions of the member who created the API key or authorized the OAuth app.
+Grant Apps permissions in your business's role settings. For example, someone who reviews apps needs **Apps List** and **Apps Read**. Add **Apps Update** for someone who builds with Apps AI or Git, and **Apps Deploy** for someone who releases. Restricted API keys keep their assigned scopes through staff changes. OAuth needs both the granted scopes and the authorizing member's current permissions.
+
+**Review existing keys.** Full-access business keys cover Apps operations available through API keys, including logs, secret metadata and changes to ordinary secrets. Keys with deployment access can run code that reads server bindings. Review existing keys in **Developers → API Keys** and revoke unused credentials, including keys created by former team members.
 
 | Permission | What it allows | API scope |
 | --- | --- | --- |
