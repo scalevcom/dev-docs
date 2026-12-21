@@ -185,10 +185,11 @@ Your server code has:
 
 - **SQLite** in every Durable Object, through `this.ctx.storage.sql`. Preview and Production each have their own data.
 - **File storage** through `env.FILES`, or `this.env.FILES` inside an object. See [Store files uploaded to your app](/docs/store-app-files).
+- **AI generation** through `env.AI` in a Worker or `this.env.AI` in the main `App`. See [Generate text, images, video, and speech](/docs/generate-with-ai).
 - **Secrets** through `env.SECRET_NAME`. See [Use server-side secrets in an app](/docs/hosted-app-secrets).
 - **Your Durable Objects** through the bindings you declare in `durableObjects`, and `App`, if you export it, through `env.APP`.
 
-Scalev provides only the listed bindings. Additional bindings such as D1, KV, Queues, and Workers AI stay undefined even when declared in `wrangler.toml` or `wrangler.jsonc`. Declare Durable Objects in `scalev.json`, keep data in SQLite, and keep files in `FILES`.
+Scalev provides the listed bindings, including its own managed generation service. Declare Durable Objects in `scalev.json`, keep data in SQLite, and keep files in `FILES`.
 
 Each hosted HTTP request can use up to 1 second of CPU time and 250 subrequests, such as `fetch` calls. CPU time measures active processing. Calls to your own Durable Objects are exempt from the subrequest limit.
 

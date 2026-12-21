@@ -7,6 +7,8 @@ metadata:
   robots: index
 ---
 
+[AI generation](/docs/generate-with-ai) has separate Volt charges and spending controls. Generated files count toward storage in the environment that created them.
+
 Open **Apps → your app → Billing** to see the current Volt price for each meter, how much you've used this month and how much of each free allowance remains. **Volt untuk Hosting** shows daily hosting charges. **Volt untuk AI** shows what you spent editing the app with Apps AI. You can incur hosting charges even if you wrote all the code yourself.
 
 **Each app gets its own free allowances.** Hosted Preview and Production share them. If one app goes over an allowance, the app stays online and Scalev charges your business in Volt for the excess. Other apps keep their own allowances.
