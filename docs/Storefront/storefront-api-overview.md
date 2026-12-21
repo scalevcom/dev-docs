@@ -53,21 +53,19 @@ Guest cart continuity uses a browser-managed header token, not cross-site cookie
 
 ## What to configure
 
-In the dashboard, open the store configuration page and use the **Storefront API** section.
-
-Copy the public Store ID. New integrations should use the store `unique_id`, for example:
+In the dashboard, edit your store. In **Storefront API**, choose **Open**. Copy the **Public Store ID**. New integrations should use the store `unique_id`, for example:
 
 ```text
 store_vlzpML8edzxO5roOdV7Oyfn6
 ```
 
-Generate a publishable Storefront API key:
+Under **Public API Keys**, choose **Generate**, then **Copy**. A publishable key looks like this.
 
 ```text
 sfpk_...
 ```
 
-Register every browser origin that will call the API:
+Under **Allowed Browser Origins**, enter each origin that will call the API and choose **Add** for each one. Include the scheme and any non-default port.
 
 ```text
 https://demo.scalev.shop

@@ -11,7 +11,7 @@ Use a secret for any credential your app's server code needs, such as an OpenAI 
 
 ## Add a secret
 
-The Apps dashboard is in Indonesian. This page shows each label as it appears, with its meaning in parentheses.
+To add a secret in the dashboard, you need [permission to read secret names and write values in both environments](/docs/manage-apps#give-your-team-access).
 
 1. Open **Apps** and choose your app. On the **App** tab, find the **Secrets** section and choose **Tambah secret** (Add secret).
 2. Enter a name, such as `OPENAI_API_KEY`. A name starts with a capital letter and uses only capital letters, digits, and underscores, up to 64 characters. Scalev reserves the `SCALEV_` prefix and the names `AI`, `APP`, `ASSETS`, `EMAIL`, `FILES`, and `VIBE_APP`. For an order key, use a name like `ORDER_KEY` and read it as `env.ORDER_KEY` or `this.env.ORDER_KEY` in your server code. Give each secret a name distinct from [Durable Object bindings](/docs/apps-database#scale-with-your-own-durable-objects) like `ROOMS`. A name conflict blocks deployments until you remove the conflicting secret.
@@ -50,7 +50,7 @@ Each environment keeps its own secrets across builds.
 
 ## Rotate a secret
 
-Choose the pencil icon, **Ganti nilai** (Replace value), next to the secret. Pick **Preview**, **Production**, or **Keduanya** (Both), and enter the new value. A running app can keep using the previous value for a short time after you save.
+Choose the pencil icon, **Ganti nilai** (Replace value), next to the secret. Pick **Preview**, **Production**, or **Keduanya** (Both) and enter the new value. The dashboard shows only the environments you can update. A running app can keep using the previous value for a short time after you save.
 
 - **Planned rotation.** Keep the old credential valid at its issuer until a request to the target environment succeeds with the new one, then revoke the old one.
 - **Leaked key.** Revoke it with its issuer immediately, then replace it here.

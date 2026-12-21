@@ -106,7 +106,11 @@ assert.equal(calls, 1)
 
 For [merchant OAuth](/docs/authorization-with-o-auth), add the following helpers to the server module. Implement the session methods against your own storage. Keep the helpers in `src/orders.mjs`. Import `merchantOrders` into the Worker and replace the single-business call in step 2 with `merchantOrders(this.env, viewer, session)`, using the authenticated merchant session. Never fall back to your own business key when a grant fails.
 
-Register an **OAuth App** in **Developers**. Configure the exact HTTPS callback URL for each environment, using a separate registration where appropriate. Request only `order:list`. Store the client ID and secret on the server. For example, use the CLI's hidden prompts to enter credentials for each environment.
+Go to **Settings → Developers → OAuth Apps** and choose **Create OAuth App**. Request only `order:list` for this example. Check that the business registering the integration has a business email.
+
+Register a callback such as `https://orders.example.com/oauth/callback`. For a callback hosted by your app, [connect a custom domain](/docs/manage-apps#choose-the-production-addresses) first. Scalev rejects the default `scalev.app` addresses, including Preview, as merchant OAuth callbacks.
+
+Keep the credentials on the server. For a staging test, use a separate registration and a published test app with its own domain. In the linked folder, [sign in with secret access](/docs/hosted-app-secrets) and use the CLI’s hidden prompts. Use `--separate` to keep the Production credentials out of Preview. If you only run OAuth on the published domain, disable the connection in Preview and enter unused test values there.
 
 ```sh
 scalev apps secrets set OAUTH_CLIENT_ID --separate
@@ -212,7 +216,7 @@ Supply the selected `unique_id` as `b_uid` on business requests. A revoked selec
 
 ## Deploy and verify
 
-[Deploy to private Preview](/docs/deploy-a-hosted-app#deploy-to-preview). The managed key can read live orders. Compare the rows with the selected business. Sign out inside the app while retaining Preview access and check that `/api/orders` returns 403. If you added OAuth, try a second merchant, revoke one grant and check that only the intended account loses access.
+[Deploy to private Preview](/docs/deploy-a-hosted-app#deploy-to-preview). The managed key can read live orders. Compare the rows with the selected business. Sign out inside the app while retaining Preview access and check that `/api/orders` returns 403. For the OAuth extension, use your published test app on its registered callback domain. Try a second merchant, revoke one grant and check that only the intended account loses access.
 
 ## Before you publish
 

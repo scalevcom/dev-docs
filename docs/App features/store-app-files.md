@@ -33,8 +33,8 @@ Apps created before file storage existed get the binding the next time you deplo
 
 1. In Apps AI, drag the file into the message box and say what it's for, for example "Use this as the homepage cover."
 2. Apps AI saves the file to Preview storage and updates your app to use it. The draft shows the result.
-3. When you want to share the change, choose **Perbarui Preview** (Update Preview).
-4. Before you publish, choose the folder icon, **Preview files**, and then **Copy to Production** next to the file. Then publish the build.
+3. On the dashboard’s **App** tab, choose **Buat Preview** for the first build or **Perbarui Preview** to update an existing Preview.
+4. Back in Apps AI, choose the folder icon to open **Preview files**. Choose **Copy to Production** next to the file before you publish the build.
 
 Step 4 matters because Production has its own storage. If you publish first, Production looks for the file in Production storage, and the image stays missing until you copy it. **Copy to Production** needs the **Apps Deploy** permission.
 

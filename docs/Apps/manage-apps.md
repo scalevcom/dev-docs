@@ -61,6 +61,8 @@ Grant Apps permissions in your business's role settings. For example, someone wh
 | **Apps Secrets Preview Write** | Set Preview secret values | `hosted_app:secrets:preview:write` |
 | **Apps Secrets Production Write** | Set Production secret values | `hosted_app:secrets:production:write` |
 
+Reading the private Preview email inbox requires the separate dashboard permission `hosted_app:email:read`. Production messages use `email:list`. See [Send transactional email](/docs/send-transactional-email).
+
 Request secret scopes explicitly with `scalev auth login --with-secrets`.
 
 ## Choose the Production addresses
@@ -109,7 +111,7 @@ If a deployment fails, choose **Detail** next to it in **Riwayat** to see the er
 
 ## Delete or restore an app
 
-In **Apps**, open the app and go to **Settings → Hapus app**. Take Production offline first and wait for any active deployment or Apps AI request to finish. Choose **Lanjut ke verifikasi**, then enter the code from your account email or authenticator app and choose **Pindahkan ke Sampah**.
+In **Apps**, open the app and scroll to the bottom of the **App** tab. If the app is published, choose **Nonaktifkan Production** and confirm. Wait for any active deployment or Apps AI request to finish. Choose **Hapus app**, then **Lanjut ke verifikasi**, then enter the code from your account email or authenticator app and choose **Pindahkan ke Sampah**.
 
 The app leaves the active list and frees its slot immediately. Preview and scheduled tasks stop. Your code, secrets, files, databases, and release history stay available for recovery for **24 hours**. **Sampah** can hold any number of apps.
 

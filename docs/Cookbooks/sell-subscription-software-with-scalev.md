@@ -88,11 +88,11 @@ That rule also covers a buyer who submitted the checkout and did not pay. Scalev
 2. When that buyer comes back, read `GET /v3/subscriptions/{id}`. While the subscription is `unactivated`, `order_id` is the unpaid first order. Read `GET /v3/orders/{order_id}` and, while the PayLink page is still valid, send the buyer to its `payment_url` instead of a new checkout.
 3. Cancel first orders that stay unpaid longer than you allow, for example 24 hours, and always before the PayLink page expires. Use the dashboard or [`POST /v3/orders/change-status`](/reference/changeorderstatus) with the order ID in `ids` and `status` set to `canceled`. Scalev then sends `subscription.activation_failed` and the buyer can order again.
 
-## 4. Enable the webhook events
+## 4. Choose webhook events
 
-Go to **Settings > Developers > Webhooks** and register your app's HTTPS endpoint.
+In **Settings → Developers → Webhooks**, [add an endpoint](/docs/enabling-webhooks) for your app. Keep it **Inactive** until you deploy and test your handler.
 
-Select these events:
+Under **Webhook Events**, select the subscription events below. The dashboard shows names such as **Subscription Activated**. The handler receives the corresponding code, such as `subscription.activated`.
 
 | Event | Why you need it |
 | --- | --- |
@@ -113,7 +113,7 @@ In every subscription event, `data.id` is the subscription ID and `data.customer
 
 Scalev signs the exact request body with HMAC-SHA256 and sends the Base64 signature in `X-Scalev-Hmac-Sha256`. Verify the raw bytes before parsing JSON.
 
-The following example runs on a Node.js server with Express. For [Scalev Apps](/docs/apps-runtime#supported-languages-and-frameworks), use a Worker request handler and preserve the raw bytes for signature verification. The example verifies the signature, writes the event to a durable inbox, and only then acknowledges it. Implement `webhookInbox.insert` with your database and add a unique constraint on `event_unique_id`. Implement `isDuplicateKey` to recognize only conflicts on that constraint.
+The following example runs on a Node.js server with Express. For [Scalev Apps](/docs/apps-runtime#supported-languages-and-frameworks), use a Worker request handler and preserve the raw bytes for signature verification. The handler verifies every signature. It acknowledges the endpoint test immediately and stores regular events in a durable inbox before acknowledging them. Implement `webhookInbox.insert` with your database and add a unique constraint on `event_unique_id`. Implement `isDuplicateKey` to recognize only conflicts on that constraint.
 
 ```js
 import crypto from "node:crypto";
@@ -161,7 +161,16 @@ app.post(
       return res.sendStatus(400);
     }
 
-    if (!event.unique_id || !event.event || !event.data?.id) {
+    if (!event?.unique_id || typeof event.event !== "string" || !event.event) {
+      return res.sendStatus(400);
+    }
+
+    // Scalev sends an empty data object when you save an active endpoint.
+    if (event.event === "business.test_event") {
+      return res.sendStatus(204);
+    }
+
+    if (!event.data?.id) {
       return res.sendStatus(400);
     }
 
@@ -412,13 +421,15 @@ For each subscription, compare the status, `current_period_end`, `is_cancel_at_p
 
 ## Test locally
 
-Use a disposable database, a fake email sender and a test signing secret. Sign a [sample payload](/docs/payload-example) over its exact JSON bytes. Send it twice to the local webhook endpoint. Both deliveries should succeed and leave one inbox record. Change a byte while keeping the old signature. Expect 401 and no new record.
+Use a disposable database, a fake email sender and a test signing secret. Send the signed [test event](/docs/enabling-webhooks#handle-the-test-event) to the local endpoint. Expect HTTP 204, no inbox record and no change in access.
+
+For `subscription.activated`, put the [sample payload](/docs/payload-example) in `data`. Include `event`, `unique_id` and `timestamp` at the top level. Sign the exact bytes of the entire body and send it twice. Both deliveries should succeed and leave one inbox record. Change a byte while keeping the old signature. Expect 401 and no new record.
 
 Simulate `subscription.created` followed by `subscription.activated`. Only activation should grant access. Advance your test clock through expiry and confirm the entitlement ends.
 
 ## Deploy and verify
 
-Deploy your webhook handler and background worker with a separate test configuration. Point the test business at the public HTTPS endpoint and confirm a signed event reaches the inbox. Private Apps Preview requires an access check before the handler can run. Use a dedicated public test deployment with signature verification enabled.
+Deploy your webhook handler and background worker with a separate test configuration. In the test business, set the endpoint to **Active** and choose **Save Endpoint**. Confirm the signed test succeeds. Trigger a real event in the test business and check the inbox. Private Apps Preview requires an access check before the handler can run. Use a dedicated public test deployment with signature verification enabled.
 
 Test with a non-production business and gateway before launching a campaign. A variant with a 7-day period reaches its renewal window after about four days, which keeps the test short.
 

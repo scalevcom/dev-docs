@@ -30,7 +30,7 @@ Choose how to start based on where your source code lives.
 
 | Your starting point | Next step |
 | --- | --- |
-| Empty folder | Run `scalev apps setup`. Choose a business, create or select an app, then follow the prompts. |
+| Empty folder | Run `scalev apps setup`. Choose a business, create or select an app and [choose a starter in the terminal](/docs/build-an-app#choose-a-cli-starter). |
 | Source already on your computer | Run `scalev apps setup` from the app root and review the build settings in `scalev.json`. Use `scalev apps link --app APP_ID` if you already have the configuration. |
 | Source in Scalev Git | Run `scalev apps git clone --app APP_ID --directory my-app`, then open `my-app`. |
 | Local experiment | Run `scalev apps init --template static` in an empty folder. You can link it later. |

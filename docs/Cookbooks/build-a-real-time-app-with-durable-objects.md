@@ -20,7 +20,7 @@ Build a chat app with independent rooms.
 
 You need:
 
-- A Scalev business on the Lite plan or higher, and the **Apps Update** and **Apps Deploy** permissions.
+- A Scalev business on the Lite plan or higher, an available app slot and the [Apps List, Read, Create and Deploy permissions](/docs/manage-apps#give-your-team-access).
 - Node.js 22 or later.
 - [Scalev CLI](/docs/scalev-cli#install-the-cli).
 
@@ -30,7 +30,7 @@ Each browser opens a WebSocket to the Worker. The Worker routes it by room name 
 
 ## 1. Create the app
 
-In an empty folder, run `scalev apps setup`. Approve your business in the browser. In the terminal, choose **Create a new app**, enter **Chat** and pick **Real-time app with Durable Objects**.
+In an empty folder, run `scalev apps setup`. Approve access in the browser if prompted. In the terminal, choose **Create a new app**, enter `Chat` and pick **Real-time app with Durable Objects** from the [CLI starter menu](/docs/build-an-app#choose-a-cli-starter).
 
 ```sh
 scalev apps setup

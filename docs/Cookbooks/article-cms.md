@@ -164,7 +164,7 @@ Run `scalev apps dev` and request `/api/articles/first-post/attachment`. Expect 
 
 ## Deploy and verify
 
-Run `scalev apps setup` to link your project, then confirm the target with `scalev apps get`. Add `CMS_EDITOR_TOKEN` and `OPENAI_API_KEY` in **Secrets** using separate values per environment. Use a random editor token and a test provider account in Preview. [Deploy to Preview](/docs/deploy-a-hosted-app#deploy-to-preview).
+Run `scalev apps setup` to link your project, then confirm the target with `scalev apps get`. Add `CMS_EDITOR_TOKEN` and `OPENAI_API_KEY` under [App → Secrets](/docs/hosted-app-secrets#add-a-secret) using separate values per environment. Use a random editor token and a test provider account in Preview. [Deploy to Preview](/docs/deploy-a-hosted-app#deploy-to-preview).
 
 Set `APP_URL` to the Preview URL and load the Preview value of `CMS_EDITOR_TOKEN` into your local shell from your password manager. Use a sample `cover.png` and a version of curl that supports `--json`. The commands pass both headers through standard input. Store these values only in the current shell session.
 

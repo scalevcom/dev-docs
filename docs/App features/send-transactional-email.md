@@ -22,9 +22,9 @@ const receipt = await env.EMAIL.send({
 
 Render your own HTML. Supply `html`, `text` or both. Optional fields are `replyTo`, `from` and `scheduledAt` (a future ISO timestamp within seven days in Production). Send to one recipient at a time. Save the returned `id` to connect subsequent delivery events. A queued message can still bounce.
 
-- Local development simulates delivery on your computer. Hosted Preview and the editor capture messages in **Apps → your app → Email → Preview** for 24 hours. Test messages stay inside Scalev and cost zero credits and zero Volt. Use immediate delivery in Preview.
+- Local development simulates delivery on your computer. Hosted Preview and the editor capture messages in **Apps → your app → Email → Preview** for 24 hours. Reading this inbox requires the `hosted_app:email:read` dashboard permission. Test messages stay inside Scalev and cost zero credits and zero Volt. Use immediate delivery in Preview.
 - Production sends real mail. Omit `from` to use `noreply@send.scalev.app`, limited to 25 real recipients per business per UTC day across all apps and API keys. Each real recipient uses one available SES credit or 4 Volt, unless billing is exempt.
-- To use `Bookings <hello@mail.example.org>`, add and verify `mail.example.org` in **Apps → your app → Email**. The same identity works across Mailev and every app in the business. The verified sender allowance starts at 1,000 recipients per business per UTC day.
+- To use `Bookings <hello@mail.example.org>`, open **Apps → your app → Email**. Under **Domain pengirim**, choose **Tambah domain**. Enter a sender name and `mail.example.org`, add the CNAME records shown for the domain and choose **Periksa DNS** to verify them. You need permission to list and create sender identities and a free domain slot. The same identity works across Mailev and every app in the business. The verified sender allowance starts at 1,000 recipients per business per UTC day.
 - Use `delivered@scalev.test`, `bounced@scalev.test` and `complained@scalev.test` for free simulations. Inspect the timeline in logs. Simulations keep suppression lists intact and isolate test events from Production callbacks.
 
 Export a named handler from your main server module to receive your own app's Production events. Apply side effects once per event ID and acknowledge each duplicate. Use `event.data.id` for the email ID.
@@ -37,7 +37,7 @@ export async function onEmailEvent(event, env) {
 }
 ```
 
-The handler receives events only for the app and environment that sent the email. Each invocation counts as one [hosting request](/docs/apps-hosting-billing). Email delivery charges are separate. Your business can also subscribe to email events through regular webhooks. Use an authenticated session to verify identity. Treat email opens as engagement signals only.
+The handler receives events only for the app and environment that sent the email. Each invocation counts as one [hosting request](/docs/apps-hosting-billing). Email delivery charges are separate. Your business can also subscribe to email events through [business webhooks](/docs/enabling-webhooks). Use an authenticated session to verify identity. Treat email opens as engagement signals only.
 
 ## Send from your own server
 

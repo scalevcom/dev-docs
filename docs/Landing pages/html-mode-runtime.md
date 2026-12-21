@@ -758,8 +758,8 @@ Supported provider names:
 - `kwai` (alias: `snackvideo`)
 - `google_ads` (alias: `google`)
 
-For native Google Ads, first connect Google and configure the event-to-action
-mapping in **Settings → Analytics → Google Ads**, then assign the destination
+For native Google Ads, connect Google under **Settings → Integrations**. Configure the event-to-action
+mapping in **Settings → Tracking → Google Ads**, then assign the destination
 to this page or storefront. GTM is not required. The Google runtime sends browser
 and server conversions with the same interaction ID:
 

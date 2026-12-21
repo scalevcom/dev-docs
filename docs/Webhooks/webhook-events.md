@@ -6,8 +6,12 @@ hidden: false
 metadata:
   robots: index
 ---
-Scalev currently supports the following webhook events:
+When you save an active endpoint, Scalev sends a [signed test event](/docs/enabling-webhooks#handle-the-test-event) with empty `data`. For regular deliveries, select the events your integration needs.
 
+* `email.sent`, `email.delivered`, `email.delivery_delayed`, `email.bounced`, `email.complained`, `email.opened`, `email.failed` and `email.suppressed` report [transactional email delivery](/docs/send-transactional-email#delivery-events) to business endpoints.
+* `shipment.status.updated` reports a shipment status change.
+* `whatsapp.message.received` reports an incoming WhatsApp message.
+* `whatsapp.message.status.updated` reports a WhatsApp message status change.
 * `order.created`: Triggered when a new order is created.
 * `order.epayment_created`: Triggered when the payment of an order using e-payment is successfully created. When this event occurs, customers can actually pay with the various methods provided by the e-payment provider in your account.
 * `order.updated`: Triggered when an existing order is updated.

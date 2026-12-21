@@ -19,8 +19,8 @@ Your app decides which visitors can see each business's data. Preview access let
 
 ## Connect your own business
 
-1. Open your app in **Apps** and go to **Secrets**. Choose **Hubungkan Scalev API** (Connect Scalev API).
-2. Check the business name, select the permissions you need and confirm. To read recent orders, select only `order:list`. You need permission to create API keys and write secrets in both environments. You can grant permissions you currently hold.
+1. Open your app in **Apps** and find **Secrets** on the **App** tab. Choose **Hubungkan Scalev API** (Connect Scalev API).
+2. Check the business name. Use **Cari izin** to find the permissions you need, select them and save. For recent orders, select only `order:list`. You need permission to create API keys and write secrets in both environments. You can grant permissions you currently hold.
 3. Use `BUSINESS_API_KEY` in server code. Preview and Production share one restricted key and access **the same live business data**. Start with reads. A write in Preview can affect customers.
 4. In a standard Worker, pass `env.BUSINESS_API_KEY`. Inside the default `App` Durable Object, use `this.env.BUSINESS_API_KEY`. Use a test double locally and in the private editor draft. Check the real binding in hosted Preview.
 
@@ -36,11 +36,15 @@ const response = await fetch("https://api.scalev.com/v3/orders?page_size=5", {
 
 Check for a missing key before calling and handle errors before reading the body. Return only the fields the viewer needs. Keep credentials, callbacks and customer data out of logs, prompts and browser bundles.
 
-Use **Secrets → Scalev API** to edit permissions, rotate both copies or disconnect. One managed key belongs to each connected app, separate from the ten ordinary business keys. A key keeps its approved scopes through staffing changes. Revoke unused keys explicitly. Trash suspends the connection. Restore reactivates a valid key. Permanent deletion removes it.
+In **Secrets**, use **Ubah izin** to edit permissions, **Ganti key** to rotate the key in both environments or **Putuskan koneksi** to disconnect. One managed key belongs to each connected app, separate from the ten ordinary business keys. A key keeps its approved scopes through staffing changes. Revoke unused keys explicitly. Trash suspends the connection. Restore reactivates a valid key. Permanent deletion removes it.
 
 ## Connect other merchants with OAuth
 
-Register an **OAuth App** in **Developers**. Configure the exact HTTPS callback URL for each environment, using a separate registration where appropriate. For the same order list, request only `order:list`. Store the client ID and secret on the server. For example, use the CLI's hidden prompts to enter credentials for each environment.
+Go to **Settings → Developers → OAuth Apps** and choose **Create OAuth App**. Request only `order:list` for this example. Check that the business registering the integration has a business email.
+
+Register a callback such as `https://orders.example.com/oauth/callback`. For a callback hosted by your app, [connect a custom domain](/docs/manage-apps#choose-the-production-addresses) first. Scalev rejects the default `scalev.app` addresses, including Preview, as merchant OAuth callbacks.
+
+Keep the credentials on the server. For a staging test, use a separate registration and a published test app with its own domain. In the linked folder, [sign in with secret access](/docs/hosted-app-secrets) and use the CLI’s hidden prompts. Use `--separate` to keep the Production credentials out of Preview. If you only run OAuth on the published domain, disable the connection in Preview and enter unused test values there.
 
 ```sh
 scalev apps secrets set OAUTH_CLIENT_ID --separate

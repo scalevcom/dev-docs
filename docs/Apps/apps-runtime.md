@@ -25,7 +25,9 @@ For example, a calculator can run entirely in the browser. A booking tool or edi
 
 ## Use an existing codebase
 
-Run `scalev apps setup` from the root of your codebase. Choose or create an app. The CLI keeps your source files and existing build settings. When prompted, let the CLI create `scalev.json`. Set the build command and output paths for your app, keeping the fields the CLI added.
+Run `scalev apps setup` from the root of your codebase. If the folder is unlinked, choose or create an app in the terminal. In a folder with files, setup skips the starter menu and keeps your source. If you have no `scalev.json`, confirm **Add scalev.json and the Apps skill, keeping my source files**. Set the build command and output paths, keeping the fields the CLI added.
+
+If the folder is already linked, check the target with `scalev apps get`. Use `scalev apps link` to switch apps.
 
 For example, an app that builds into `dist` and uses a Worker can use these settings.
 

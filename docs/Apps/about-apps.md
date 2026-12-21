@@ -43,7 +43,10 @@ Preview and Production have separate databases, files and secrets. Publishing pr
 
 ## What are OAuth Apps?
 
-**OAuth Apps** in Settings are integrations you authorize to access your Scalev business. For example, you might give an accounting tool permission to read your orders. The print shop’s quote calculator belongs under **Apps**. The accounting connection belongs under **OAuth Apps**.
+Use **Apps** to host your code. An **OAuth App** lets a merchant give an integration access to their Scalev business. For example, an accounting tool can ask to read a merchant’s orders.
+
+- To [register an integration](/docs/authorization-with-o-auth), go to **Settings → Developers → OAuth Apps**.
+- To review or revoke integrations your business has authorized, go to **Settings → OAuth Apps**.
 
 ## Next steps
 

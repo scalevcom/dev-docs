@@ -81,7 +81,7 @@ Multiply by the number of environments. Each dispatch, including a manual run, f
 
 ## Test and manage jobs
 
-Start with `scalev apps schedules run daily-report --local`. It uses local storage and zero hosting requests. External services your code calls may still make real changes. Use test credentials. [Deploy the app](/docs/deploy-a-hosted-app) and select the environment in the **Schedule** tab. Only Production will list this example. Choose **Pause** to stop automatic runs or **Resume** to restart at the next scheduled time. **Run now** runs the job once and leaves its pause state unchanged.
+Start with `scalev apps schedules run daily-report --local`. It uses local storage and zero hosting requests. External services your code calls may still make real changes. Use test credentials. [Deploy the app](/docs/deploy-a-hosted-app) and select the environment in the **Schedule** tab. The dashboard calls each job a Task. This example appears in Production after you publish. You need **Apps Deploy** to control runs. Choose **Pause** to stop automatic runs or **Resume** to restart at the next scheduled time. **Run now** runs the job once and leaves its pause state unchanged.
 
 The following commands are independent. Choose the action and environment you intend.
 
@@ -103,7 +103,7 @@ Use `--json` for scripts. Reuse the same idempotency key for a lost manual respo
 
 - **Missing or paused**. Check the selected environment and artifact. Publishing and rolling back use the chosen build. Pauses survive a redeploy by name. Removing a job stops it. Recent history remains available by name via the API or CLI. A failed deployment keeps the previous release.
 - **Skipped**. An overlapping or missed job is skipped. Check your plan, the suspension notice under **Apps**, and the deployment state. Taking Production offline stops Production jobs. Moving an app to **Sampah** stops jobs in both environments. After a plan downgrade you can still read history and pause jobs.
-- **Failed or timed out**. Check the last seven days in the **Schedule** tab. Follow **Log server** with `hosted_app:logs:read`. Verify the correct environment's secrets. Check the [execution limits](/docs/apps-hosting-billing#limits) for CPU time, subrequests and elapsed time.
+- **Failed or timed out**. In **Schedule**, open **Riwayat 7 hari** for the job. For runs with a request ID, choose **Log server**. You need `hosted_app:logs:read`. Verify the correct environment's secrets. Check the [execution limits](/docs/apps-hosting-billing#limits) for CPU time, subrequests and elapsed time.
 - **Uncertain**. Verify any external effects before another manual run. Scalev runs each occurrence at most once and proceeds directly to the next scheduled time.
 
 ## Try a cookbook

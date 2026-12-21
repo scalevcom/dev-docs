@@ -11,7 +11,13 @@ Every Durable Object has its own SQLite database. Scalev creates the storage wit
 
 ## Read and write SQLite data
 
-Choose **Server with SQLite** during [setup](/docs/build-an-app#build-on-your-computer). With the default [handler](/docs/apps-runtime#use-an-existing-codebase), requests that miss your static files reach the same `App` object. In a method of that class, use `this.ctx.storage.sql`.
+SQLite is built into each Durable Object. You don’t need to create a database in the dashboard.
+
+- **Apps AI** — Open your app and choose **Buka Apps AI**. Ask it to “Save tasks in the default `App` Durable Object using SQLite. Show the saved tasks when I reload the page.”
+- **Scalev CLI** — In an empty folder, run `scalev apps setup`. Select or create an app, then choose **Server with SQLite** from the [CLI starter menu](/docs/build-an-app#choose-a-cli-starter). To try it locally before linking an app, follow the [task list cookbook](/docs/build-a-crud-app).
+- **Existing code** — Keep your project files and [configure your Worker](/docs/apps-runtime#use-an-existing-codebase) in `scalev.json`.
+
+With the default [handler](/docs/apps-runtime#use-an-existing-codebase), requests that miss your static files reach the same `App` object. In a method of that class, use `this.ctx.storage.sql`.
 
 ```js
 const sql = this.ctx.storage.sql

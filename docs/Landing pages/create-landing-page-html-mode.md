@@ -22,14 +22,16 @@ The type is fixed when you create the page. A checkout page also locks its store
 
 ## Create the page in the dashboard
 
-1. Open **Pages**, then choose **HTML Sales Page** or **HTML Checkout Page** from the new-page menu.
-2. For a checkout page, open the **Context** tab and set **Store Context**, then **Products** and **Bundle Price Options**, and the action after checkout succeeds. Store Context is locked after the page is saved.
+1. Start in the list for the type of page you want.
+   - For a sales page, go to **Landing Pages → + Create Landing Page → HTML Sales Page**.
+   - For checkout, go to **Checkout Flows → + Create Checkout Flow → HTML Checkout Page**.
+2. For checkout, open the **Code** tab and choose **Configure** in **Product Source**. Select a store and at least one product variant or bundle price option. Use **After Checkout** to set what happens when an order succeeds. The store locks after the first save.
 3. Open the **Code** tab and select **Open AI Prompt Builder** if you want an AI tool to write the document. Fill in what the page should be, its goal, and the visitor action, choose English or Indonesian, then copy the prompt. See [AI prompts for HTML pages](/docs/example-prompt) for the generated text.
 4. Paste the prompt into ChatGPT or Claude, then bring the returned document back with **Import HTML**. Use **Upload File** for an `.html` file or **Paste HTML** for a full document.
 5. Review the **HTML document** in the **Code** tab. HTML, CSS, and JavaScript stay together in one editor. The preview updates as you type.
 6. Review **Dependencies and diagnostics**. Explicitly allow blocked origins for the relevant directive, or edit the permissions in **Security**. A script permission does not grant API connections.
 7. Upload images in the **Media** tab and copy each file URL into your HTML.
-8. Set the page name, slug, and SEO fields in the **Setting** tab, then save. Publish separately after reviewing the preview and diagnostics.
+8. Set the page name, slug, and SEO fields in the **Settings** tab, then save. Publish separately after reviewing the preview and diagnostics.
 
 **Export** downloads the authored document without the runtime, platform analytics, or runtime tokens.
 

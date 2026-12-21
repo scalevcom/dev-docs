@@ -63,7 +63,7 @@ The **Permanent** setting describes the Scalev product. Your app must still crea
 
 Open the product in Scalev. Where the id sits depends on how many variants the product has:
 
-- **Satu Varian**: the **Informasi Detil** header shows `Unique ID: variant_...` with a **Salin** button beside it.
+- **Satu Varian**: after saving the product, choose **Salin** beside `Unique ID: variant_...` on the product page.
 - Several variants: open the row menu in **Daftar Varian** and choose **Copy Unique ID**. The same id also appears under the title in **Edit Varian**.
 
 A variant only has an id once it is saved, so save a new variant before you look for it.
@@ -128,13 +128,13 @@ Use **PayLink**, not the deprecated all-in-one **ALL E-Payment** (`invoice`) opt
 
 ## 3. Build the Sales Page
 
-Create a Sales Page for the first visit from ads or campaigns. Explain the offer, one-time price, included access, device or seat limits, refund policy, and support terms.
+Go to **Landing Pages → + Create Landing Page → Sales Page**. Explain the offer, one-time price, included access, device or seat limits, refund policy, and support terms.
 
-Set the primary call to action to **Other Pages**, then select the Checkout Page you create in the next step. Preserve campaign parameters when you intentionally need them for attribution.
+Save the draft. After creating the checkout in the next step, return here, set the primary call to action to **Other Pages** and select your checkout page. Preserve campaign parameters when you intentionally need them for attribution.
 
 ## 4. Build the Checkout Page
 
-Create a Checkout Page for the same store and product.
+Go to **Checkout Flows → + Create Checkout Flow → Checkout Page**. Configure the same store and product under **Product Source**.
 
 Configure the form as follows:
 
@@ -169,16 +169,16 @@ Your app's success page should use neutral copy because the webhook worker and e
 
 Do not provision access from a request to this page. Buyers, crawlers, and attackers can open it directly.
 
-## 5. Enable the webhook events
+## 5. Choose webhook events
 
-Go to **Settings > Developers > Webhooks** and register your app's HTTPS endpoint.
+In **Settings → Developers → Webhooks**, [add an endpoint](/docs/enabling-webhooks) for your app. Keep it **Inactive** until you deploy and test your handler.
 
-Select these events:
+Select these two events.
 
-- `order.created`: Save the order, buyer email, and purchased `variant_unique_id` values.
-- `payment.received`: Mark the purchase as paid and provision access.
+- On **Order Created** (`order.created`), save the order, buyer email and purchased `variant_unique_id` values.
+- On **Payment Received** (`payment.received`), mark the purchase as paid and provision access.
 
-You can also select `payment.failed` if you want to record payment conflicts or alert support.
+You can also select **Payment Failed** (`payment.failed`) if you want to record payment conflicts or alert support.
 
 Do not use `order.status_changed` with `status == "confirmed"` as the payment signal. Order workflow status and payment status are separate. `payment.received` is the stable payment event and is sent when payment status becomes `paid` or `settled`.
 
@@ -195,7 +195,7 @@ See [Webhook events](/docs/webhook-events), [Payload example](/docs/payload-exam
 
 Scalev signs the exact request body with HMAC-SHA256 and sends the Base64 signature in `X-Scalev-Hmac-Sha256`. Verify the raw bytes before parsing JSON.
 
-The following example runs on a Node.js server with Express. For [Scalev Apps](/docs/apps-runtime#supported-languages-and-frameworks), use a Worker request handler and preserve the raw bytes for signature verification. The example verifies the signature, writes the event to a durable inbox, and only then acknowledges it. Implement `webhookInbox.insert` with your database and add a unique constraint on `event_unique_id`. Implement `isDuplicateKey` to recognize only conflicts on that constraint.
+The following example runs on a Node.js server with Express. For [Scalev Apps](/docs/apps-runtime#supported-languages-and-frameworks), use a Worker request handler and preserve the raw bytes for signature verification. The handler verifies every signature. It acknowledges the endpoint test immediately and stores regular events in a durable inbox before acknowledging them. Implement `webhookInbox.insert` with your database and add a unique constraint on `event_unique_id`. Implement `isDuplicateKey` to recognize only conflicts on that constraint.
 
 ```js
 import crypto from "node:crypto";
@@ -243,7 +243,16 @@ app.post(
       return res.sendStatus(400);
     }
 
-    if (!event.unique_id || !event.event || !event.data?.id) {
+    if (!event?.unique_id || typeof event.event !== "string" || !event.event) {
+      return res.sendStatus(400);
+    }
+
+    // Scalev sends an empty data object when you save an active endpoint.
+    if (event.event === "business.test_event") {
+      return res.sendStatus(204);
+    }
+
+    if (!event.data?.id) {
       return res.sendStatus(400);
     }
 
@@ -310,13 +319,15 @@ For a new user, create a pending account and email a single-use set-password lin
 
 ## Test locally
 
-Use a disposable database, a fake email sender and a test signing secret. Sign a [sample payload](/docs/payload-example) over its exact JSON bytes. Send it twice to the local webhook endpoint. Both deliveries should succeed and leave one inbox record. Change a byte while keeping the old signature. Expect 401 and no new record.
+Use a disposable database, a fake email sender and a test signing secret. Send the signed [test event](/docs/enabling-webhooks#handle-the-test-event) to the local endpoint. Expect HTTP 204, no inbox record and no change in access.
+
+For `order.created`, put the [sample payload](/docs/payload-example) in `data`. Include `event`, `unique_id` and `timestamp` at the top level. Sign the exact bytes of the entire body and send it twice. Both deliveries should succeed and leave one inbox record. Change a byte while keeping the old signature. Expect 401 and no new record.
 
 Simulate `payment.received` before `order.created`. Process both records and confirm exactly one account, one entitlement and one email job. A payment for another variant must grant nothing.
 
 ## Deploy and verify
 
-Deploy your webhook handler and background worker with a separate test configuration. Point the test business at the public HTTPS endpoint and confirm a signed event reaches the inbox. Private Apps Preview requires an access check before the handler can run. Use a dedicated public test deployment with signature verification enabled.
+Deploy your webhook handler and background worker with a separate test configuration. In the test business, set the endpoint to **Active** and choose **Save Endpoint**. Confirm the signed test succeeds. Trigger a real event in the test business and check the inbox. Private Apps Preview requires an access check before the handler can run. Use a dedicated public test deployment with signature verification enabled.
 
 Test with a non-production business and gateway before launching a campaign.
 

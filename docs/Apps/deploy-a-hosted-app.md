@@ -32,7 +32,7 @@ A [managed business API connection](/docs/use-the-scalev-api-in-apps) can reach 
 You can deploy to Preview from the dashboard, from Apps AI, or with the CLI. Each deployment gets a build number, such as **v7**, that the rest of the dashboard uses.
 
 - **Latest source.** On the app page or in Apps AI, choose **Buat Preview** (Create Preview) the first time, then **Perbarui Preview** (Update Preview).
-- **Any version.** Open **Riwayat** (History) → **Versi** (Versions). The list shows every commit on the default branch and every CLI upload, newest first, with its build number or **Belum di-deploy** (Awaiting first deployment). Choose **Deploy ke Preview** (Deploy to Preview) next to the version you want. Choose **Tampilkan versi sebelumnya** (Show earlier versions) to see older ones.
+- **A specific commit.** On the **App** tab, open **Riwayat** (History) → **Versi** (Versions). Choose **Deploy ke Preview** (Deploy to Preview) for a commit that has no build yet or whose build failed. For a ready build, you can [publish or roll back](#publish-to-production) directly. Choose **Tampilkan versi sebelumnya** (Show earlier versions) for older entries.
 - **From your computer.** In a linked app directory, run `scalev apps deploy`. The CLI builds on your computer, uploads the result, and prints the Preview URL. Add `--json` to get `preview_url` and `deployment_id` in the output. `scalev apps preview` prints the URL of the current Preview build. To open or call Preview, see [Open Preview from the CLI](#open-preview-from-the-cli).
 
 Builds from the CLI show up in **Versi** as **Upload dari CLI** (Upload from the CLI).
@@ -78,7 +78,7 @@ Each environment stores uploaded files separately from builds. Before you publis
 Publishing makes Production serve the exact Preview build you select. Deploy later changes to Preview before publishing them.
 
 - **The current Preview.** On the Production card, choose **Publish v7** (the button shows the build number).
-- **An earlier build.** In **Riwayat**, choose **Publish** next to the build.
+- **Another ready build.** Under **Riwayat → Versi**, find the build number. Choose **Rollback** if it’s older than the current Production build, or **Publish** otherwise. The current Production build has no promotion button.
 - **Build and publish in one step.** Choose **Perbarui & publish** (Update & publish), or **Buat Preview & publish** for the first build. Scalev builds the latest source, deploys it to Preview, and then publishes the same build.
 
 With the CLI:
@@ -104,7 +104,7 @@ scalev apps publish --deployment "$deployment_id"
 
 ## Roll back or take Production offline
 
-- **Roll back.** In **Riwayat**, choose **Rollback** next to an earlier build. With the CLI, run `scalev apps rollback --deployment DEPLOYMENT_ID`. Any ready build can be the target. Production's data and secrets stay as they are.
+- **Roll back.** In **Riwayat → Versi**, choose **Rollback** next to an earlier ready build. With the CLI, run `scalev apps rollback --deployment DEPLOYMENT_ID`. Any ready build can be the target. Production's data and secrets stay as they are.
 - **Take Production offline.** Choose **Nonaktifkan Production** (Deactivate Production), or run `scalev apps unpublish`. Production stops serving the app. Its [Durable Objects](/docs/apps-database#scale-with-your-own-durable-objects) stop too: their alarms stop running your code, and their WebSockets close. Data stays. Preview keeps working, and you can publish again later.
 
 ## Deploy to Preview automatically

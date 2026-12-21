@@ -6,7 +6,7 @@ hidden: false
 metadata:
   robots: index
 ---
-The following is the examples of the content of `data` field in a webhook event.
+Each example below shows only the `data` field. To test a handler, put the example inside a [webhook event](/docs/webhook-events) with `event`, `unique_id` and `timestamp`, then sign the entire JSON body.
 
 ## `order.created`, `order.epayment_created`, `order.spam_created`, `order.updated`
 

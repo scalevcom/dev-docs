@@ -13,7 +13,7 @@ Turn the [public Stockroom calculator](/docs/host-an-mcp-server) into a service 
 
 ## Before you start
 
-Start with the working calculator and a test buyer. You need a buyer login, an OAuth authorization server compatible with your client, and a trusted record of who can use each product. You can operate your own issuer or use an identity provider. This example adds access checks to your existing systems. You supply the issuer, purchase records and login screens.
+Start with the working calculator and a test buyer. You need a buyer login, an OAuth authorization server compatible with your client, and a trusted record of who can use each product. You can operate your own issuer or use an identity provider. The AI client registers with your issuer. Scalev’s [merchant OAuth](/docs/authorization-with-o-auth) is a separate flow for accessing a merchant’s business data. This example adds access checks to your existing systems. You supply the issuer, purchase records and login screens.
 
 For a one-time purchase, [verify payment before granting access](/docs/sell-one-time-software-with-scalev). For recurring access, [track each paid period](/docs/sell-subscription-software-with-scalev). Start with fictional purchases. A checkout redirect alone never grants access.
 

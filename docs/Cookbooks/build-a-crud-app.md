@@ -23,6 +23,8 @@ You'll start with the Scalev CLI's SQLite template and replace two files. Scalev
 
 ## 1. Start with the SQLite template
 
+Run these commands in a terminal. `scalev apps init` creates the starter locally. You’ll link it to a hosted app after testing.
+
 ```sh
 mkdir task-list
 cd task-list
@@ -240,7 +242,7 @@ To check persistence, add another task. Stop the server with Ctrl+C, run `scalev
 
 ## Deploy and verify
 
-In the `task-list` folder, run `scalev apps setup`. Approve your business in the browser, return to the terminal, and choose **Create a new app**. Name it **Task List**. The CLI links the existing starter files. If you already have an app, select it by name and confirm the target with `scalev apps get`.
+In the `task-list` folder, run `scalev apps setup`. Approve access in the browser if prompted. In the terminal, choose **Create a new app** and enter `Task List`, or select an existing app by name. Setup skips the starter menu because this folder already contains the SQLite project. Check the target with `scalev apps get` before deploying.
 
 ```sh
 scalev apps setup
