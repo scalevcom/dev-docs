@@ -25,7 +25,10 @@ Use this handler inside an `App` class for a local test. The sample check keeps 
 async fetch() {
   const ai = this.env.AI
   if (!(await ai.models()).sample) return new Response("Use a local sample", { status: 403 })
-  const job = await ai.text({ prompt: "Write a short coffee ad in Indonesian." })
+  const job = await ai.text({
+    model: "deepseek",
+    prompt: "Write a short coffee ad in Indonesian."
+  })
   return Response.json(await ai.jobs.get(job.id))
 }
 ```
@@ -34,7 +37,7 @@ Local development, the private editor, and hosted Preview with paid AI off retur
 
 ## Set spending limits
 
-In the app's **AI di aplikasi** section, choose **Preview** or **Production**. Enable paid AI, select the default models, and save. Each environment has its own management permission and starts with paid AI off. Deploy an updated Preview and publish it when you're ready to use the binding on an existing app. Publishing promotes your code. Your settings and files stay in each environment.
+Open your app’s **AI** tab. Enable paid AI for **Preview** or **Production**, set optional Volt limits, and save that environment. The tab shows spending, reservations and reset times for each environment. Each environment has its own management permission and starts with paid AI off. Deploy an updated Preview and publish it when you're ready to use the binding on an existing app. Publishing promotes your code. Your settings and files stay in each environment.
 
 - Each environment shares one daily limit and one monthly limit across its four generation types. You can set either, both, or leave both blank. A blank limit allows spending up to the available balance and any other applicable limit.
 - Anyone who can deploy code to an enabled environment can use its budget. This includes code deployed through automatic Preview updates. With both fields blank, spending can use future top-ups, including Auto Charge.
@@ -42,7 +45,16 @@ In the app's **AI di aplikasi** section, choose **Preview** or **Production**. E
 
 ## Choose a model and options
 
-Call `await env.AI.models()` on a hosted app to read `defaults` and `models`. Each listed model includes its `id`, generation `kind`, supported fields, option schema, and schema version. Your defaults stay selected until you change them. To choose a different available model for one job, pass its `model` ID.
+Choose the model in your server code on each call. Pass the model ID in `model`. Two calls in the same app can choose different models for the same task. Each choice applies to that request only.
+
+Use the hosted catalog to find the IDs available for a given generation type. Each entry includes its supported fields, option schema, and schema version.
+
+```js
+const { models } = await env.AI.models()
+const imageModels = models.filter(({ kind }) => kind === "image")
+```
+
+Use the same model ID when you quote, submit, and retry a job. Calls that omit `model` use the original model for that generation type, listed below.
 
 Each function accepts an options object. All four accept `model`, `modelOptions`, `quoteId` and `idempotencyKey`. Use the current model's schema for `modelOptions`. A validation error includes `code: "invalid_option"`, the field, and supported values.
 
@@ -55,6 +67,7 @@ Each function accepts an options object. All four accept `model`, `modelOptions`
 
 ```js
 const copy = await env.AI.text({
+  model: "deepseek",
   prompt: "Write one headline for a new coffee roast.",
   maxTokens: 100,
   modelOptions: { reasoning: "low" },
@@ -62,6 +75,7 @@ const copy = await env.AI.text({
 })
 
 const clip = await env.AI.video({
+  model: "veo-3.1-fast",
   prompt: "Move slowly around the coffee bag.",
   references: [{ url: "https://example.com/coffee.jpg" }],
   duration: 6, resolution: "720p",
@@ -70,6 +84,7 @@ const clip = await env.AI.video({
 })
 
 const voice = await env.AI.audio({
+  model: "eleven-flash-v2-5",
   text: "Temukan rasa baru di setiap cangkir.",
   language: "id", voice: "JBFqnCBsd6RMkjVDRZzb",
   format: "mp3_44100_128", modelOptions: { speed: 1 },
@@ -85,6 +100,7 @@ In this example, `order` comes from your server after buyer and payment checks. 
 
 ```js
 const options = {
+  model: "flux-2-klein-4b",
   prompt: "Show the product on a pale stone surface in morning light.",
   references: [{ key: order.photoKey }],
   width: 1024, height: 1024,
