@@ -1,17 +1,17 @@
 ---
 title: "Schedule background jobs"
-excerpt: "Run recurring Worker functions on Preview or Production and manage them from the Schedule tab, CLI or API."
+excerpt: "Run a Worker function on a schedule. Choose where it runs and check what it will cost before deploying."
 deprecated: false
 hidden: false
 metadata:
   robots: index
 ---
 
-Use a managed job to sync inventory, produce a daily report or clean up expired files on a schedule. Scalev calls a named function directly inside your Worker, independently of website traffic, domains and browser sessions. Use a [Durable Object alarm](/docs/build-an-app#scale-with-your-own-durable-objects) for a reminder tied to one object. Each object still owns its own alarm independently.
+Use a managed job to sync inventory, produce a daily report or clean up expired files on a schedule. Scalev calls a named function directly inside your Worker, independently of website traffic, domains and browser sessions. Use a [Durable Object alarm](/docs/apps-database#scale-with-your-own-durable-objects) for a reminder tied to one object. Each object still owns its own alarm independently.
 
-## Create a daily report
+## Define a scheduled handler
 
-Use the latest Scalev CLI (`npm install -g @scalev/cli@latest`). Put the following in `scalev.json`. Keep your existing app ID, build command and assets if you have them. This example runs at 08:00 Jakarta time, only after you publish to Production. Restrict real email, inventory writes and other customer-facing changes to Production unless the testing environment uses isolated services.
+[Install the CLI](/docs/scalev-cli#install-the-cli). Put the following in `scalev.json`. Keep your existing app ID, build command and assets if you have them. This example runs at 08:00 Jakarta time, only after you publish to Production. Restrict real email, inventory writes and other customer-facing changes to Production unless the testing environment uses isolated services.
 
 ```json
 {
@@ -68,7 +68,7 @@ Use a five-field cron expression with minute, hour, day of month, month and day 
 
 ## Estimate usage before deploying
 
-**One job every five minutes in both environments uses 69,120 requests in 30 days.** Preview and Production share 100,000 free requests per app each UTC month. Requests above that amount cost Volt. Visitors can still open the app. See [Apps hosting and Volt](/docs/apps-hosting-billing) for an example that includes visitor traffic.
+Each dispatch counts as four hosting requests. Preview and Production share an allowance. [Estimate job and visitor traffic together](/docs/apps-hosting-billing#estimate-a-scheduled-job) before activating a schedule.
 
 | Frequency | Runs in 30 days | Hosting requests in one environment |
 | --- | ---: | ---: |
@@ -81,7 +81,7 @@ Multiply by the number of environments. Each dispatch, including a manual run, f
 
 ## Test and manage jobs
 
-Start with `scalev apps schedules run daily-report --local`. It uses local storage and zero hosting requests. External services your code calls may still make real changes. Use test credentials. [Deploy the app](/docs/deploy-a-hosted-app) and select the environment in the **Schedule** tab. Only Production will list this example. Choose **Pause** to stop automatic runs or **Resume** to restart at the next scheduled time. **Run now** runs the job once and leaves its pause state unchanged.
+Start with `scalev apps schedules run daily-report --local`. It uses local storage and zero hosting requests. External services your code calls may still make real changes. Use test credentials. [Deploy the app](/docs/deploy-a-hosted-app) and select the environment in the **Schedule** tab. The dashboard calls each job a Task. This example appears in Production after you publish. You need **Apps Deploy** to control runs. Choose **Pause** to stop automatic runs or **Resume** to restart at the next scheduled time. **Run now** runs the job once and leaves its pause state unchanged.
 
 The following commands are independent. Choose the action and environment you intend.
 
@@ -103,5 +103,9 @@ Use `--json` for scripts. Reuse the same idempotency key for a lost manual respo
 
 - **Missing or paused**. Check the selected environment and artifact. Publishing and rolling back use the chosen build. Pauses survive a redeploy by name. Removing a job stops it. Recent history remains available by name via the API or CLI. A failed deployment keeps the previous release.
 - **Skipped**. An overlapping or missed job is skipped. Check your plan, the suspension notice under **Apps**, and the deployment state. Taking Production offline stops Production jobs. Moving an app to **Sampah** stops jobs in both environments. After a plan downgrade you can still read history and pause jobs.
-- **Failed or timed out**. Check the last seven days in the **Schedule** tab. Follow **Log server** with `hosted_app:logs:read`. Verify the correct environment's secrets. Check the [execution limits](/docs/deploy-a-hosted-app#limits) for CPU time, subrequests and elapsed time.
+- **Failed or timed out**. In **Schedule**, open **Riwayat 7 hari** for the job. For runs with a request ID, choose **Log server**. You need `hosted_app:logs:read`. Verify the correct environment's secrets. Check the [execution limits](/docs/apps-hosting-billing#limits) for CPU time, subrequests and elapsed time.
 - **Uncertain**. Verify any external effects before another manual run. Scalev runs each occurrence at most once and proceeds directly to the next scheduled time.
+
+## Try a cookbook
+
+[Sell software by subscription](/docs/sell-subscription-software-with-scalev) and schedule a reconciliation check for missed events.

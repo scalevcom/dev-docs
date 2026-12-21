@@ -1,16 +1,15 @@
 ---
-title: "Build a real-time app with Durable Objects"
-excerpt: "Give each chat room its own Durable Object with SQLite, WebSockets, and an alarm, then add a live room list and per-visitor rate limits."
+title: "Build a real-time chat app"
+excerpt: "Give each room a Durable Object and use WebSockets to send messages to everyone in that room."
 deprecated: false
 hidden: false
 metadata:
   robots: index
 ---
-Use this cookbook to build an app that many people use at once, such as a chat, a shared editor, or a live dashboard. Each chat room gets its own Durable Object, with its own SQLite database and its own WebSocket connections. Each room handles its own traffic, so the app scales as you add rooms.
 
 ## What you will build
 
-A chat app where:
+Build a chat app with independent rooms.
 
 - Every room is a `ChatRoom` object, created the first time someone opens it.
 - Browsers connect to their room over a WebSocket and get new messages as they're sent.
@@ -21,13 +20,17 @@ A chat app where:
 
 You need:
 
-- A Scalev business on the Lite plan or higher, and the **Apps Update** and **Apps Deploy** permissions.
+- A Scalev business on the Lite plan or higher, an available app slot and the [Apps List, Read, Create and Deploy permissions](/docs/manage-apps#give-your-team-access).
 - Node.js 22 or later.
-- Install the latest Scalev CLI with `npm install -g @scalev/cli@latest`.
+- [Scalev CLI](/docs/scalev-cli#install-the-cli).
 
-## Create the app
+## How it works
 
-In an empty folder, run `scalev apps setup`. Approve your business in the browser. In the terminal, choose **Create a new app**, enter **Chat** and pick **Real-time app with Durable Objects**.
+Each browser opens a WebSocket to the Worker. The Worker routes it by room name to a [Durable Object](/docs/apps-database#scale-with-your-own-durable-objects). Each object keeps a separate SQLite history and sends new messages to the sockets in that room.
+
+## 1. Create the app
+
+In an empty folder, run `scalev apps setup`. Approve access in the browser if prompted. In the terminal, choose **Create a new app**, enter `Chat` and pick **Real-time app with Durable Objects** from the [CLI starter menu](/docs/build-an-app#choose-a-cli-starter).
 
 ```sh
 scalev apps setup
@@ -35,11 +38,9 @@ npm install
 scalev apps dev
 ```
 
-Open `http://localhost:8792` in two browser windows. A message sent in one window appears in the other right away. Change the room name in one window to join a different room.
+## 2. Check the generated Worker
 
-`scalev apps dev` keeps each room's data in `.scalev/`, so messages stay when you restart it.
-
-## How it fits together
+The starter already includes the room implementation. Use these excerpts to follow a message from the browser to the room and back.
 
 ### Declare the classes in `scalev.json`
 
@@ -126,22 +127,46 @@ socket.onmessage = (event) => console.log(JSON.parse(event.data));
 socket.onopen = () => socket.send("Hello");
 ```
 
-## Deploy and try it
+## Test locally
+
+Open the printed local URL, usually `http://localhost:8792`, in two browser windows. A message sent in one window appears in the other right away. Change the room name in one window to join a different room.
+
+`scalev apps dev` keeps each room's data in `.scalev/`, so messages stay when you restart it.
+
+Send another message. Only the window in the new room should see it. Rejoin the original room and check its history.
+
+## Deploy and verify
+
+Stop the local server, then deploy the starter and open Preview.
 
 ```sh
-scalev apps deploy
+scalev apps deploy --json
 scalev apps preview open
 ```
 
-Preview is private. `scalev apps preview open` gives your browser access for an hour. Open the link in a second window to chat with yourself. When it works, publish the build:
+Preview is private. `scalev apps preview open` gives your browser access for an hour. Open the link in a second window to chat with yourself. Anyone who can reach the demo can join any room. Use fictional messages. For private rooms, check the user and their membership before accepting a connection.
+
+## Before you publish
+
+- **Deploys keep your data.** Deploying, publishing, and rolling back update the code and preserve the rooms. Write schema changes that work on existing rows, such as `CREATE TABLE IF NOT EXISTS` and `ALTER TABLE ... ADD COLUMN`.
+- **Removing a class keeps its data.** Its objects answer HTTP 410 until you add the class back. Scalev retains each class and its data under the original class name.
+- **WebSockets count when they connect.** Each connection counts as one hosting request when it opens.
+- **Taking Production offline stops the rooms.** Alarms stop running your code and WebSockets close. Publishing again brings the rooms back with their data.
+- **Check access.** Test that a signed-out visitor cannot join a private room or read its history.
+
+See [What your server code can use](/docs/apps-runtime#what-your-server-code-can-use) for everything your Durable Objects can do, and [Limits](/docs/apps-hosting-billing#limits) for the limits that apply.
+
+Use a native alarm for a room-specific reminder. For recurring work across rooms, use a [managed schedule](/docs/schedule-background-jobs) in the Worker and reach each room through its declared namespace.
+
+When ready, publish the reviewed build.
 
 ```sh
 scalev apps publish --deployment DEPLOYMENT_ID
 ```
 
-Use the `deployment_id` that `scalev apps deploy --json` prints. Preview and Production have separate rooms and data.
+Use the `deployment_id` from the Preview deployment. Preview and Production have separate rooms and data.
 
-## Grow the app
+## Optional extensions
 
 ### List the rooms
 
@@ -192,10 +217,10 @@ One object handles about 1,000 requests a second, and every room reports to this
 
 ### Limit each visitor
 
-Give each visitor their own small object, keyed by IP address. Add it to `scalev.json`:
+Give each visitor their own small object, keyed by IP address. Merge the `LIMITS` binding into `durableObjects` in `scalev.json`. Keep your existing fields and bindings.
 
 ```json
-"durableObjects": { "ROOMS": "ChatRoom", "LIMITS": "RateLimiter" }
+{ "durableObjects": { "ROOMS": "ChatRoom", "LIMITS": "RateLimiter" } }
 ```
 
 ```js
@@ -231,7 +256,7 @@ if (!(await env.LIMITS.getByName(ip).take(20, 60_000))) {
 }
 ```
 
-Calls to your own Durable Objects are exempt from the [250-subrequest limit per HTTP request](/docs/deploy-a-hosted-app#limits).
+Calls to your own Durable Objects are exempt from the [250-subrequest limit per HTTP request](/docs/apps-hosting-billing#limits).
 
 ### Show who's online
 
@@ -247,16 +272,3 @@ const people = this.ctx.getWebSockets().map((socket) => socket.deserializeAttach
 ```
 
 Send the list to everyone when someone joins, and again from `webSocketClose(socket)`, leaving out the socket that closed.
-
-## Good to know
-
-- **Deploys keep your data.** Deploying, publishing, and rolling back update the code and preserve the rooms. Write schema changes that work on existing rows, such as `CREATE TABLE IF NOT EXISTS` and `ALTER TABLE ... ADD COLUMN`.
-- **Removing a class keeps its data.** Its objects answer HTTP 410 until you add the class back. Scalev retains each class and its data under the original class name.
-- **WebSockets count when they connect.** Each connection counts as one hosting request when it opens.
-- **Taking Production offline stops the rooms.** Alarms stop running your code and WebSockets close. Publishing again brings the rooms back with their data.
-- **This example is public.** Anyone with the link can join any room. Add authentication before you use it for anything private.
-
-See [What your server code can use](/docs/build-an-app#what-your-server-code-can-use) for everything your Durable Objects can do, and [Limits](/docs/deploy-a-hosted-app#limits) for the limits that apply.
-
-
-Use a native alarm for a room-specific reminder. For recurring work across rooms, use a [managed schedule](/docs/schedule-background-jobs) in the Worker and reach each room through its declared namespace.

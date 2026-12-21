@@ -1,22 +1,24 @@
 ---
-title: "Introduction"
-excerpt: "Build storefront, customer, and authenticated business integrations with Scalev API v3."
+title: "Start with Scalev"
+excerpt: "Choose the guide for the work you want to do, from publishing your first app to connecting an existing store."
 deprecated: false
 hidden: false
 metadata:
   robots: index
 ---
-Scalev API v3 is a headless commerce API for storefront, customer, and authenticated business integrations. You can use it to power catalog, cart, checkout, orders, subscriptions, digital product access, and related commerce workflows in your own app or system.
-
-This introduction covers the base URL, authentication families, response format, status codes, rate limits, and pagination model.
 
 ## Start here
 
-- **[Choose an auth method](/docs/authentication-with-api-key)** — Use API keys for server-side integrations, or OAuth when you need a merchant authorization flow.
-- **[Authorize with OAuth](/docs/authorization-with-o-auth)** — Connect a Scalev business account to your application with the OAuth authorization flow.
-- **[Use the Scalev CLI](/docs/scalev-cli)** — Sign in, switch businesses, deploy apps, edit pages and send transactional email. Browse the [command reference](/docs/scalev-cli-commands) or [set up a coding agent](/docs/scalev-cli-automation).
-- **[Connect AI assistants](/docs/scalev-mcp-connector)** — Use the Scalev MCP connector to give supported AI assistants OAuth-approved access to Scalev.
-- [Learn about Apps](/docs/about-apps) and see what your business can build on Scalev.
+You can host your own app on Scalev or connect Scalev to an existing site, backend or AI assistant.
+
+| Your goal | Where to start |
+| --- | --- |
+| Host a website, internal tool or API | [About Apps](/docs/about-apps) → [Build your first app](/docs/build-an-app) → [Deploy and roll back](/docs/deploy-a-hosted-app) |
+| Connect an existing system to Scalev | Use a [business API key](/docs/authentication-with-api-key) for your business or [OAuth](/docs/authorization-with-o-auth) for other merchants. See [API basics](#base-url) below. |
+| Build a shopping experience | Use the [Storefront API](/docs/storefront-api-overview) for your own frontend or [create an HTML landing page](/docs/create-landing-page-html-mode) for a hosted sales or checkout page. |
+| Give your AI assistant access to a Scalev business | [Connect an AI assistant](/docs/scalev-mcp-connector) and choose what it can access. |
+| Give your customers AI tools | [Host an MCP server](/docs/host-an-mcp-server) and optionally [sell skills over MCP](/docs/sell-mcp-skills). |
+| Work from a terminal or a coding agent | [Install Scalev CLI](/docs/scalev-cli), [choose a skill](/docs/scalev-cli-automation#install-skills-for-your-agent) or browse the [command reference](/docs/scalev-cli-commands). |
 
 ## Build your integration
 
@@ -28,13 +30,19 @@ This introduction covers the base URL, authentication families, response format,
 - **[Browse the API reference](/reference)** — Inspect endpoints, parameters, request bodies, and response schemas from the interactive API reference.
 - **[Read the changelog](/changelog)** — Follow product updates and documentation changes as the API evolves.
 
+## Try a cookbook
+
+Build a [task list](/docs/build-a-crud-app), a [live chat](/docs/build-a-real-time-app-with-durable-objects), an [order dashboard](/docs/order-dashboard) or an [editorial CMS with file uploads and AI summaries](/docs/article-cms).
+
+For commerce projects, [build a browser storefront](/docs/build-a-browser-only-storefront), [sell software for a one-time payment](/docs/sell-one-time-software-with-scalev) or [sell software by subscription](/docs/sell-subscription-software-with-scalev).
+
 ## Base URL
 
 ```text
 https://api.scalev.com
 ```
 
-All documented endpoints in this reference live under the `/v3` namespace.
+The Scalev API uses the `/v3` namespace. The following sections cover authentication, response formats, status codes, rate limits and pagination.
 
 ## Authentication
 

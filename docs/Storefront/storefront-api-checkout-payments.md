@@ -1,11 +1,12 @@
 ---
-title: "Checkout and Payments"
+title: "Checkout and payments"
 excerpt: "Prepare shipping, compute totals, create guest orders, and render payment instructions."
 deprecated: false
 hidden: false
 metadata:
   robots: index
 ---
+
 Storefront API checkout uses the same buyer-facing checkout concepts as the Scalev-hosted storefront. A browser storefront can prepare delivery options, compute the checkout summary, create a guest order, read the public order, and create or reuse payment instructions directly through the Storefront API.
 
 The Storefront API lets your storefront render its own payment page. Use the public order and payment responses to show buyer-facing instructions directly in your UI. The order-level `payment_url` is deprecated and remains available for backward compatibility only. Always use `redirect_url` for checkout navigation, including PayLink; do not fall back to `payment_url`.
@@ -407,3 +408,7 @@ They use `Authorization: Bearer <customer_access_token>`, not the Storefront API
 Customer checkout summary uses the selected courier service, warehouse, destination, payment method, and either direct `items` or the referenced customer cart to recompute shipping cost server-side. A client-supplied `shipping_cost` is only a compatibility value and is not the authoritative amount.
 
 Authenticated customer checkout handles fees the same way as guest checkout: Scalev calculates Other Charges and Service Fee from the store's settings, the request carries no fee fields, and the storefront refreshes the summary when checkout inputs change and renders `other_income` and `service_fee` as separate rows.
+
+## Try a cookbook
+
+[Build a browser storefront](/docs/build-a-browser-only-storefront) to connect payment instructions to a cart and an order status page.

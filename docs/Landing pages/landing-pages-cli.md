@@ -6,6 +6,7 @@ hidden: false
 metadata:
   robots: index
 ---
+
 Use `scalev pages` from any directory with Node.js 22 or newer. Page authoring supports HTML Mode only. Builder mode is deprecated.
 
 See [Scalev CLI](/docs/scalev-cli) to switch businesses, check permissions and update the CLI. See the [Pages commands](/docs/scalev-cli-commands#pages-and-saved-displays) for syntax and the [CLI to API mapping](/docs/scalev-cli-reference#pages-and-saved-displays) for HTTP requests.
@@ -13,7 +14,6 @@ See [Scalev CLI](/docs/scalev-cli) to switch businesses, check permissions and u
 ## Set up a page folder
 
 ```sh
-npm install -g @scalev/cli@latest
 mkdir my-page
 cd my-page
 scalev pages setup

@@ -1,24 +1,31 @@
 ---
-title: "Build a CRUD app"
-excerpt: "Build a shared task list with a browser form, four HTTP routes, and the SQLite database built into Scalev Apps."
+title: "Build a task list with SQLite"
+excerpt: "Create a shared task list for a print shop. Save a task, find it in another tab, edit its quantity and delete it."
 deprecated: false
 hidden: false
 metadata:
   robots: index
 ---
 
+## What you will build
+
 Build a task list for a print shop. Add `Print 100 invitations`, reload the page to see the saved task, change the quantity to 150, then delete the task when the order ships. Those four actions are **create, read, update, and delete** (CRUD).
 
-You'll start with the Scalev CLI's SQLite template and replace two files. Scalev serves your page as a static file. When the page calls `/api/tasks`, Scalev sends the request to a Durable Object called `App`. It runs your server code and stores tasks in its own SQLite database. Everyone who opens the app in the same environment shares one list.
+## Before you start
+
+Use Node.js 22 or later and [Scalev CLI](/docs/scalev-cli#install-the-cli). You can run the whole example locally before creating an app.
 
 > Use sample data. Anyone who can open this demo can read, change, and delete every task. Keep it local or in a private Preview until you add sign-in and check permissions on the server.
 
-## Start with the SQLite template
+## How it works
 
-Use Node.js 22 or later. You can run the entire example locally before creating a Scalev app.
+You'll start with the Scalev CLI's SQLite template and replace two files. Scalev serves your page as a static file. When the page calls `/api/tasks`, Scalev sends the request to a Durable Object called `App`. It runs your server code and stores tasks in its own [SQLite database](/docs/apps-database). Everyone who opens the app in the same environment shares one list.
+
+## 1. Start with the SQLite template
+
+Run these commands in a terminal. `scalev apps init` creates the starter locally. You’ll link it to a hosted app after testing.
 
 ```sh
-npm install -g @scalev/cli@latest
 mkdir task-list
 cd task-list
 scalev apps init --template sqlite
@@ -27,7 +34,7 @@ npm install
 
 Keep the generated `scalev.json`. It points `worker` at `src/worker.js` and `assets` at `dist`, where Vite puts the built page. Scalev provisions the SQLite database and its binding. The default handler serves build files first and routes all other requests to `App.fetch`.
 
-## Create the task API
+## 2. Create the task API
 
 These routes belong to your app. The browser sends `POST` and `PATCH` requests with `Content-Type: application/json`. The examples below use `1` as the ID of the first task.
 
@@ -115,7 +122,7 @@ Follow a task through the queries in `this.ctx.storage.sql`.
 
 Each `?` takes a separate argument to `sql.exec`. That keeps the SQL statement intact even when a title contains a quote, such as `Print O'Brien invitations`.
 
-## Add the browser form
+## 3. Add the browser form
 
 Replace `index.html` at the root of the app. The page uses the ID from the API for **Save** and **Delete**. It puts each title in an input's `value` so the browser treats it as plain text.
 
@@ -209,7 +216,7 @@ Replace `index.html` at the root of the app. The page uses the ID from the API f
 
 The page builds URLs relative to `document.baseURI` so you can use the same code locally and on Preview. After a successful change, it reads the list again. A delete returns an empty response, so `api` skips JSON parsing for `204`.
 
-## Try all four actions
+## Test locally
 
 From the app folder, start the local server.
 
@@ -233,9 +240,9 @@ Open [http://localhost:8792](http://localhost:8792). A new database shows **Add 
 
 To check persistence, add another task. Stop the server with Ctrl+C, run `scalev apps dev` again, and refresh the page. Your task is still there because the CLI keeps local data in `.scalev/`. Restart the server the same way after editing the code.
 
-## Try it in a private Preview
+## Deploy and verify
 
-In the `task-list` folder, run `scalev apps setup`. Approve your business in the browser, return to the terminal, and choose **Create a new app**. Name it **Task List**. The CLI links the existing starter files. If you're already signed in, use `scalev apps link` instead.
+In the `task-list` folder, run `scalev apps setup`. Approve access in the browser if prompted. In the terminal, choose **Create a new app** and enter `Task List`, or select an existing app by name. Setup skips the starter menu because this folder already contains the SQLite project. Check the target with `scalev apps get` before deploying.
 
 ```sh
 scalev apps setup
@@ -245,4 +252,6 @@ scalev apps preview open
 
 Expect an empty list on the first deployment. Local development, Preview, and Production each have their own database. Add a task in Preview and run `scalev apps preview fetch /api/tasks` to read it with your Scalev login. Deploy again to see that Preview keeps its rows.
 
-Before [publishing to Production](/docs/deploy-a-hosted-app#publish-to-production), add access checks to every route. Preview protects the demo while you test it. Production visitors can call the API directly, even if you hide the buttons.
+## Before you publish
+
+Add access checks to every route. Sign out of the app, keep your Preview access and confirm a direct `POST /api/tasks` fails without creating a task. Production visitors can call the API directly, even if you hide the buttons. [Publish the reviewed build](/docs/deploy-a-hosted-app#publish-to-production) only when these checks pass.

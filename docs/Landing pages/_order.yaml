@@ -1,6 +1,6 @@
-- landing-pages-api
-- landing-pages-cli
-- html-mode-runtime
 - create-landing-page-html-mode
-- example-prompt
+- landing-pages-cli
+- landing-pages-api
+- html-mode-runtime
 - html-mode-checkout-success-paths
+- example-prompt
