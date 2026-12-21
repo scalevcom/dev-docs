@@ -9,7 +9,7 @@ metadata:
 
 ## What you will build
 
-Give a content editor two actions. They can attach a cover image or PDF to an article and request a two-sentence summary of the article text. Only the text goes to the AI provider.
+Give a content editor two actions. They can attach a cover image or PDF to an article and request a two-sentence summary of the article text. Only the text goes to the AI provider. This example uses your own provider key. To pay for summaries with your business’s Volt balance, use [AI generation](/docs/generate-with-ai) with `env.AI.text`.
 
 ## Before you start
 

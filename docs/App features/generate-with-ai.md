@@ -11,6 +11,8 @@ Use `env.AI` in server-side Worker code or `this.env.AI` in the main `App` Durab
 
 For example, you can sell a product photo. Keep the creative instructions on the server. Verify that the buyer owns a paid order, submit a job for that order item, and let the buyer return later to collect the photo. You set the price the buyer pays. Scalev charges your business for generation.
 
+For a complete delivery flow, follow [Generate a product video from a photo](/docs/generate-a-product-video). It covers a quote, a reference image, an automatic callback, and a private download.
+
 ## Try a sample
 
 Run the local server from your app folder.
@@ -107,14 +109,17 @@ const options = {
   idempotencyKey: `order:${order.itemId}:photo:v1`
 }
 const quote = await env.AI.quote("image", options)
-if (quote.maximumVolt > order.budgetVolt) throw new Error("Review the budget")
+if (!Number.isSafeInteger(order.budgetVolt) || quote.maximumVolt > order.budgetVolt) {
+  throw new Error("Review the budget")
+}
 const job = await env.AI.image({ ...options, quoteId: quote.quoteId })
+if (job.sample) return Response.json({ sample: true })
 await saveJobForOrder(order.itemId, job.id)
 ```
 
 A quote locks the price terms for five minutes for the same app, environment, and inputs. Request a fresh quote after `invalid_quote`. Each paid job reserves its maximum in whole Volt against the wallet and limits. Check for `insufficient_volt` and `limit_reached` before promising delivery.
 
-Scalev converts the generation cost to rupiah at the configured exchange rate, adds 20%, then rounds each successful generation up to a whole Volt, with a minimum of 1 Volt. Three images priced at 1.20 Volt each after markup cost 6 Volt together. Scalev releases the unused reservation after verifying the result. A failed generation costs 0 Volt. [File storage and hosting usage](/docs/apps-hosting-billing) are separate.
+Scalev converts the generation cost to rupiah at the configured exchange rate, adds 20%, then rounds each successful generation up to a whole Volt, with a minimum of 1 Volt. Three images priced at 1.20 Volt each after markup cost 6 Volt together. Scalev verifies the result, debits the final amount once, and releases the reservation automatically. A failed generation costs 0 Volt. For `veo-3.1-fast`, duration, resolution, and audio determine the price. The video price includes the reference image. [File storage and hosting usage](/docs/apps-hosting-billing) are separate.
 
 ## Deliver the result
 
@@ -133,19 +138,19 @@ return new Response(file.body, {
 })
 ```
 
-For automatic updates, export a callback from the Worker module. The callback runs on the current release in the same environment. Use `event.id` as a unique fulfillment key in your database. Delivery retries reuse that ID. A status check and a callback can reach your app at the same time.
+For automatic updates, export a callback from the Worker module. The callback runs on the current release in the same environment. Delivery retries reuse `event.id`. Use the job ID as your unique fulfillment key across callbacks and status checks. Both paths can reach your app at the same time.
 
 ```js
 export async function onAIEvent(event, env) {
   if (event.type === "generation.completed") {
-    await markReadyOnce(event.id, event.data.output)
+    await markReadyOnce(event.data.id, event.data.output)
   } else if (event.type === "generation.failed") {
-    await recordFailure(event.id, event.data.failure)
+    await recordFailureOnce(event.data.id, event.data.failure)
   }
 }
 ```
 
-Implement the order and fulfillment helpers in your app. Status checks and callback retries cost zero additional generation Volt.
+Implement the order and fulfillment helpers in your app. Scalev settles each job before it delivers the callback. You can close the browser and check the result later. Status checks and callback retries cost zero additional generation Volt.
 
 ## Generate artwork while editing
 

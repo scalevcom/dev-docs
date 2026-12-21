@@ -57,5 +57,6 @@ When you need more features, [store uploads](/docs/store-app-files), [generate c
 ## Try a cookbook
 
 - [Build a task list with SQLite](/docs/build-a-crud-app) to manage print jobs.
+- [Generate a product video](/docs/generate-a-product-video) from a photo and deliver it to the buyer.
 - [Host an MCP server](/docs/host-an-mcp-server) to give an AI client a tool.
 - [Sell skills over MCP](/docs/sell-mcp-skills) to let buyers use your service with their own AI clients.
