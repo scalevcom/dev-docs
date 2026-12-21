@@ -52,10 +52,11 @@ Use **Apps** to host your code. An **OAuth App** lets a merchant give an integra
 
 [Build your first app](/docs/build-an-app) and check it in private Preview. Then [deploy and roll back](/docs/deploy-a-hosted-app) or check the [runtime and configuration](/docs/apps-runtime) for an existing project.
 
-When you need more features, [store uploads](/docs/store-app-files), [schedule background jobs](/docs/schedule-background-jobs) or [send transactional email](/docs/send-transactional-email).
+When you need more features, [store uploads](/docs/store-app-files), [generate content with AI](/docs/generate-with-ai), [schedule background jobs](/docs/schedule-background-jobs) or [send transactional email](/docs/send-transactional-email).
 
 ## Try a cookbook
 
 - [Build a task list with SQLite](/docs/build-a-crud-app) to manage print jobs.
+- [Generate a product video](/docs/generate-a-product-video) from a photo and deliver it to the buyer.
 - [Host an MCP server](/docs/host-an-mcp-server) to give an AI client a tool.
 - [Sell skills over MCP](/docs/sell-mcp-skills) to let buyers use your service with their own AI clients.

@@ -70,11 +70,12 @@ Your server code has:
 
 - [SQLite](/docs/apps-database) in every Durable Object, through `this.ctx.storage.sql`. Preview and Production each have their own data.
 - **File storage** through `env.FILES`, or `this.env.FILES` inside an object. See [Store uploaded files](/docs/store-app-files).
+- [AI generation](/docs/generate-with-ai) through `env.AI` in a Worker or `this.env.AI` in the main `App`. Generate text, images, video and speech using your business’s Volt balance.
 - **Transactional email** through [`EMAIL`](/docs/send-transactional-email) in supported handlers.
 - **Secrets** through `env.SECRET_NAME`. See [Manage server-side secrets](/docs/hosted-app-secrets).
 - **Your Durable Objects** through the bindings you declare in `durableObjects`, and `App`, if you export it, through `env.APP`.
 
-Scalev provides only the listed bindings. Additional bindings such as D1, KV, Queues, and Workers AI stay undefined even when declared in `wrangler.toml` or `wrangler.jsonc`. Declare Durable Objects in `scalev.json`, keep data in SQLite, and keep files in `FILES`.
+Scalev manages these bindings for each environment. The `AI` binding uses Scalev’s model catalog and Volt billing. Declare Durable Objects in `scalev.json`, keep data in SQLite, and keep files in `FILES`.
 
 Each hosted HTTP request can use up to 1 second of CPU time and 250 subrequests, such as `fetch` calls. CPU time measures active processing. Calls to your own Durable Objects are exempt from the subrequest limit.
 
