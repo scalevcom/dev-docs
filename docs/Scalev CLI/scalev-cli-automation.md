@@ -1,11 +1,12 @@
 ---
 title: "Scripts, CI and coding agents"
-excerpt: "Inspect command metadata, handle JSON results, run unattended checks and install the official Apps and Pages skills."
+excerpt: "Run unattended checks, configure scripts and install or update coding skills for Apps, MCP servers and landing pages."
 deprecated: false
 hidden: false
 metadata:
   robots: index
 ---
+
 Use the CLI when your script or agent needs access to files on your machine. Use the [Scalev MCP connector](/docs/scalev-mcp-connector) when an assistant needs remote API access. Each connection uses its own authorization. Check the selected business in both before moving between them.
 
 ## Discover commands without running them
@@ -33,6 +34,10 @@ The command prints the following request.
 ```text
 GET /v3/hosted-apps
 ```
+
+## Script setup
+
+Interactive prompts run in a terminal. JSON mode and non-interactive sessions skip the menus. For scripts with a known target, `scalev auth login --business BUSINESS_ID` signs in to that business through the browser and returns control to the script. Use `scalev apps init --template static` to create starter files separately. In a folder with `scalev.json`, use `scalev apps link --app APP_ID` to select a known app or `scalev apps create --name "Editorial CMS"` to create one. For unattended deployments, use a [restricted API key](/docs/deploy-a-hosted-app#deploy-from-ci).
 
 ## Run an unattended check
 
@@ -82,19 +87,24 @@ Keep JSON results private. They can contain account details, customer data, temp
 
 ## Install skills for your agent
 
-A skill gives the agent instructions for a workflow. It grants no business permissions. Guided Apps and Pages setup installs the corresponding skill in the app. From an existing folder, choose the command you need.
+A skill gives the agent instructions for a workflow. It grants no business permissions. Guided setup installs the corresponding skill in your Apps or Pages project. From an existing folder, choose the command you need.
 
 | Goal | Command |
 | --- | --- |
 | List the public catalog | `scalev skill list` |
 | Install the bundled Apps skill offline | `scalev skill install` |
 | Install the current Apps skill | `scalev skill install scalev-apps` |
+| [Host an MCP server](/docs/host-an-mcp-server) and [sell skill access](/docs/sell-mcp-skills) | `scalev skill install scalev-apps-mcp` |
 | Install the HTML Mode landing page and checkout skill | `scalev skill install scalev-pages` |
 | Install all official skills | `scalev skill install --all` |
 | Refresh skills already installed in this folder | `scalev skill update` |
 | Refresh skills installed in your home directory | `scalev skill update --global` |
 
+Guided Apps setup, `scalev apps init`, `scalev apps link` and `scalev apps git clone` install the bundled Apps skill. Named installs and updates use [the public catalog](https://github.com/scalevcom/skills). You can update skills independently of the CLI.
+
 App skills live under `.agents/skills/` and `.claude/skills/`. Add `--global` to install or update in your home directory. A global update leaves individual app copies alone. Keep personal customizations outside the managed folders because updates replace their contents.
+
+For Claude Code, run `/plugin marketplace add scalevcom/skills` and then `/plugin install scalev-apps@scalev` to install the Apps plugin with the Scalev MCP connector. For the `skills` CLI, run `npx skills add scalevcom/skills`.
 
 If you have `scalev-landing-pages`, upgrade the CLI first with `npm install -g @scalev/cli@latest`. Run `scalev skill update` in each app that uses it, or add `--global` for a home installation. The CLI recognizes both names, backs up the old directory outside the skills folder and reports its path. The active skill is `scalev-pages`.
 

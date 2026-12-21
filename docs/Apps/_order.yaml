@@ -1,10 +1,7 @@
 - about-apps
 - generate-with-ai
 - build-an-app
-- use-the-scalev-api-in-apps
-- build-a-crud-app
 - deploy-a-hosted-app
 - apps-hosting-billing
-- schedule-background-jobs
-- store-app-files
-- send-transactional-email
+- apps-runtime
+- manage-apps

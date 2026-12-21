@@ -1,11 +1,12 @@
 ---
-title: "Auth"
+title: "Storefront authentication"
 excerpt: "Use Storefront API keys, guest cart tokens, and customer JWTs from a browser storefront."
 deprecated: false
 hidden: false
 metadata:
   robots: index
 ---
+
 Storefront API uses three browser-safe identity layers:
 
 - `X-Scalev-Storefront-Api-Key` identifies the store and allows anonymous public storefront routes.

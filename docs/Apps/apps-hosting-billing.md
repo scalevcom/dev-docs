@@ -1,6 +1,6 @@
 ---
-title: "Apps hosting and Volt"
-excerpt: "Check your app's free allowances, estimate scheduled job usage, and understand daily hosting charges."
+title: "Hosting, limits and Volt"
+excerpt: "Check which allowances Preview and Production share. Estimate your costs before publishing an app or enabling a job."
 deprecated: false
 hidden: false
 metadata:
@@ -40,6 +40,24 @@ scalev apps usage --json | jq '.current_prices'
 Each price gives the exact `volt` amount as a decimal string, the quantity `per`, and the `unit`. For example, `requests.volt` covers `requests.per` requests. For storage, `gb_month` means one GB (1,000,000,000 bytes) stored for a month.
 
 The [usage API](/reference/gethostedappsusage) returns current prices even when you select a past month. Use `charges` for the actual daily deductions. If `current_prices` is `null`, you can still read usage and charges while prices are temporarily unavailable.
+
+## Limits
+
+| Limit | Value |
+| --- | --- |
+| Active apps per business | Lite 1, Basic 3, Pro 5, Ultimate 10. The **Apps** page shows your actual limit. |
+| Included hosting requests | 100,000 per app per UTC calendar month across hosted Preview and Production. Additional requests use Volt. |
+| CPU time per HTTP request | 1 second |
+| Subrequests per HTTP request | 250. Calls to your own Durable Objects are exempt. |
+| [Managed job](/docs/schedule-background-jobs) per automatic or manual run | 2 seconds of CPU time, 1,000 subrequests and 60 seconds of elapsed time. Each dispatch counts as four hosting requests. |
+| Durable Object storage | 10 GB of SQLite per object |
+| Durable Objects in an Apps AI draft | 1,000 per branch |
+| CLI deployment | 20 MiB and 5,000 files |
+| File upload through Apps AI or the CLI | 10 MiB |
+| Secret value | 5 KiB |
+| Server log history | 7 days |
+| Live session | 3 minutes |
+| Custom hostnames per app | 1 |
 
 ## Estimate a scheduled job
 
@@ -105,3 +123,19 @@ Hosting charges can take your business's Volt balance below zero. If it stays ne
 3. Allow time for access to return. Check the app URL and run `scalev apps health --env production`. Check the **Schedule** tab for skipped jobs before running anything manually.
 
 An active Durable Object can keep running for up to five minutes after suspension. If its alarm fires while the app is suspended, Scalev moves the alarm forward by a day. The alarm keeps its new time when access returns.
+
+## If you switch to a lower paid plan
+
+Your existing apps stay available and published apps stay online. The dashboard and CLI share the same app limit. For example, if you have three apps and switch to Lite, you can keep editing all three. To create another app, you need an available slot. Only active apps count toward the limit.
+
+## If you move to Free
+
+Apps becomes read-only on Free.
+
+- Every published app is taken out of Production. Preview keeps serving its last build, and members with **Apps Deploy** can still open it and view or reset its access code.
+- Builds that were waiting fail, and automatic Preview stops.
+- You can still open apps and read logs, metrics, and secret names. You can also take Production offline, move apps to Sampah, delete secrets, remove domains, and disconnect GitHub.
+
+Creating, editing, deploying, publishing, and uploading return `403 apps_not_allowed` until you upgrade. After upgrading, publish each app when you're ready.
+
+For a breakdown of your app’s traffic, [monitor an environment](/docs/manage-apps#monitor-an-environment). To free an active app slot, [move an app to Sampah](/docs/manage-apps#delete-or-restore-an-app).

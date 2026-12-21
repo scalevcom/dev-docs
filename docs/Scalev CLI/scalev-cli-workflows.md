@@ -1,11 +1,12 @@
 ---
 title: "Work with Apps, Pages and email"
-excerpt: "Choose an app, deploy a private Preview, validate an HTML draft and simulate transactional email delivery."
+excerpt: "Use short CLI workflows to deploy to private Preview, review a landing page draft or simulate an email delivery."
 deprecated: false
 hidden: false
 metadata:
   robots: index
 ---
+
 Start with [installation and sign-in](/docs/scalev-cli). Run `scalev auth` to confirm the business. Replace placeholders such as `APP_ID` and `PAGE_ID` with the values from your own results.
 
 | Goal | You need | First read |
@@ -29,7 +30,7 @@ Choose how to start based on where your source code lives.
 
 | Your starting point | Next step |
 | --- | --- |
-| Empty folder | Run `scalev apps setup`. Choose a business, create or select an app, then follow the prompts. |
+| Empty folder | Run `scalev apps setup`. Choose a business, create or select an app and [choose a starter in the terminal](/docs/build-an-app#choose-a-cli-starter). |
 | Source already on your computer | Run `scalev apps setup` from the app root and review the build settings in `scalev.json`. Use `scalev apps link --app APP_ID` if you already have the configuration. |
 | Source in Scalev Git | Run `scalev apps git clone --app APP_ID --directory my-app`, then open `my-app`. |
 | Local experiment | Run `scalev apps init --template static` in an empty folder. You can link it later. |
@@ -53,7 +54,21 @@ Save the `deployment_id` from the successful deploy. Check the Preview before yo
 
 **Production is a separate decision.** After approval, use `scalev apps publish --deployment DEPLOYMENT_ID` for the exact Preview you reviewed. The shortcut `scalev apps deploy --publish` can change Production in the same command. Use it only when you want that behavior.
 
-See [Build an app](/docs/build-an-app) for templates and build settings, [Deploy an app](/docs/deploy-a-hosted-app) for release history and rollback, and the guides for [secrets](/docs/hosted-app-secrets), [files](/docs/store-app-files) and [scheduled jobs](/docs/schedule-background-jobs).
+See [Build your first app](/docs/build-an-app) for a walkthrough, [Runtime and configuration](/docs/apps-runtime) for build settings, [Deploy and roll back](/docs/deploy-a-hosted-app) for releases, and the guides for [secrets](/docs/hosted-app-secrets), [files](/docs/store-app-files) and [scheduled jobs](/docs/schedule-background-jobs).
+
+## Manage app secrets
+
+Check [secrets permissions and environment behavior](/docs/hosted-app-secrets) and confirm the linked app with `scalev apps get`. Choose one command for the change you intend. A deletion affects both environments.
+
+| Task | Command |
+| --- | --- |
+| Create a secret with one value for both environments | `scalev apps secrets set OPENAI_API_KEY --same` |
+| Create a secret with separate values | `scalev apps secrets set OPENAI_API_KEY --separate` |
+| Replace only the Preview value | `scalev apps secrets set OPENAI_API_KEY --env preview` |
+| Replace only the Production value | `scalev apps secrets set OPENAI_API_KEY --env production` |
+| Replace both with different values | `scalev apps secrets set OPENAI_API_KEY --env both --separate` |
+| List names and status | `scalev apps secrets list --json` |
+| Delete from both environments | `scalev apps secrets delete OPENAI_API_KEY` (add `--yes` in scripts) |
 
 ## Edit a landing page or checkout
 

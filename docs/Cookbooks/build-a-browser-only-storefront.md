@@ -1,26 +1,23 @@
 ---
-title: "Build a storefront"
-excerpt: "Follow the complete implementation guide for a custom Storefront API frontend."
+title: "Build a browser storefront"
+excerpt: "Build a shopping flow from catalog to payment. Call the Storefront API directly from the browser."
 deprecated: false
 hidden: false
 metadata:
   robots: index
 ---
-Storefront API v3 lets you build your own storefront UI while Scalev handles catalog, carts, checkout, customer accounts, delivery locations, orders, and payment instructions. Use this as the complete A-Z implementation guide after you understand the [Storefront API overview](/docs/storefront-api-overview), [auth model](/docs/storefront-api-auth), [checkout flow](/docs/storefront-api-checkout-payments), and optional [advertising conversion events](/docs/storefront-api-advertising-conversion-events).
 
-Host your storefront as a static frontend on Cloudflare Pages, Vercel, Netlify, or another CDN. The browser calls the Storefront API directly at `https://api.scalev.com`.
+## What you will build
 
-> **Call Storefront API v3 directly from the browser**
->
-> Storefront API v3 is designed to be called directly from the browser or end-user client. Do not place Storefront API v3 behind your own backend proxy, reverse proxy, middleware, edge function, serverless function, or pass-through API layer.
->
-> The rate limiter for Storefront API v3 is intentionally strict because this API is designed for direct client-side usage. If you proxy these requests, many users may appear to come from the same server IP, which can negatively affect rate limiting, spam detection, duplicate-order protection, and other validation logic.
->
-> For headless storefront deployments, treat the browser as the intended caller of Storefront API v3. Use your own backend only for non-Scalev concerns such as admin settings, custom business logic, or private integrations.
+Create a browser storefront where shoppers can browse products, add a variant to a cart, check out and follow payment instructions. Start with guest checkout, then add customer sign-in.
 
-## Architecture
+## Before you start
 
-Use these rules for storefront frontends:
+You need a store with [Storefront API access](/docs/storefront-api-overview), a publishable key, an allowed browser origin and a product you can use for testing. Review [Storefront authentication](/docs/storefront-api-auth) and [checkout and payments](/docs/storefront-api-checkout-payments). Run the TypeScript snippets in your frontend project.
+
+## How it works
+
+Host your static frontend on [Scalev Apps](/docs/build-an-app) or your preferred host. The shopper’s browser calls `https://api.scalev.com` directly. A backend proxy would combine shoppers under one server IP and interfere with rate limits, spam detection and duplicate-order checks.
 
 - Use the store `unique_id` in public storefront runtime URLs.
 - Use a publishable storefront public API key in frontend code.
@@ -36,7 +33,7 @@ All endpoint paths below are relative to:
 https://api.scalev.com/v3/stores/{store_id}
 ```
 
-## Setup checklist
+## 1. Configure the store
 
 1. Create or retrieve a storefront public API key.
 2. Register the storefront origin, for example `https://demo.example.com`, as an allowed origin.
@@ -50,7 +47,7 @@ https://api.scalev.com/v3/stores/{store_id}
 
 Storefront runtime uses the store `unique_id`. Storefront setup endpoints are authenticated business endpoints. The setup endpoints may accept legacy numeric store IDs for compatibility, but the storefront frontend should be configured with the store `unique_id`.
 
-## Minimal fetch helpers
+## 2. Add browser request helpers
 
 Use one helper for anonymous public storefront routes:
 
@@ -96,10 +93,10 @@ Persist the guest cart token from the first guest cart response:
 
 ```ts
 const response = await storefrontFetch("/public/cart");
-const guestToken = response.headers.get("x-scalev-guest-token");
+const initialToken = response.headers.get("x-scalev-guest-token");
 
-if (guestToken) {
-  localStorage.setItem("scalev_guest_token", guestToken);
+if (initialToken) {
+  localStorage.setItem("scalev_guest_token", initialToken);
 }
 ```
 
@@ -127,7 +124,7 @@ await storefrontFetch("/public/cart/items", {
 });
 ```
 
-## Catalog flow
+## 3. Load the catalog
 
 Use this catalog sequence:
 
@@ -165,7 +162,7 @@ Use this shape for bundle price options:
 }
 ```
 
-## Guest cart and guest checkout flow
+## 4. Build guest checkout
 
 Use this flow for anonymous buyers:
 
@@ -189,7 +186,7 @@ Checkout source behavior:
 
 For Meta, TikTok, and SnackVideo conversion tracking, fire checkout and purchase events only after the related checkout API call succeeds. See [Advertising conversion events](/docs/storefront-api-advertising-conversion-events).
 
-## Customer auth flow
+## 5. Add customer sign-in
 
 Call:
 
@@ -234,7 +231,7 @@ Use these customer endpoints in the natural account UI order:
 7. `PATCH /customers/me/addresses/{address_id}`
 8. `DELETE /customers/me/addresses/{address_id}`
 
-## Customer cart and checkout flow
+## 6. Build customer checkout
 
 Use this flow for signed-in customers:
 
@@ -318,7 +315,7 @@ Implement password reset as a link-based browser flow:
 
 Do not show a manual reset token input. The frontend should never ask the user to copy and paste the reset token. The reset hostname is selected from the registered allowed origin when the request includes `Origin`.
 
-## Payment rendering
+## 7. Show payment instructions
 
 After order creation, use the returned `redirect_url` to follow the merchant's After Checkout flow. The server resolves payment routing and configured destinations, including WhatsApp. Use the URL as returned; do not rebuild it or append the current query string. If the configured destination cannot be resolved, `redirect_url` points to the Scalev-hosted payment-instructions page (`/o/{secret_slug}/success`). Defensively handle older or unexpected responses without the field by keeping the order confirmation visible and offering the returned `public_order_url` when available.
 
@@ -351,7 +348,7 @@ For provider-backed payment rendering, use `pg_payment_info`. Its provider URL f
 `payment_link_income` is any PayLink surcharge paid by the buyer, and
 `gross_revenue` is the total amount the buyer pays.
 
-See [Checkout and Payments](/docs/storefront-api-checkout-payments) for method-specific rendering rules.
+See [Checkout and payments](/docs/storefront-api-checkout-payments) for method-specific rendering rules.
 
 ## Customer subscriptions and courses
 
@@ -417,9 +414,19 @@ Use a bundle price option checkout payload like:
 }
 ```
 
-## Agent checklist
+## Test locally
 
-An implementation is complete when it can:
+Run the frontend from your registered development origin. Use a test store and a real variant ID from its catalog. In the browser's network panel, confirm that requests go directly to the store path. Add a product and reload. The same guest cart should return. In a separate browser profile, confirm that another shopper sees a different cart.
+
+Check shipping and totals before creating any order. A local page can still call a live store. Submit only a planned test transaction. Check the returned order status after reloading, then repeat the flow with a test customer account.
+
+## Deploy and verify
+
+Register each hosted origin in the Storefront API settings. Deploy the static build to your host. For Scalev Apps, [check Preview before publishing](/docs/deploy-a-hosted-app). Test the catalog, cart and payment screen on the final hostname. Watch for CORS failures and expired customer sessions.
+
+## Before you publish
+
+Use a publishable key in the build. Keep business credentials off the client. Clear customer-specific state on logout. Review [conversion events](/docs/storefront-api-advertising-conversion-events) if you run ads. Use the following checks for the flows your store supports.
 
 - list catalog items
 - show product detail

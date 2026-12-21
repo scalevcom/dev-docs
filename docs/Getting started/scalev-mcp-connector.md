@@ -1,14 +1,17 @@
 ---
 title: "Scalev MCP connector"
-excerpt: "Connect supported AI assistants to Scalev businesses with OAuth-approved access."
+excerpt: "Connect your assistant to an existing Scalev business. To give your own customers a server to connect to, start with the MCP cookbook."
 deprecated: false
 hidden: false
 metadata:
   robots: index
 ---
+
 Scalev MCP lets AI assistants that support remote MCP connect to one or more Scalev businesses. Use it when you want an assistant to inspect business data, find available Scalev API v3 actions, or run approved business API requests through a permissioned OAuth connection.
 
-The connector URL is:
+If you want customers to connect to **your app**, [host your own MCP server](/docs/host-an-mcp-server) or [sell skills over MCP](/docs/sell-mcp-skills). Buyers use your app’s URL.
+
+Use the following URL for the Scalev business connector.
 
 ```text
 https://mcp.scalev.com/mcp
@@ -376,6 +379,5 @@ Ask the assistant to call `get_me` and check `connected_businesses[]`. If more t
 - [Authorization with OAuth](/docs/authorization-with-o-auth)
 - [Authentication with API key](/docs/authentication-with-api-key)
 - [Scalev API v3 introduction](/docs/introduction)
-
 
 For [scheduled jobs](/docs/schedule-background-jobs), discover `listHostedSchedules` and `listHostedScheduleRuns` with read permission. Use `updateHostedSchedule` or `runHostedSchedule` with deploy permission. Confirm the target environment and four-request cost before a manual run. Reuse its key on a lost response.

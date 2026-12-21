@@ -55,60 +55,21 @@ Behavior:
 
 ## Creating API Keys
 
-API keys are created from the Scalev dashboard at:
+1. Go to **Settings → Developers → API Keys** and choose **Create API Key**. On mobile, use the **+** button.
+2. Enter an **API Key Name** and an optional **Description**.
+3. Under **Key Type**, choose **Restricted** and select at least one permission under **Scopes**. Choose **Secret** only if the integration needs full access.
+4. To set an expiry, select **Has Expiry Date?** and fill in **Expires At**.
+5. Choose **Create**, then **Copy**. Store the full key securely now. You can see it only once.
 
-```text
-Settings > Developers > API Keys
-```
-
-Current dashboard route:
-
-```text
-/setting/developers/api-keys
-```
-
-When creating a key, configure:
-
-- **Name**
-- **Description** (optional)
-- **Key Type**: `secret` or `restricted`
-- **Scopes**: required for restricted keys
-- **Expiration**: optional
-
-Important current rules:
-
-- full key value is shown only once when the key is created
-- restricted keys must have at least one scope
-- secret keys ignore scopes
-- a business can have at most **10 API keys**
+Each business can have up to 10 ordinary API keys. [Managed connections for Scalev Apps](/docs/use-the-scalev-api-in-apps#connect-your-own-business) have separate keys. For an active app, follow **Kelola di Apps → Secrets** to manage its connection.
 
 ## Viewing API Keys
 
-From the dashboard, you can view the existing API keys.
-
-Visible metadata includes:
-
-- name
-- description
-- key type
-- scopes
-- `last_used_at`
-- `expires_at`
-- `is_expired`
-- `usage_count`
-- `rate_limit_per_hour`
-- created by
-- created at
-- updated at
-
-Important behavior:
-
-- list and detail views show the key in masked form
-- the raw key value is not shown again after creation unless you rotate it
+The list shows the name, status, type, scopes, creation date and any expiry date. Open an ordinary key to see its details. Scalev masks the stored key. If you lose the full value, rotate the key and update the integration.
 
 ## Updating API Keys
 
-You can update API key metadata from the dashboard.
+Open the key, choose **Edit**, make your changes and choose **Save**.
 
 ### Secret Keys
 
@@ -140,7 +101,7 @@ You cannot update:
 
 ## Rotating API Keys
 
-Rotating a key generates a new raw API key value while preserving the existing metadata and settings.
+Open the key, choose **Rotate Key** and confirm. Copy the new key and update the integrations that use it.
 
 Behavior:
 
@@ -150,7 +111,7 @@ Behavior:
 
 ## Deleting API Keys
 
-Deleting an API key revokes it permanently.
+Open the key, choose **Delete** and confirm. This permanently revokes access for anyone using that key.
 
 Behavior:
 

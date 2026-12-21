@@ -1,39 +1,36 @@
 ---
-title: "Use the Scalev API in Apps"
-excerpt: "Build a private order dashboard with a restricted key or let merchants connect their businesses with OAuth."
+title: "Build a private order dashboard"
+excerpt: "Show five recent orders to an authorized teammate. Extend the dashboard to let other merchants connect their own businesses."
 deprecated: false
 hidden: false
 metadata:
   robots: index
 ---
 
-Choose the credential based on whose business the app serves.
+## What you will build
 
-| Use case | Credential | Where requests run |
-| --- | --- | --- |
-| Your own business, such as an internal order dashboard | Restricted business API key | App server |
-| Other Scalev merchants connecting their own businesses | OAuth App and a grant for each connected business | App server |
-| A public catalog or shopper checkout | Storefront API and a store publishable key | Browser or app server |
+Give a teammate a dashboard with the IDs and statuses of your five most recent orders. Start with one business. If you offer the app to other merchants, add the OAuth extension below.
 
-The examples below read five orders with `order:list`. Check the [list orders reference](/reference/listorders) for the fields and filters your app needs. A signed-in visitor also needs permission to view the selected business's orders in **your app**. Preview access controls who can open the site. Your app controls who can view business data.
+## Before you start
 
-## Connect your own business
+Use an app with a [server handler](/docs/apps-runtime), a signed-in viewer and a server-side permission check. The local test uses fictional data and needs only Node.js 22 or later. For hosted testing, [connect your business](/docs/use-the-scalev-api-in-apps#connect-your-own-business) with only `order:list`.
 
-1. Open your app in **Apps** and go to **Secrets**. Choose **Hubungkan Scalev API** (Connect Scalev API).
-2. Check the business name, select only `order:list`, and confirm. You need permission to create API keys and write secrets in both environments. You can grant permissions you currently hold.
-3. Use `BUSINESS_API_KEY` in server code. Preview and Production share one restricted key and access **the same live business data**. Start with reads. A write in Preview can affect customers.
-4. In a standard Worker, pass `env.BUSINESS_API_KEY`. Inside the default `App` Durable Object, use `this.env.BUSINESS_API_KEY`. Use a test double locally and in the private editor draft. Check the real binding in hosted Preview.
+## How it works
 
-The following helper accepts a trusted viewer from your server's session and authorization checks. Derive `canReadOrders` from your app's access rules. Treat missing sessions and unauthorized users as denied. Keep the request destination fixed and return only the fields the page needs.
+The browser calls `GET /api/orders` on your app. Your server checks the session and permissions, reads [List orders](/reference/listorders) with a server credential and returns just two fields per row. The browser never receives a business key or an OAuth token.
+
+## 1. Read five orders on the server
+
+Save this module as `src/orders.mjs`. The optional `send` parameter lets a local test substitute a fake API.
 
 ```js
-async function orders(viewer, token, business) {
+export async function orders(viewer, token, business, send = fetch) {
   if (!viewer?.canReadOrders) return new Response("Access denied", { status: 403 })
   if (!token) return new Response("Connect Scalev API", { status: 503 })
   const url = new URL("https://api.scalev.com/v3/orders")
   url.searchParams.set("page_size", "5")
   if (business) url.searchParams.set("b_uid", business)
-  const result = await fetch(url, {
+  const result = await send(url, {
     headers: { Authorization: "Bearer " + token },
     redirect: "error", signal: AbortSignal.timeout(10000)
   })
@@ -45,7 +42,9 @@ async function orders(viewer, token, business) {
 }
 ```
 
-In your `App.fetch(request)` route, use your own session lookup.
+## 2. Connect the route and display the result
+
+Add `import { orders } from "./orders.mjs"` at the top of `src/worker.js`. In `App.fetch(request)`, add the following route. Replace `this.authorizeSession` with your own session lookup. It must return a trusted viewer for this business with `canReadOrders` set by the server, or `null` for a signed-out request.
 
 ```js
 if (request.method === "GET" && new URL(request.url).pathname === "/api/orders") {
@@ -54,13 +53,64 @@ if (request.method === "GET" && new URL(request.url).pathname === "/api/orders")
 }
 ```
 
-Implement `authorizeSession` with your app's authentication system. Keep credentials in server bindings and keep request headers, tokens, order bodies and callback URLs out of logs, AI prompts, source files and browser bundles. Anyone with permission to deploy server code can use the bindings.
+Add this table to your signed-in page. Use text nodes for values from the API.
 
-Use **Secrets → Scalev API** to edit permissions, rotate both copies or disconnect. One managed key belongs to each connected app, separate from the ten ordinary business keys. A key keeps its approved scopes through staffing changes. Revoke unused keys explicitly. Trash suspends the connection. Restore reactivates a valid key. Permanent deletion removes it.
+```html
+<table>
+  <thead><tr><th>Order</th><th>Status</th></tr></thead>
+  <tbody id="recent"></tbody>
+</table>
+<p id="message" role="status"></p>
+<script type="module">
+  const message = document.querySelector("#message")
+  try {
+    const response = await fetch("/api/orders")
+    if (!response.ok) throw new Error()
+    const rows = await response.json()
+    for (const order of rows) {
+      const row = document.querySelector("#recent").insertRow()
+      row.insertCell().textContent = order.id
+      row.insertCell().textContent = order.status
+    }
+    if (!rows.length) message.textContent = "No orders yet."
+  } catch {
+    message.textContent = "Orders unavailable. Check your access."
+  }
+</script>
+```
 
-## Connect other merchants with OAuth
+## Test locally
 
-Register an **OAuth App** in **Developers**. Configure the exact HTTPS callback URL for each environment, using a separate registration where appropriate. Request only `order:list`. Store the client ID and secret on the server. For example, use the CLI's hidden prompts to enter credentials for each environment.
+Save `check.mjs` in the app root and run `node check.mjs`. Both rejected requests must finish before the mock sees a call. The allowed response must omit the extra field.
+
+```js
+import assert from "node:assert/strict"
+import { orders } from "./src/orders.mjs"
+
+let calls = 0
+const fake = async url => {
+  calls++
+  assert.equal(url.searchParams.get("page_size"), "5")
+  return Response.json({ data: [{ id: 1, status: "pending", privateNote: "omit" }] })
+}
+for (const viewer of [null, { canReadOrders: false }]) {
+  assert.equal((await orders(viewer, "test", null, fake)).status, 403)
+}
+assert.equal(calls, 0)
+const response = await orders({ canReadOrders: true }, "test", null, fake)
+assert.deepEqual(await response.json(), [{ id: 1, status: "pending" }])
+assert.equal(calls, 1)
+```
+
+## Optional extension for other merchants
+
+For [merchant OAuth](/docs/authorization-with-o-auth), add the following helpers to the server module. Implement the session methods against your own storage. Keep the helpers in `src/orders.mjs`. Import `merchantOrders` into the Worker and replace the single-business call in step 2 with `merchantOrders(this.env, viewer, session)`, using the authenticated merchant session. Never fall back to your own business key when a grant fails.
+
+Go to **Settings → Developers → OAuth Apps** and choose **Create OAuth App**. Request only `order:list` for this example. Check that the business registering the integration has a business email.
+
+Register a callback such as `https://orders.example.com/oauth/callback`. For a callback hosted by your app, [connect a custom domain](/docs/manage-apps#choose-the-production-addresses) first. Scalev rejects the default `scalev.app` addresses, including Preview, as merchant OAuth callbacks.
+
+Keep the credentials on the server. For a staging test, use a separate registration and a published test app with its own domain. In the linked folder, [sign in with secret access](/docs/hosted-app-secrets) and use the CLI’s hidden prompts. Use `--separate` to keep the Production credentials out of Preview. If you only run OAuth on the published domain, disable the connection in Preview and enter unused test values there.
 
 ```sh
 scalev apps secrets set OAUTH_CLIENT_ID --separate
@@ -146,7 +196,7 @@ The session methods are app-owned adapters. Use private, encrypted server storag
 Call `GET /v3/me` after consent and refresh. Offer the active `connected_businesses` by name. Select a sole connection automatically. With multiple connections, store the merchant's choice in their server session after checking it against the grant and their app account. Recheck it on every read. Keep data and caches separate by tenant and business.
 
 ```js
-async function merchantOrders(env, viewer, session) {
+export async function merchantOrders(env, viewer, session) {
   if (!viewer?.canReadOrders) return new Response("Access denied", { status: 403 })
   const token = await currentToken(env, session)
   const me = await fetch("https://api.scalev.com/v3/me", {
@@ -164,12 +214,10 @@ async function merchantOrders(env, viewer, session) {
 
 Supply the selected `unique_id` as `b_uid` on business requests. A revoked selection requires a fresh choice. This protects merchants from accidentally seeing another connected business's orders.
 
-## Verify and troubleshoot
+## Deploy and verify
 
-- Run `scalev apps deploy` and `scalev apps preview open`. Sign into the app and compare the five rows with the selected business. Check that signed-out requests and other tenants receive an access error before any order request.
-- **401 from Scalev** means you should check the managed connection or refresh the OAuth grant. A Preview challenge with `X-Scalev-Preview: locked` asks you to open Preview first.
-- **403** means you should check permissions and the selected business. OAuth requires both the granted scopes and the authorizing member's current role. For a restricted key, check the key's own scopes.
-- **429** means you should respect `Retry-After` and back off. Keep retries bounded and check the result of a write before repeating it.
-- **Binding conflict** means a manual secret or another binding already uses `BUSINESS_API_KEY`. Move the existing integration to a separate name first. For an interrupted connection, use **Coba lagi** to finish the same operation.
+[Deploy to private Preview](/docs/deploy-a-hosted-app#deploy-to-preview). The managed key can read live orders. Compare the rows with the selected business. Sign out inside the app while retaining Preview access and check that `/api/orders` returns 403. For the OAuth extension, use your published test app on its registered callback domain. Try a second merchant, revoke one grant and check that only the intended account loses access.
 
-See [OAuth authorization](/docs/authorization-with-o-auth), [app secrets](/docs/hosted-app-secrets) and [storefront setup](/docs/build-a-browser-only-storefront).
+## Before you publish
+
+Test a missing binding, expired grant, denied scope and rate limit. Follow [API troubleshooting](/docs/use-the-scalev-api-in-apps#verify-and-troubleshoot). Keep each tenant’s data and cache separate. Never log the request headers, order bodies or callback URLs. Publish only after both allowed and denied reads behave as expected.

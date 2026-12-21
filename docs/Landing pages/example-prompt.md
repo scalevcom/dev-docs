@@ -1,11 +1,12 @@
 ---
-title: "Example prompt"
-excerpt: "The AI prompt Scalev generates for HTML Mode pages, ready to paste into ChatGPT or Claude."
+title: "AI prompts for HTML pages"
+excerpt: "Use the prompt templates from the HTML editor to generate a sales or checkout page."
 deprecated: false
 hidden: false
 metadata:
   robots: index
 ---
+
 The **AI Prompt Builder** in the HTML Mode **Code** tab writes a complete prompt for ChatGPT or Claude. It fills in the page name, slug, store context, selected products and bundle price options, the action after checkout succeeds, the current CSP policy, and the brief you type, so the prompt is self-contained.
 
 The two prompts below are that output with placeholders in the generated parts. Use them when you prompt an AI tool outside the dashboard: replace every `<...>` value first, and paste your real CSP policy if the page already has entries. Use the checkout prompt for a page that creates orders and the sales prompt for a content page.
@@ -378,6 +379,6 @@ If you use external domains for assets, scripts, iframes, fonts, images, or API 
 
 ## After the AI returns the HTML
 
-The prompt asks for one complete HTML document. Bring it back with **Import HTML** in the **Code** tab, either as an uploaded `.html` file or pasted text, then review the split code and publish. See [Create landing page (HTML Mode)](/docs/create-landing-page-html-mode) for the full flow.
+The prompt asks for one complete HTML document. Bring it back with **Import HTML** in the **Code** tab, either as an uploaded `.html` file or pasted text, then review the split code and publish. See [Create an HTML landing page](/docs/create-landing-page-html-mode) for the full flow.
 
 If the AI names external domains for fonts, images, scripts, or API calls, add them in the **Security** tab before publishing. Requests to domains that are not in the CSP policy are blocked.
