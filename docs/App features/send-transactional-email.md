@@ -1,11 +1,13 @@
 ---
 title: "Send transactional email"
-excerpt: "Send a receipt, check the Preview inbox, verify a sender and handle delivery events from an app or the Scalev API."
+excerpt: "Send a message from your app, test delivery in Preview and respond to delivery events."
 deprecated: false
 hidden: false
 metadata:
   robots: index
 ---
+
+## Send from an app
 
 Use the server-side `EMAIL` binding in a Worker fetch handler, in a scheduled handler, or as `this.env.EMAIL` during the main App Durable Object's fetch. Scalev supplies the business, app and environment. Scalev manages provider credentials. Keep them out of app secrets. Authenticate the initiating user, check the recipient belongs to the action and rate-limit public forms. Keep the same idempotency key when retrying the same request.
 
@@ -84,3 +86,7 @@ The listener polls `GET /v3/email-events` and forwards unsigned event JSON to a 
 ## Delivery events
 
 Subscribe to `email.sent`, `email.delivered`, `email.delivery_delayed`, `email.bounced`, `email.complained`, `email.opened`, `email.failed` and `email.suppressed`. A hard bounce or complaint suppresses future deliveries to that address for your business. A delayed delivery can still succeed.
+
+## Try a cookbook
+
+[Sell software for a one-time payment](/docs/sell-one-time-software-with-scalev) and send a welcome message after verifying payment.

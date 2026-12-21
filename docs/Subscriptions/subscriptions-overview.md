@@ -10,7 +10,7 @@ A subscription in this guide is a recurring product that you sell to your own cu
 
 Scalev sells the plan, collects each payment, tracks the period the buyer has paid for, and tells your system what changed. Your system decides what a paid period unlocks.
 
-To build a complete integration, follow [Sell subscription software with Scalev](/docs/sell-subscription-software-with-scalev).
+To build a complete integration, follow [Sell software by subscription](/docs/sell-subscription-software-with-scalev).
 
 ## What Scalev does
 
@@ -152,7 +152,7 @@ You can also withdraw and restore a buyer's access to one item from the dashboar
 - **Member area.** A store with a domain has a member area at `https://{store domain}/member`. A signed-in buyer can see their subscriptions, pay an open renewal order, cancel, resume, and change plan there.
 - **Dashboard.** You manage every subscription under **Subscriptions** in the Scalev dashboard.
 
-To build these buyer screens in your own storefront instead, use the customer subscription endpoints described in [Build a browser-only storefront](/docs/build-a-browser-only-storefront).
+To build these buyer screens in your own storefront instead, use the customer subscription endpoints described in [Build a browser storefront](/docs/build-a-browser-only-storefront).
 
 ## Limits
 

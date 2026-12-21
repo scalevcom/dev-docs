@@ -1,29 +1,17 @@
 ---
-title: "Sell one-time software with Scalev"
-excerpt: "Use Scalev for checkout and payment while your app provisions permanent access after a verified webhook."
+title: "Sell software for a one-time payment"
+excerpt: "Take a one-time payment through Scalev and grant permanent access in your app after a verified payment event."
 deprecated: false
 hidden: false
 metadata:
   robots: index
 ---
-Use this cookbook when your web app is already running and you want Scalev to sell permanent, one-time access to it. Scalev hosts the sales and checkout flow, collects the payment, and notifies your app. Your app remains responsible for accounts, entitlements, login, and access control.
-
-This flow is for a one-time purchase. It does not create a recurring SaaS subscription. To sell plans that renew, follow [Sell subscription software with Scalev](/docs/sell-subscription-software-with-scalev).
 
 ## What you will build
 
-The buyer journey is:
+Use this cookbook when your web app is already running and you want Scalev to sell permanent, one-time access to it. Scalev hosts the sales and checkout flow, collects the payment, and notifies your app. Your app remains responsible for accounts, entitlements, login, and access control.
 
-1. An ad or campaign sends the buyer to a Scalev Sales Page.
-2. The Sales Page sends the buyer to a Scalev Checkout Page.
-3. The buyer submits the checkout form and opens the PayLink page.
-4. The buyer chooses an available payment method and pays.
-5. Scalev sends signed webhook events to your app.
-6. Your app provisions permanent access and sends a one-time set-password email.
-7. Scalev's paid-order page redirects the buyer to your app's success page.
-8. The buyer opens the email, sets a password, and can then use your app normally.
-
-The webhook is the source of truth for provisioning. A browser redirect is only navigation and must never grant access.
+This flow is for a one-time purchase. It does not create a recurring SaaS subscription. To sell plans that renew, follow [Sell software by subscription](/docs/sell-subscription-software-with-scalev).
 
 ## Before you start
 
@@ -39,6 +27,19 @@ You need:
 Configure SingaPay or DurianPay under **Settings > Integrations**, then enable the supported methods under **Settings > Payment Methods**. If Xendit is available for your business, configure and verify it through the corresponding payment settings.
 
 Payment methods shown to a buyer depend on both the methods enabled for the business and the methods selected for the store. Test the final checkout instead of assuming that a configured gateway makes every method available.
+
+## How it works
+
+1. An ad or campaign sends the buyer to a Scalev Sales Page.
+2. The Sales Page sends the buyer to a Scalev Checkout Page.
+3. The buyer submits the checkout form and opens the PayLink page.
+4. The buyer chooses an available payment method and pays.
+5. Scalev sends signed webhook events to your app.
+6. Your app provisions permanent access and sends a one-time set-password email.
+7. Scalev's paid-order page redirects the buyer to your app's success page.
+8. The buyer opens the email, sets a password, and can then use your app normally.
+
+The webhook is the source of truth for provisioning. A browser redirect is only navigation and must never grant access.
 
 ## 1. Create the product
 
@@ -194,7 +195,7 @@ See [Webhook events](/docs/webhook-events), [Payload example](/docs/payload-exam
 
 Scalev signs the exact request body with HMAC-SHA256 and sends the Base64 signature in `X-Scalev-Hmac-Sha256`. Verify the raw bytes before parsing JSON.
 
-The following Express example verifies the signature, writes the event to a durable inbox, and only then acknowledges it. Implement `webhookInbox.insert` with your database and add a unique constraint on `event_unique_id`.
+The following example runs on a Node.js server with Express. For [Scalev Apps](/docs/apps-runtime#supported-languages-and-frameworks), use a Worker request handler and preserve the raw bytes for signature verification. The example verifies the signature, writes the event to a durable inbox, and only then acknowledges it. Implement `webhookInbox.insert` with your database and add a unique constraint on `event_unique_id`. Implement `isDuplicateKey` to recognize only conflicts on that constraint.
 
 ```js
 import crypto from "node:crypto";
@@ -307,7 +308,15 @@ Do not replace an existing user's password. Grant the entitlement to that accoun
 
 For a new user, create a pending account and email a single-use set-password link. Store only a hash of the token, expire it after a short period such as 60 minutes, and mark it used after the password is set. This is safer than emailing a generated password.
 
-## 8. Test the complete journey
+## Test locally
+
+Use a disposable database, a fake email sender and a test signing secret. Sign a [sample payload](/docs/payload-example) over its exact JSON bytes. Send it twice to the local webhook endpoint. Both deliveries should succeed and leave one inbox record. Change a byte while keeping the old signature. Expect 401 and no new record.
+
+Simulate `payment.received` before `order.created`. Process both records and confirm exactly one account, one entitlement and one email job. A payment for another variant must grant nothing.
+
+## Deploy and verify
+
+Deploy your webhook handler and background worker with a separate test configuration. Point the test business at the public HTTPS endpoint and confirm a signed event reaches the inbox. Private Apps Preview requires an access check before the handler can run. Use a dedicated public test deployment with signature verification enabled.
 
 Test with a non-production business and gateway before launching a campaign.
 
@@ -327,7 +336,9 @@ Verify all of the following:
 - Opening the success page directly does not provision access.
 - Turning off the custom post-payment redirect keeps Scalev's hosted success flow, even when a URL remains saved.
 
-## Responsibility boundary
+## Before you publish
+
+Use a separate Production signing secret. Check the configured product IDs and success URL. Monitor failed deliveries and email jobs. Keep the following responsibilities clear when you release the integration.
 
 | Scalev | Your app |
 | --- | --- |
@@ -338,3 +349,5 @@ Verify all of the following:
 | Paid-order browser redirect | Set-password tokens and email delivery |
 
 This boundary keeps payment verification server-to-server. The buyer can close the browser after paying and still receive access when your webhook worker completes.
+
+If your app provides AI tools, [sell skills over MCP](/docs/sell-mcp-skills) using the access records you just created.

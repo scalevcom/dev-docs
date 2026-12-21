@@ -1,11 +1,12 @@
 ---
-title: "Create landing page (HTML Mode)"
-excerpt: "Build a Scalev landing page from your own HTML, CSS, and JavaScript."
+title: "Create an HTML landing page"
+excerpt: "Choose a sales or checkout page, then build and review it in the dashboard, the CLI or the API."
 deprecated: false
 hidden: false
 metadata:
   robots: index
 ---
+
 HTML Mode ships a landing page as plain HTML, CSS, and JavaScript instead of Builder components. You write the document, Scalev hosts it, and `window.Scalev` gives the page its data and checkout methods.
 
 Use the [Scalev CLI](/docs/landing-pages-cli) to edit HTML locally and save a draft. Use the dashboard when a person writes or generates the HTML and wants a preview before publishing. Use the [Landing Pages API](/docs/landing-pages-api) when your own backend generates pages.
@@ -23,7 +24,7 @@ The type is fixed when you create the page. A checkout page also locks its store
 
 1. Open **Pages**, then choose **HTML Sales Page** or **HTML Checkout Page** from the new-page menu.
 2. For a checkout page, open the **Context** tab and set **Store Context**, then **Products** and **Bundle Price Options**, and the action after checkout succeeds. Store Context is locked after the page is saved.
-3. Open the **Code** tab and select **Open AI Prompt Builder** if you want an AI tool to write the document. Fill in what the page should be, its goal, and the visitor action, choose English or Indonesian, then copy the prompt. See [Example prompt](/docs/example-prompt) for the generated text.
+3. Open the **Code** tab and select **Open AI Prompt Builder** if you want an AI tool to write the document. Fill in what the page should be, its goal, and the visitor action, choose English or Indonesian, then copy the prompt. See [AI prompts for HTML pages](/docs/example-prompt) for the generated text.
 4. Paste the prompt into ChatGPT or Claude, then bring the returned document back with **Import HTML**. Use **Upload File** for an `.html` file or **Paste HTML** for a full document.
 5. Review the **HTML document** in the **Code** tab. HTML, CSS, and JavaScript stay together in one editor. The preview updates as you type.
 6. Review **Dependencies and diagnostics**. Explicitly allow blocked origins for the relevant directive, or edit the permissions in **Security**. A script permission does not grant API connections.
@@ -107,4 +108,8 @@ Scalev's own domains are already allowed, so a page that only uses `window.Scale
 
 - [Landing page runtime](/docs/html-mode-runtime) documents the public `window.Scalev` methods, its payload, and its response.
 - [HTML Mode checkout success types](/docs/html-mode-checkout-success-paths) covers where to send the buyer after `Scalev.checkout.createOrder()` succeeds.
-- [Example prompt](/docs/example-prompt) is the prompt the dashboard generates for AI tools.
+- See [AI prompts for HTML pages](/docs/example-prompt) for the templates the dashboard generates.
+
+## Try a cookbook
+
+Connect a sales page and checkout to your app. [Sell software for a one-time payment](/docs/sell-one-time-software-with-scalev) or [sell software by subscription](/docs/sell-subscription-software-with-scalev).

@@ -1,30 +1,19 @@
 ---
-title: "Sell subscription software with Scalev"
-excerpt: "Use Scalev to sell and renew plans for your app, and keep access in your app in step with signed subscription events."
+title: "Sell software by subscription"
+excerpt: "Keep access in your app aligned with each buyer’s paid period, plan and renewal status."
 deprecated: false
 hidden: false
 metadata:
   robots: index
 ---
-Use this cookbook when your web app is already running and you want Scalev to sell recurring access to it, such as a monthly or yearly plan. Scalev hosts the checkout, collects the first payment and every renewal, and tells your app when a subscription starts, renews, and ends. Your app remains responsible for accounts, entitlements, login, and access control.
-
-Read [How subscriptions work](/docs/subscriptions-overview) first. It defines the statuses, the renewal timeline, and the limits this cookbook relies on. For permanent access paid once, use [Sell one-time software with Scalev](/docs/sell-one-time-software-with-scalev) instead.
-
-One fact shapes the whole integration: Scalev does not charge the buyer automatically. Before each period ends, Scalev creates a renewal order and the buyer pays it. A subscription whose renewal is not paid by the end of the period expires.
 
 ## What you will build
 
-The buyer journey is:
+Use this cookbook when your web app is already running and you want Scalev to sell recurring access to it, such as a monthly or yearly plan. Scalev hosts the checkout, collects the first payment and every renewal, and tells your app when a subscription starts, renews, and ends. Your app remains responsible for accounts, entitlements, login, and access control.
 
-1. The buyer opens a Scalev Sales Page or Checkout Page for one of your plans.
-2. The buyer submits the checkout form and pays on the PayLink page.
-3. Scalev starts the subscription and sends `subscription.activated` to your app.
-4. Your app creates the account, grants access until the end of the paid period, and emails a one-time set-password link.
-5. About seven days before the period ends, Scalev creates a renewal order. Your app reminds the buyer and links to the payment page.
-6. The buyer pays. When the period ends, Scalev starts the next one and sends `subscription.renewed`. Your app extends access.
-7. If the buyer does not pay, Scalev sends `subscription.expired` and your app removes access.
+Read [How subscriptions work](/docs/subscriptions-overview) first. It defines the statuses, the renewal timeline, and the limits this cookbook relies on. For permanent access paid once, use [Sell software for a one-time payment](/docs/sell-one-time-software-with-scalev) instead.
 
-Subscription webhook events are the source of truth for access. A browser redirect is only navigation and must never grant access.
+One fact shapes the whole integration: Scalev does not charge the buyer automatically. Before each period ends, Scalev creates a renewal order and the buyer pays it. A subscription whose renewal is not paid by the end of the period expires.
 
 ## Before you start
 
@@ -37,6 +26,18 @@ You need:
 - A business API key, or an OAuth access token, with the `order:list`, `order:read`, and `order:update` scopes, plus `order:change_status` if your app cancels abandoned first orders through the API. See [Choose an auth method](/docs/authentication-with-api-key).
 - Durable storage for webhook events, subscriptions, entitlements, and email jobs.
 - A public HTTPS success page in your app, for example `https://app.example.com/payment/success`.
+
+## How it works
+
+1. The buyer opens a Scalev Sales Page or Checkout Page for one of your plans.
+2. The buyer submits the checkout form and pays on the PayLink page.
+3. Scalev starts the subscription and sends `subscription.activated` to your app.
+4. Your app creates the account, grants access until the end of the paid period, and emails a one-time set-password link.
+5. About seven days before the period ends, Scalev creates a renewal order. Your app reminds the buyer and links to the payment page.
+6. The buyer pays. When the period ends, Scalev starts the next one and sends `subscription.renewed`. Your app extends access.
+7. If the buyer does not pay, Scalev sends `subscription.expired` and your app removes access.
+
+Subscription webhook events are the source of truth for access. A browser redirect is only navigation and must never grant access.
 
 ## 1. Create the plans
 
@@ -51,13 +52,13 @@ In Scalev, create one product for your app and one variant for each plan you sel
 
 Put plans that a buyer can switch between, such as Basic and Pro, in the same product as separate variants. A buyer can hold one subscription per product at a time, and plan changes move between variants of one product.
 
-Record each variant's `unique_id` (`variant_...`). Your app maps this value to an internal plan. Do not map by display name because you can rename a variant. [Sell one-time software with Scalev](/docs/sell-one-time-software-with-scalev) shows where to find the value in the dashboard and through the API.
+Record each variant's `unique_id` (`variant_...`). Your app maps this value to an internal plan. Do not map by display name because you can rename a variant. [Sell software for a one-time payment](/docs/sell-one-time-software-with-scalev) shows where to find the value in the dashboard and through the API.
 
 The price of a subscription is fixed when it starts. If you change a variant's price later, existing subscriptions keep renewing at their original `unit_price` and only new subscriptions use the new price.
 
 ## 2. Configure the store and PayLink
 
-Open the store and confirm that the product is included. In the store's **Payment Methods** settings, add **PayLink** (`payment_link`) and select the concrete methods buyers may use, as described in step 2 of [Sell one-time software with Scalev](/docs/sell-one-time-software-with-scalev).
+Open the store and confirm that the product is included. In the store's **Payment Methods** settings, add **PayLink** (`payment_link`) and select the concrete methods buyers may use, as described in step 2 of [Sell software for a one-time payment](/docs/sell-one-time-software-with-scalev).
 
 PayLink matters twice here:
 
@@ -66,7 +67,7 @@ PayLink matters twice here:
 
 ## 3. Build the checkout
 
-Create a Sales Page and a Checkout Page for the store and the recurring variant, following steps 3 and 4 of [Sell one-time software with Scalev](/docs/sell-one-time-software-with-scalev). The same settings apply:
+Create a Sales Page and a Checkout Page for the store and the recurring variant, following steps 3 and 4 of [Sell software for a one-time payment](/docs/sell-one-time-software-with-scalev). The same settings apply:
 
 - Show the email field and make it required. Scalev sends subscription emails to this address, and your app uses it to find or create the account.
 - Keep the quantity at `1` unless you sell seats.
@@ -112,7 +113,7 @@ In every subscription event, `data.id` is the subscription ID and `data.customer
 
 Scalev signs the exact request body with HMAC-SHA256 and sends the Base64 signature in `X-Scalev-Hmac-Sha256`. Verify the raw bytes before parsing JSON.
 
-The following Express example verifies the signature, writes the event to a durable inbox, and only then acknowledges it. Implement `webhookInbox.insert` with your database and add a unique constraint on `event_unique_id`.
+The following example runs on a Node.js server with Express. For [Scalev Apps](/docs/apps-runtime#supported-languages-and-frameworks), use a Worker request handler and preserve the raw bytes for signature verification. The example verifies the signature, writes the event to a durable inbox, and only then acknowledges it. Implement `webhookInbox.insert` with your database and add a unique constraint on `event_unique_id`. Implement `isDuplicateKey` to recognize only conflicts on that constraint.
 
 ```js
 import crypto from "node:crypto";
@@ -409,7 +410,15 @@ curl "https://api.scalev.com/v3/subscriptions?status=active&page_size=25&next_cu
 
 For each subscription, compare the status, `current_period_end`, `is_cancel_at_period_end`, and each item's `variant.unique_id` with your records and repair any difference through the same code path your webhook worker uses. The list does not show whether an item was revoked. Read `GET /v3/subscriptions/{id}` for a subscription whose items you need to check in full. Then check the other direction: for each entitlement you hold that was not in the active list, read `GET /v3/subscriptions/{id}` and remove access when the subscription has ended.
 
-## 11. Test the complete journey
+## Test locally
+
+Use a disposable database, a fake email sender and a test signing secret. Sign a [sample payload](/docs/payload-example) over its exact JSON bytes. Send it twice to the local webhook endpoint. Both deliveries should succeed and leave one inbox record. Change a byte while keeping the old signature. Expect 401 and no new record.
+
+Simulate `subscription.created` followed by `subscription.activated`. Only activation should grant access. Advance your test clock through expiry and confirm the entitlement ends.
+
+## Deploy and verify
+
+Deploy your webhook handler and background worker with a separate test configuration. Point the test business at the public HTTPS endpoint and confirm a signed event reaches the inbox. Private Apps Preview requires an access check before the handler can run. Use a dedicated public test deployment with signature verification enabled.
 
 Test with a non-production business and gateway before launching a campaign. A variant with a 7-day period reaches its renewal window after about four days, which keeps the test short.
 
@@ -435,7 +444,9 @@ Verify all of the following:
 - Your reconciliation job repairs a subscription whose event you deliberately dropped.
 - Opening the success page directly does not provision access.
 
-## Responsibility boundary
+## Before you publish
+
+Use a separate Production signing secret. Check the configured product IDs and success URL. Monitor failed deliveries and email jobs. Keep the following responsibilities clear when you release the integration.
 
 | Scalev | Your app |
 | --- | --- |
@@ -448,3 +459,5 @@ Verify all of the following:
 | Subscription API for reads, cancel, and resume | Scheduled reconciliation |
 
 This boundary keeps payment verification server-to-server. The buyer can close the browser after paying and still receive access when your webhook worker completes.
+
+If your app provides AI tools, [sell skills over MCP](/docs/sell-mcp-skills) using the access records you just created.

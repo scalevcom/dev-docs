@@ -1,11 +1,12 @@
 ---
-title: "Introduction"
-excerpt: "Build a custom browser-only storefront with Scalev as the commerce backend."
+title: "About the Storefront API"
+excerpt: "Build a shopping experience on your own frontend with Scalev as the commerce backend."
 deprecated: false
 hidden: false
 metadata:
   robots: index
 ---
+
 Storefront API is the browser-facing API for custom storefronts. Use it when you want to create your own storefront frontend and use Scalev as the backend for catalog, cart, checkout, customer account, delivery location, order, and payment flows.
 
 Storefront API is separate from hosted Storefront settings. Hosted Storefront settings control Scalev-rendered pages, custom domains, homepage and checkout builders, footer pages, OTP, custom HTML, and analytics. Storefront API setup is for API-only storefronts where you own the frontend 100%.
@@ -25,10 +26,13 @@ Storefront API is separate from hosted Storefront settings. Hosted Storefront se
 ## Recommended reading order
 
 1. Start with this page for the architecture, setup requirements, and endpoint map.
-2. Read [Auth](/docs/storefront-api-auth) for Storefront API keys, guest cart tokens, and customer JWTs.
-3. Read [Checkout and Payments](/docs/storefront-api-checkout-payments) for shipping, checkout summary, order creation, and payment rendering.
+2. Read [Storefront authentication](/docs/storefront-api-auth) for Storefront API keys, guest cart tokens, and customer JWTs.
+3. Read [Checkout and payments](/docs/storefront-api-checkout-payments) for shipping, checkout summary, order creation, and payment rendering.
 4. Read [Advertising conversion events](/docs/storefront-api-advertising-conversion-events) if the storefront runs Meta, TikTok, or SnackVideo ads.
-5. Finish with [Build a storefront](/docs/build-a-browser-only-storefront) as the complete A-Z implementation guide.
+
+## Try a cookbook
+
+[Build a browser storefront](/docs/build-a-browser-only-storefront) to take a shopper from the catalog through guest or signed-in checkout and verify their order.
 
 ## Architecture
 
@@ -45,7 +49,7 @@ await fetch(`https://api.scalev.com/v3/stores/${storeId}/public/items`, {
 });
 ```
 
-Guest cart continuity uses a browser-managed header token, not cross-site cookies. See [Auth](/docs/storefront-api-auth) for the Storefront API key, guest token, and customer JWT model.
+Guest cart continuity uses a browser-managed header token, not cross-site cookies. See [Storefront authentication](/docs/storefront-api-auth) for the Storefront API key, guest token, and customer JWT model.
 
 ## What to configure
 
@@ -124,7 +128,7 @@ Location search uses cursor pagination. When `has_next` is `true`, use `next_cur
 11. Call `POST /public/orders/{secret_slug}/payment`; render the returned or existing payment instructions in your own payment page. For checkout navigation, always use the returned order-level `redirect_url`, including for PayLink. If an older or unexpected response omits it, keep the confirmation or payment UI available and offer `public_order_url` when available.
 12. For customer accounts, start with `/public/auth/login`, then call `/customers/me/*` with the customer JWT.
 
-See [Checkout and Payments](/docs/storefront-api-checkout-payments) for shipping option, summary, and method-specific payment rendering guidance.
+See [Checkout and payments](/docs/storefront-api-checkout-payments) for shipping option, summary, and method-specific payment rendering guidance.
 
 ## Analytics Conversion API
 
@@ -142,7 +146,7 @@ The endpoints return `204 No Content` after accepting the payload for asynchrono
 
 After guest checkout, public order reads, and public payment creation, the response includes the slim order data a storefront needs to show the buyer the next step: order identity, `public_order_url`, `redirect_url`, the deprecated compatibility field `payment_url`, status, totals, the existing `variants` and `bundle_price_options` object maps, line items, shipping details, and payment fields such as the canonical `payment_method`, `payment_account_holder`, `payment_account_number`, `transferproof_url`, and `pg_payment_info`. Virtual accounts use flat method codes such as `va_bca`. The response also includes `payment_link_income` when a PayLink surcharge is charged to the buyer. It intentionally omits internal order IDs, dashboard-only revenue fields, platform fees, payment-status history, and affiliate attribution. In v3, those fields are returned directly in the JSON object, not inside the legacy `data` envelope.
 
-`redirect_url` is the server-selected immediate After Checkout destination. Always use it as returned for checkout navigation, including PayLink, payment routing, and WhatsApp text. If the configured destination cannot be resolved, the server returns the Scalev-hosted payment-instructions page (`/o/{secret_slug}/success`) in `redirect_url`. For older or unexpected responses without it, keep your confirmation or payment UI available and offer `public_order_url` when available. The order-level `payment_url` is deprecated and returned for backward compatibility only; do not use it as a fallback. See [Checkout and Payments](/docs/storefront-api-checkout-payments) for the distinction.
+`redirect_url` is the server-selected immediate After Checkout destination. Always use it as returned for checkout navigation, including PayLink, payment routing, and WhatsApp text. If the configured destination cannot be resolved, the server returns the Scalev-hosted payment-instructions page (`/o/{secret_slug}/success`) in `redirect_url`. For older or unexpected responses without it, keep your confirmation or payment UI available and offer `public_order_url` when available. The order-level `payment_url` is deprecated and returned for backward compatibility only; do not use it as a fallback. See [Checkout and payments](/docs/storefront-api-checkout-payments) for the distinction.
 
 Customer account order routes return a smaller buyer-safe order object for the signed-in customer. It keeps buyer-visible order data and removes dashboard-only details such as business analytics, internal fees, provider internals, CRM history, affiliate data, and raw metadata.
 

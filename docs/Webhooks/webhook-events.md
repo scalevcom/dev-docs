@@ -46,7 +46,7 @@ that the buyer used.
 
 ## Subscription events
 
-Subscription events describe the recurring products you sell to your own customers. See [How subscriptions work](/docs/subscriptions-overview) for the lifecycle and [Sell subscription software with Scalev](/docs/sell-subscription-software-with-scalev) for a complete integration.
+Subscription events describe the recurring products you sell to your own customers. See [How subscriptions work](/docs/subscriptions-overview) for the lifecycle and [Sell software by subscription](/docs/sell-subscription-software-with-scalev) for a complete integration.
 
 In every subscription event, `data.id` is the subscription ID, the same value you pass to `GET /v3/subscriptions/{id}`. `data.customer` identifies the buyer and `data.status` is the subscription status at the time of the event.
 

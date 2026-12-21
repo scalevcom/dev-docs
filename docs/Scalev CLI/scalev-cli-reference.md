@@ -26,7 +26,7 @@ During `scalev auth login`, the CLI discovers the OAuth endpoints, registers a c
 
 ## App management and usage
 
-Run `scalev apps list` from any folder. Use an app ID from the result or omit it in a linked folder. `scalev apps rename APP_ID --name NAME` uses the same update request. Set `--auto-preview` to `true` or `false`. Changing it also requires deploy permission. Use the Apps dashboard to [delete or restore an app](/docs/deploy-a-hosted-app#delete-or-restore-an-app).
+Run `scalev apps list` from any folder. Use an app ID from the result or omit it in a linked folder. `scalev apps rename APP_ID --name NAME` uses the same update request. Set `--auto-preview` to `true` or `false`. Changing it also requires deploy permission. Use the Apps dashboard to [delete or restore an app](/docs/manage-apps#delete-or-restore-an-app).
 
 The Git helper requests short-lived credentials automatically for Scalev Git when needed. A connected GitHub repository uses its own authentication. `scalev apps git remote add` also reads the Git source.
 
