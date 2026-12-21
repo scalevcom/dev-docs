@@ -118,6 +118,7 @@ The skill teaches a coding agent how to build, test, and deploy a Scalev app: ch
 | --- | --- |
 | List official skills | `scalev skill list` |
 | Install the latest Apps skill | `scalev skill install scalev-apps` |
+| Build [your own MCP server](/docs/host-an-mcp-server) or sell skills | `scalev skill install scalev-apps-mcp` |
 | Install the bundled Apps skill offline | `scalev skill install` |
 | Install the skill for HTML Mode landing pages and checkout flows | `scalev skill install scalev-pages` |
 | Install all official skills | `scalev skill install --all` |
