@@ -89,6 +89,7 @@ A skill gives the agent instructions for a workflow. It grants no business permi
 | List the public catalog | `scalev skill list` |
 | Install the bundled Apps skill offline | `scalev skill install` |
 | Install the current Apps skill | `scalev skill install scalev-apps` |
+| [Host an MCP server](/docs/host-an-mcp-server) and sell skill access in your app | `scalev skill install scalev-apps-mcp` |
 | Install the HTML Mode landing page and checkout skill | `scalev skill install scalev-pages` |
 | Install all official skills | `scalev skill install --all` |
 | Refresh skills already installed in this folder | `scalev skill update` |

@@ -54,6 +54,7 @@ Every app includes hosting for a certain amount of traffic, database use and fil
 
 - [Build an app](/docs/build-an-app) with Apps AI or your own code.
 - [Build a CRUD app](/docs/build-a-crud-app) with a shared task list and SQLite.
+- [Host an MCP server](/docs/host-an-mcp-server) to give AI clients tools and sell skill access to buyers.
 - [Deploy and manage an app](/docs/deploy-a-hosted-app): Preview, publishing, domains, and monitoring.
 - [Store files uploaded to your app](/docs/store-app-files).
 - [Use server-side secrets in an app](/docs/hosted-app-secrets).
