@@ -7,7 +7,52 @@ metadata:
   robots: index
 ---
 
-## What you will build
+## Sell with Scalev Apps
+
+Deploy a Worker and [configure your app](/docs/app-users-and-payments) with `STORE_ID` and `LIFETIME_ID` for the one-time variant. Use their unique IDs. The same handler works for a buyer who first purchased on a Scalev checkout page.
+
+A one-time variant uses the existing Scalev order flow. Read access on each protected request. You can skip the webhook and entitlement database steps below when using the binding.
+
+```js
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url)
+    const user = await env.AUTH.getUser(request)
+    if (!user) return new Response('Sign in first', { status: 401 })
+
+    const buyer = { storeId: env.STORE_ID, email: user.email }
+    const headers = { 'Cache-Control': 'private, no-store' }
+    if (request.method === 'GET' && url.pathname === '/account') {
+      const access = await env.PAYMENTS.access(buyer)
+      const active = access.hasVariant(env.LIFETIME_ID)
+      return Response.json({ active }, { headers })
+    }
+
+    if (request.method !== 'POST' || url.pathname !== '/buy') {
+      return new Response('Unknown route', { status: 404 })
+    }
+    if (request.headers.get('Origin') !== url.origin) {
+      return new Response('Invalid origin', { status: 403 })
+    }
+    const form = await request.formData()
+    const name = String(form.get('name') ?? '').trim()
+    if (!name) return new Response('Name required', { status: 400 })
+    const order = await env.PAYMENTS.checkout({
+      storeId: buyer.storeId,
+      variantId: env.LIFETIME_ID,
+      customer: { name, email: buyer.email },
+      returnPath: '/account'
+    })
+    return Response.redirect(order.paymentUrl || new URL('/account', url).href, 303)
+  }
+}
+```
+
+Submit a same-origin form with `name` to `POST /buy`. Prevent duplicate submits. If checkout times out, check the order before trying again. The return page checks access from Scalev, so a buyer cannot unlock the app by visiting the URL.
+
+If you already manage accounts, replace `env.AUTH.getUser(request)` with your verified server session lookup. Reject unverified sessions. A matching current customer email grants access even if the buyer registered later. Keep the email out of the form.
+
+## What you will build outside Scalev Apps
 
 Use this cookbook when your web app is already running and you want Scalev to sell permanent, one-time access to it. Scalev hosts the sales and checkout flow, collects the payment, and notifies your app. Your app remains responsible for accounts, entitlements, login, and access control.
 

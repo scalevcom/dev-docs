@@ -7,7 +7,70 @@ metadata:
   robots: index
 ---
 
-## What you will build
+## Sell with Scalev Apps
+
+Deploy a Worker and [configure your app](/docs/app-users-and-payments) with `STORE_ID` and `MONTHLY_ID` and `YEARLY_ID` for the two recurring variants. Use their unique IDs. The same handler works for a buyer who first purchased on a Scalev checkout page.
+
+A recurring variant starts the existing Scalev subscription flow. The first payment activates the subscription. Buyers pay renewal orders through Scalev. You can skip the webhook and entitlement database steps below when using the binding.
+
+```js
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url)
+    const user = await env.AUTH.getUser(request)
+    if (!user) return new Response('Sign in first', { status: 401 })
+
+    const buyer = { storeId: env.STORE_ID, email: user.email }
+    const headers = { 'Cache-Control': 'private, no-store' }
+    if (request.method === 'GET' && url.pathname === '/account') {
+      const access = await env.PAYMENTS.access(buyer)
+      const active = access.hasAnyVariant([env.MONTHLY_ID, env.YEARLY_ID])
+      return Response.json({ active }, { headers })
+    }
+
+    if (request.method !== 'POST' || url.pathname !== '/buy') {
+      return new Response('Unknown route', { status: 404 })
+    }
+    if (request.headers.get('Origin') !== url.origin) {
+      return new Response('Invalid origin', { status: 403 })
+    }
+    const form = await request.formData()
+    const name = String(form.get('name') ?? '').trim()
+    if (!name) return new Response('Name required', { status: 400 })
+    const order = await env.PAYMENTS.checkout({
+      storeId: buyer.storeId,
+      variantId: form.get('plan') === 'yearly' ? env.YEARLY_ID : env.MONTHLY_ID,
+      customer: { name, email: buyer.email },
+      returnPath: '/account'
+    })
+    return Response.redirect(order.paymentUrl || new URL('/account', url).href, 303)
+  }
+}
+```
+
+Submit a same-origin form with `name` and `plan` set to `monthly` or `yearly` to `POST /buy`. Prevent duplicate submits. If checkout times out, check the order before trying again. The return page checks access from Scalev, so a buyer cannot unlock the app by visiting the URL.
+
+If you already manage accounts, replace `env.AUTH.getUser(request)` with your verified server session lookup. Reject unverified sessions. A matching current customer email grants access even if the buyer registered later. Keep the email out of the form.
+
+### Manage a subscription
+
+In a signed-in account handler, use the same `buyer` from the session. Pass `nextCursor` as `cursor` for the next page. Display the renewal PayLink only when Scalev supplies one.
+
+```js
+const page = await env.PAYMENTS.subscriptions(buyer)
+const plans = page.data.map(plan => ({
+  id: plan.id,
+  variants: plan.items.map(item => item.variantId),
+  status: plan.status,
+  pay: plan.renewal?.paymentUrl ?? plan.activationPaymentUrl
+}))
+```
+
+For a confirmed same-origin POST, call `await env.PAYMENTS.cancelSubscription({ ...buyer, subscriptionId })` or `await env.PAYMENTS.resumeSubscription({ ...buyer, subscriptionId })`. Render the returned state. Use `subscription` with the same arguments for details. Let Scalev decide when access ends and which actions remain available.
+
+For item actions pass `{ ...buyer, itemId }` to `getUpgradeVariants`, `getDowngradeVariants`, `cancelSubscriptionItem`, `resumeSubscriptionItem`, `cancelUpgrade` or `cancelDowngrade`. Add `variantId` from an available option to `upgradeSubscriptionItem` or `downgradeSubscriptionItem`. Use Production for these existing subscription actions. Preview simulates the initial purchase only.
+
+## What you will build outside Scalev Apps
 
 Use this cookbook when your web app is already running and you want Scalev to sell recurring access to it, such as a monthly or yearly plan. Scalev hosts the checkout, collects the first payment and every renewal, and tells your app when a subscription starts, renews, and ends. Your app remains responsible for accounts, entitlements, login, and access control.
 

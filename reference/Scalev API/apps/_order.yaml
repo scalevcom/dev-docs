@@ -5,6 +5,11 @@
 - gethostedapp
 - gethostedappgitsource
 - createhostedappgitcredential
+- listhostedappvariables
+- sethostedappvariable
+- deletehostedappvariable
+- sethostedapppreviewvariable
+- sethostedappproductionvariable
 - listhostedappsecrets
 - createhostedappsecret
 - deletehostedappsecret

@@ -57,9 +57,9 @@ Grant Apps permissions in your business's role settings. For example, someone wh
 | **Apps Deploy** | Deploy, publish, roll back, take Production offline, retry, copy files to Production, open Preview and view or reset its access code, and manage domains | `hosted_app:deploy` |
 | **Apps Delete** | Delete and restore apps in the dashboard | Dashboard only |
 | **Apps Logs Read** | Read server logs and use **Live** | `hosted_app:logs:read` |
-| **Apps Secrets Read** | See secret names and status | `hosted_app:secrets:read` |
-| **Apps Secrets Preview Write** | Set Preview secret values | `hosted_app:secrets:preview:write` |
-| **Apps Secrets Production Write** | Set Production secret values | `hosted_app:secrets:production:write` |
+| **Apps Secrets Read** | See secret names, status and readable variable values | `hosted_app:secrets:read` |
+| **Apps Secrets Preview Write** | Manage Preview secrets and variables | `hosted_app:secrets:preview:write` |
+| **Apps Secrets Production Write** | Manage Production secrets and variables | `hosted_app:secrets:production:write` |
 
 Reading the private Preview email inbox requires the separate dashboard permission `hosted_app:email:read`. Production messages use `email:list`. See [Send transactional email](/docs/send-transactional-email).
 
