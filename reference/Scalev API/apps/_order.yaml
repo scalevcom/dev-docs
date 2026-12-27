@@ -17,8 +17,8 @@
 - copyhostedappfiletoproduction
 - createhostedappartifactupload
 - completehostedappartifactupload
-- gethostedpreview
 - createhostedpreviewaccess
+- gethostedpreview
 - listhostedappversions
 - deployhostedpreview
 - releasehosteddeployment

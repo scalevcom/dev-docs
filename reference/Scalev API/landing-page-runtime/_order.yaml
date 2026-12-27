@@ -4,11 +4,11 @@
 - listpagepubliclocationsubdistricts
 - listpagepubliclocationpostalcodes
 - checkpagepublicdiscountcode
+- getpagepubliccart
+- addpagepubliccartitem
 - listpagepubliccheckoutshippingoptions
 - getpagepubliccheckoutsummary
 - createpagepublicorder
 - sendpagepublicmetaconversionevent
 - sendpagepublictiktokconversionevent
 - sendpagepublicsnackvideoconversionevent
-- getpagepubliccart
-- addpagepubliccartitem

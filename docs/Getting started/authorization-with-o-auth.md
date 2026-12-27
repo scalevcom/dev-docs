@@ -10,6 +10,8 @@ metadata:
 
 Scalev uses OAuth 2.0 Authorization Code with PKCE.
 
+This guide covers background integrations. For order and customer exports, [sign in a member and approve sensitive actions](/docs/approve-sensitive-actions). A combined registration can support both flows with independent grants.
+
 The flow is split across two surfaces:
 
 - merchants sign in and review permissions on the Scalev auth host

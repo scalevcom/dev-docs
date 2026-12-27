@@ -7,12 +7,12 @@
 - deletelandingpage
 - getlandingpagepublicview
 - updatelandingpagetags
+- checklandingpagephone
+- createlandingpagereverseotp
+- sendlandingpageotp
+- verifylandingpageotp
 - listlandingpagedisplays
 - createlandingpagedisplay
 - validatelandingpagedisplay
 - getlandingpagedisplay
 - deletelandingpagedisplay
-- checklandingpagephone
-- createlandingpagereverseotp
-- sendlandingpageotp
-- verifylandingpageotp
