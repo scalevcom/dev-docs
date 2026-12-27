@@ -1,3 +1,4 @@
+- interactive-oauth
 - transactional-email
 - apps
 - checkout-intents
@@ -28,6 +29,7 @@
 - shipping
 - business-products
 - business-bundles
+- downloads
 - business-customers
 - waba
 - whatsapp-integrations
