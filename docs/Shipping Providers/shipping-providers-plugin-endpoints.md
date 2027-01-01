@@ -16,6 +16,7 @@ Scalev sends signed requests to the HTTPS origin in your manifest. [Verify each 
 | `POST /v1/shipments` | Book a pickup and issue a tracking number. |
 | `GET /v1/shipments/{shipment_id}` | Report the current state and tracking history. |
 | `POST /v1/shipments/{shipment_id}/cancel` | Cancel a booking or report that cancellation is pending. |
+| `PUT /v1/shipments/{shipment_id}/close` | Stop monitoring a confirmed shipment and preserve its history. |
 | `GET /v1/balance` | Return the merchant’s available balance if you support `balance`. |
 
 ## Conventions
@@ -120,6 +121,44 @@ Return the booking state with the same tracking fields as a `tracking.updated` e
 - Track supports explicit lookups and helps recover uncertain bookings and cancellations.
   Order pages use stored updates. Scalev does not poll confirmed shipments or call Track for gaps.
   Deliver each new status and scan through [shipment events](/docs/shipping-providers-events).
+
+## Close a shipment
+
+Every provider that books shipments must implement `PUT /v1/shipments/{shipment_id}/close` on its own service origin. Scalev sends this [signed request](/docs/shipping-providers-sign-requests) when an order is completed, closed or confirmed returned. Keep tracking a return while it is on its way back.
+
+```http
+PUT /v1/shipments/0199f0c2-7a10-7b52-9c33-1d2e3f405162/close
+Host: shipping.example
+Content-Type: application/json
+Scalev-Connection-Id: 0199f0c2-7a10-7b52-9c33-1d2e3f405166
+Idempotency-Key: close_0199f0c2-7a10-7b52-9c33-1d2e3f405162
+```
+
+The example omits the signature headers. Verify the signature, then match the connection, shipment ID, provider reference and tracking number to the same confirmed booking.
+
+```json
+{
+  "connection_id": "0199f0c2-7a10-7b52-9c33-1d2e3f405166",
+  "shipment_id": "0199f0c2-7a10-7b52-9c33-1d2e3f405162",
+  "provider_shipment_id": "shipment_712",
+  "tracking_number": "0012345678"
+}
+```
+
+Stop monitoring the shipment and generating new tracking events. Keep the original tracking number, carrier outcome and scan history available through the shipment lookup. Never cancel the carrier booking, request another pickup or charge the merchant for closure.
+
+Return `200` with the same references and `state` set to `closed`. A repeated request with the same key and content must produce the same result, including after a restart.
+
+```json
+{
+  "shipment_id": "0199f0c2-7a10-7b52-9c33-1d2e3f405162",
+  "state": "closed",
+  "provider_shipment_id": "shipment_712",
+  "tracking_number": "0012345678"
+}
+```
+
+Return `404 shipment_not_found` for an unknown shipment on this connection, or `409 reference_mismatch` if the references disagree. Leave pending bookings and cancellations unchanged and return `409`. Scalev retries an unconfirmed closure with the same key and a fresh signature. For `429`, include `Retry-After`.
 
 ## Cancel a shipment
 

@@ -21,6 +21,8 @@ Content-Type: application/json
 
 Sign every event. See [Sign requests](/docs/shipping-providers-sign-requests). The [API reference](/reference/createshippingprovidershipmentevent) lists every field.
 
+When Scalev [closes a shipment](/docs/shipping-providers-plugin-endpoints#close-a-shipment), stop monitoring it and sending new tracking updates. Keep previous scans available. You can use carrier notifications, polling or both while the shipment is open.
+
 ## Tracking updates
 
 ```json
