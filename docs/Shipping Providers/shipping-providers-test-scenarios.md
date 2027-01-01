@@ -24,10 +24,13 @@ Choose **Run test** on your app’s **Shipping plugin** page. Review each result
 | `booking_conflict` | Other content under a used key gets `409`. |
 | `track` | You return the booked shipment with the same references. |
 | `cancellation` | You cancel a second shipment, and accept the cancellation twice. |
+| `closure` | You close a third confirmed shipment twice, then return `closed` and the original references on lookup. |
 | `balance` | You return a balance. Skipped without the capability. |
 | `webhook` | Scalev applied your signed `tracking.updated` event for the shipment in the report. |
 
 `webhook` shows **waiting** until your event arrives. The report has the connection ID and shipment ID to send it for.
+
+Pass the [shipment closure](/docs/shipping-providers-plugin-endpoints#close-a-shipment) check before production approval. Test with a booking that confirms immediately. Simulate losing the first response. Verify that closing the shipment leaves its carrier booking intact and that a later carrier notification cannot restart tracking.
 
 Check the sandbox address and public keys in the manifest before you submit it for review.
 

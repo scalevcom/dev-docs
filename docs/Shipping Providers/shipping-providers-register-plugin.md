@@ -88,7 +88,7 @@ Declare `cod` for cash on delivery, `discounted_rates` for merchant discounts an
 
 ## Get reviewed
 
-Submit your production manifest with the production URLs and public keys. Scalev reviews the following items.
+Pass the sandbox [shipment closure check](/docs/shipping-providers-test-scenarios) for the same app and provider code. Submit your production manifest with the production URLs and public keys. Scalev reviews the following items.
 
 - Who you are, and that you control the addresses in your manifest.
 - The name, description, and logo merchants will see.
