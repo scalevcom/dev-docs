@@ -53,6 +53,9 @@ Jump to [Apps](#app-management-and-usage), [Pages](#pages-and-saved-displays), [
 | `scalev apps git clone --app ID [--directory DIR]` | Clone app source and install the Apps skill. |
 | `scalev apps git info [--app ID]` | Read the app's Git remote |
 | `scalev apps git remote add [--app ID]` | Add the app remote to a local Git repository. |
+| `scalev apps env list [--app ID]` | List readable app variables |
+| `scalev apps env set NAME VALUE [--app ID] [--kind text\|store\|variant] [--env preview\|production\|both] [--revision UUID]` | Set a readable variable. Use apps secrets for credentials. |
+| `scalev apps env delete NAME [--app ID] [--yes]` | Delete an app variable in both environments |
 
 ## Apps builds and deployments
 

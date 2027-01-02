@@ -40,6 +40,11 @@ The Git helper requests short-lived credentials automatically for Scalev Git whe
 | `scalev apps versions` | [`GET /v3/hosted-apps/{id}/versions`](/reference/listhostedappversions) | List versions |
 | `scalev apps git info` | [`GET /v3/hosted-apps/{id}/git`](/reference/gethostedappgitsource) | Read the app's Git remote |
 | `scalev apps git clone` | [`POST /v3/hosted-apps/{id}/git/credentials`](/reference/createhostedappgitcredential) | Issue a temporary Git credential |
+| `scalev apps env list` | [`GET /v3/hosted-apps/{id}/variables`](/reference/listhostedappvariables) | List readable app variables |
+| `scalev apps env set` | [`PUT /v3/hosted-apps/{id}/variables/{name}`](/reference/sethostedappvariable) | Set a shared variable or two environment values |
+| `scalev apps env set` | [`PUT /v3/hosted-apps/{id}/variables/{name}/preview`](/reference/sethostedapppreviewvariable) | Update an existing Preview variable |
+| `scalev apps env set` | [`PUT /v3/hosted-apps/{id}/variables/{name}/production`](/reference/sethostedappproductionvariable) | Update an existing Production variable |
+| `scalev apps env delete` | [`DELETE /v3/hosted-apps/{id}/variables/{name}`](/reference/deletehostedappvariable) | Delete an app variable in both environments |
 
 ## Apps secrets and files
 

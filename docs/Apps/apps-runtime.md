@@ -72,6 +72,7 @@ Your server code has:
 - **File storage** through `env.FILES`, or `this.env.FILES` inside an object. See [Store uploaded files](/docs/store-app-files).
 - [AI generation](/docs/generate-with-ai) through `env.AI` in a Worker or `this.env.AI` in the main `App`. Generate text, images, video and speech using your business’s Volt balance.
 - **Transactional email** through [`EMAIL`](/docs/send-transactional-email) in supported handlers.
+- **Variables**, **app sign-in** and **buyer payments** through server strings, `env.AUTH` and `env.PAYMENTS`. See [App users and payments](/docs/app-users-and-payments).
 - **Secrets** through `env.SECRET_NAME`. See [Manage server-side secrets](/docs/hosted-app-secrets).
 - **Your Durable Objects** through the bindings you declare in `durableObjects`, and `App`, if you export it, through `env.APP`.
 
